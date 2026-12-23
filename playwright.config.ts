@@ -13,6 +13,8 @@ export default defineConfig({
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
     { name: 'bureau', use: { ...devices['Desktop Chrome'] } },
+    { name: 'iphone', use: { ...devices['iPhone 15'] } },
+    { name: 'safari', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
