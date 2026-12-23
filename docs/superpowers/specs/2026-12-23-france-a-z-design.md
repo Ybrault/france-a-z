@@ -1,6 +1,6 @@
 # France de A à Z — document de conception
 
-Date : 2026-12-23 · Statut : en attente de validation
+Date : 2026-12-23 · Statut : validé par Yoann le 2026-12-23
 
 Légende : **[Décidé]** = choix de Yoann. **[Proposé]** = choix de conception par défaut, à corriger si besoin.
 
@@ -101,13 +101,24 @@ Avec le réglage système « réduire les animations », la séquence est rempla
 ## 8. Fiche commune
 
 **Chaîne de fabrication (côté serveur, fonction Firebase)**
-1. La fiche existe déjà en base : elle est renvoyée telle quelle.
+1. La fiche existe déjà en base : elle est réutilisée, sans nouvelle collecte complète ni appel à l'IA (voir « Réutilisation et fraîcheur »).
 2. Sinon, collecte des faits :
    - Wikipédia FR et Wikidata (via le code INSEE) : résumé, histoire, patrimoine, personnes nées ou liées à la commune, œuvres tournées sur place ;
    - OpenStreetMap : restaurants, bars, hébergements, sites à voir, dans la commune puis dans un rayon de 10 à 20 km si la commune est pauvre en résultats.
 3. L'IA (API Claude) rédige la fiche à partir de ces seuls faits, dans un format structuré. Consignes : ne rien ajouter, écrire « rien trouvé » plutôt que combler, signaler ce qui est « aux alentours » avec la distance.
 4. Contrôle automatique : chaque lieu, personne et film cités doit figurer dans les faits collectés, sinon l'élément est retiré. Pour les textes libres (anecdote, spécialité, marché ou fête, meilleure saison), l'IA doit joindre le passage source exact ; si ce passage n'existe pas dans les faits collectés, la rubrique est supprimée plutôt qu'affichée.
 5. Enregistrement en base avec sources, date et version. Partagée entre tous les utilisateurs.
+
+**Réutilisation et fraîcheur [Décidé]**
+
+Une commune déjà sortie pour quelqu'un ne coûte plus rien quand elle ressort pour quelqu'un d'autre : la fiche enregistrée est servie telle quelle. Seule vérification au nouveau tirage : les recommandations tiennent toujours.
+
+- Chaque lieu recommandé garde son identifiant OpenStreetMap et la date de sa dernière vérification.
+- Au nouveau tirage, si la dernière vérification date de plus de 30 jours, le serveur relit ces lieux par identifiant, en un seul appel léger, sans IA. La fiche s'affiche tout de suite ; la vérification tourne en arrière-plan et corrige l'affichage si besoin.
+- Un lieu supprimé, marqué fermé ou désaffecté est retiré de la fiche. Les horaires d'ouverture connus sont affichés, avec la mention « ouvert / fermé aux dates de ton séjour » quand la donnée existe ; sinon « horaires à vérifier ».
+- S'il reste moins de 3 adresses dans « où manger » ou « où dormir », la liste est complétée depuis OpenStreetMap, toujours sans IA (nom, type, lien carte).
+- L'IA n'est rappelée que si le fond de la fiche change : moins de 3 des 5 choses à faire encore valables, ou fiche d'une ancienne version. Les signalements d'erreur déclenchent une relecture par l'administrateur, pas une régénération automatique.
+- Limite connue : OpenStreetMap ne sait pas toujours qu'un établissement a fermé. La fiche affiche la date de dernière vérification et le bouton de signalement.
 
 **Contenu affiché**
 - En-tête : nom, département, région, population, distance et temps estimé depuis le départ.
@@ -121,7 +132,7 @@ Avec le réglage système « réduire les animations », la séquence est rempla
 
 **Coût et garde-fous**
 - Une génération par commune, une seule fois. Modèle rapide et économique par défaut, réglable.
-- Limite de générations par utilisateur et par jour, plafond global journalier, alerte de budget. Plafond mensuel proposé : 20 € pour l'IA, à confirmer.
+- Limite de générations par utilisateur et par jour, plafond global journalier, alerte de budget. Plafond mensuel : 20 € pour l'IA (proposé, non contesté à la validation ; réglable).
 - Plafond atteint ou IA indisponible : la fiche s'affiche en version « faits bruts » (population, lieux OpenStreetMap, résumé Wikipédia), et la rédaction est faite plus tard, à la prochaine visite sous le plafond.
 - OpenStreetMap : interrogation de l'instance publique Overpass, acceptable ici car un seul appel par commune, côté serveur, mis en cache, avec instance de secours et nouvelles tentatives. Si le volume grandit, passage à un extrait préconstruit.
 - Pendant la génération (quelques secondes) : la fiche s'affiche tout de suite avec les données déjà connues (population, département, carte), le reste arrive en fondu.
@@ -183,5 +194,5 @@ Organisation des fichiers, bibliothèques d'animation et de test, format exact d
 
 - Nom définitif et nom de domaine (titre de travail : « France de A à Z »).
 - Projet Firebase personnel avec formule Blaze, et clé API Claude personnelle (nécessaires pour les fiches ; l'étape 1 peut démarrer avec des fiches d'exemple en attendant).
-- Dépôt GitHub personnel.
-- Compte Apple Developer (99 $ par an) : nécessaire dès l'étape 2 pour la connexion Apple, et pour publier sur l'App Store. Sans lui, l'étape 2 sort avec e-mail et Google seulement.
+- Dépôt GitHub personnel : compte https://github.com/Ybrault (dépôt à créer, privé au départ).
+- Compte Apple Developer : disponible (confirmé par Yoann). Sert à la connexion Apple dès l'étape 2 et à la publication sur l'App Store.
