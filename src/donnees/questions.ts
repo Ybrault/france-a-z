@@ -5,6 +5,7 @@ export const QUESTIONS: { q: string; r: string }[] = [
   { q: 'Et si la commune tirée ne me plaît pas ?', r: 'Tu peux relancer le tirage deux fois par lettre. Après, il faut jouer le jeu !' },
   { q: 'Que se passe-t-il s’il n’y a aucune commune avec cette lettre près de chez moi ?', r: 'Pour les lettres rares comme W, X ou Y, le rayon s’élargit automatiquement jusqu’à trouver assez de communes. Le site te prévient quand cela arrive.' },
   { q: 'Peut-on éviter les très petits villages ?', r: 'Oui. Dans les réglages, tu peux fixer un nombre minimum d’habitants, et écarter les grandes villes si tu préfères la campagne.' },
+  { q: 'Peut-on faire l’alphabet à vélo ?', r: 'Oui. Coche « Vélo » pour des communes plus proches, même à moins de 50 km. Coche « Train » et « Vélo » pour aller plus loin : le tirage accepte alors les communes jusqu’à 30 km d’une gare, au lieu de 10, et tu finis le trajet à vélo. Les distances sont à vol d’oiseau.' },
   { q: 'Faut-il créer un compte ou payer ?', r: 'Non. Abécédétour est gratuit, sans compte et sans publicité. Ta progression reste sur ton appareil.' },
   { q: 'D’où viennent les informations sur les communes ?', r: 'De données ouvertes : INSEE et IGN pour les communes, Wikipédia et Wikidata pour la présentation, OpenStreetMap pour les lieux à voir, les restaurants et les hébergements.' },
 ];

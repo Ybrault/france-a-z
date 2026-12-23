@@ -7,7 +7,11 @@ import './style/jetons.css';
 import { Routes_ } from './App';
 
 // Après une mise en ligne, un onglet resté ouvert demande des fichiers qui n'existent plus : on recharge, une seule fois.
+// Quitter la page interrompt aussi les chargements en cours (Safari les signale) : dans ce cas, surtout ne pas ramener le visiteur ici.
+let depart = 0;
+window.addEventListener('beforeunload', () => { depart = Date.now(); });
 window.addEventListener('vite:preloadError', () => {
+  if (Date.now() - depart < 5000) return;
   try {
     if (Date.now() - Number(sessionStorage.getItem('faz.recharge') ?? 0) < 10000) return;
     sessionStorage.setItem('faz.recharge', String(Date.now()));

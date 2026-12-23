@@ -3,16 +3,17 @@ import { Link, Navigate } from 'react-router-dom';
 import { AnimationTirage } from '../carte/AnimationTirage';
 import { CarteFrance, ECHELLE_VILLE } from '../carte/CarteFrance';
 import departements from '../carte/departements.json';
-import { communesAdmissibles } from '../domaine/admissibles';
-import { POP_MAX_GRANDE_VILLE, RAYON_PAR_DUREE, useDefi } from '../domaine/defi';
+import { communesAdmissibles, GARE_VELO_MAX_KM, VELO_MAX_KM } from '../domaine/admissibles';
+import { changerTransports, distancePermise, POP_MAX_GRANDE_VILLE, rayonPermis, rayonPropose, useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
 import { peutRelancer, RELANCES_MAX, tirer } from '../domaine/tirage';
 import { LETTRES, type Commune, type Duree, type Point, type Reglages, type Transport } from '../domaine/types';
-import { chargerAeroports, chargerCommunes, chargerGares } from '../donnees/charger';
+import { chargerAeroports, chargerCommunes, chargerGares, type PointNomme } from '../donnees/charger';
 import { prechargerFiche } from '../fiche/source';
 import { Lettres } from '../ui/Lettres';
 import { compterEvenement } from '../ui/compteur';
 import { animationsReduites, useCompteur } from '../ui/mouvement';
+import { plusProche } from './Rubriques';
 import './tirage.css';
 import { useEcran } from '../ui/ecran';
 
@@ -22,7 +23,7 @@ const DISTANCES_MIN = [0, 10, 20, 30, 50, 75, 100, 150, 200, 300];
 const POPULATIONS = [0, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
 const libellePop = (n: number) => (n === 0 ? 'Aucun minimum' : `${nombre(n)} hab. et plus`);
 const DUREES: [Duree, string][] = [['weekend', 'Weekend'], ['semaine', 'Semaine'], ['libre', 'Libre']];
-const TRANSPORTS: [Transport, string][] = [['voiture', 'Voiture'], ['train', 'Train'], ['avion', 'Avion']];
+const TRANSPORTS: [Transport, string][] = [['voiture', 'Voiture'], ['train', 'Train'], ['velo', 'Vélo'], ['avion', 'Avion']];
 const nomDepartement = (code: string) => departements.find((d) => d.code === code)?.nom ?? code;
 const libelleRayon = (km: number | null) => (km === null ? 'Toute la France' : `${nombre(km)} km`);
 const libelleMin = (km: number) => (km === 0 ? 'Aucune' : `${nombre(km)} km`);
@@ -32,6 +33,8 @@ const libelleZone = (min: number, rayon: number | null) => {
   return min > 0 ? `entre ${nombre(min)} et ${nombre(rayon)} km` : 'dans ce rayon';
 };
 
+const trainEtVelo = (t: Transport[]) => t.includes('train') && t.includes('velo') && !t.includes('voiture');
+
 const CarteLocale = lazy(() => import('../carte/CarteLocale'));
 
 function Compteur({ valeur }: { valeur: number }) {
@@ -40,7 +43,7 @@ function Compteur({ valeur }: { valeur: number }) {
 
 const PAUSE_APRES_TIRAGE_MS = 600;
 
-type Donnees = { communes: Commune[]; gares: Point[]; aeroports: Point[] };
+type Donnees = { communes: Commune[]; gares: PointNomme[]; aeroports: Point[] };
 type Chargement = { lettre: string; donnees?: Donnees; erreur?: true };
 
 export function Tirage() {
@@ -107,6 +110,10 @@ export function Tirage() {
     else setAnimation(instantane);
   }
 
+  const rayons = RAYONS.filter((km) => rayonPermis(km, reglages.transports));
+  const distancesMin = DISTANCES_MIN.filter((km) => distancePermise(km, reglages.transports));
+  // Train et vélo sans voiture : c'est la gare d'arrivée qui compte, on dit laquelle et à quelle distance.
+  const gare = etat?.commune && donnees && trainEtVelo(etat.reglages.transports) ? plusProche(etat.commune, donnees.gares) : null;
   const rang = LETTRES.indexOf(lettre) + 1;
   const tiree = etat?.commune ?? null;
   const elargi = admissibles?.elargi ?? false;
@@ -147,6 +154,13 @@ export function Tirage() {
             {etat!.rayonEffectifKm !== etat!.reglages.rayonKm && (
               <p className="note">Rayon élargi à {libelleRayon(etat!.rayonEffectifKm).toLowerCase()} pour cette lettre : pas assez de communes en {lettre} plus près.</p>
             )}
+            {gare && (
+              <p className="note">
+                {gare.km <= GARE_VELO_MAX_KM
+                  ? `Gare d’arrivée : ${gare.nom}, à ${nombre(Math.round(gare.km))} km. Tu finis à vélo.`
+                  : 'Pas de gare à portée : tout le trajet se fait à vélo.'}
+              </p>
+            )}
             <div className="resultat__actions">
               <Link viewTransition className="bouton" to={`/fiche/${tiree.code}`}>Découvrir la fiche</Link>
               {admissibles && peutRelancer(etat!.relances, admissibles.communes.length) && (
@@ -162,10 +176,10 @@ export function Tirage() {
               <label htmlFor="rayon">Rayon</label>
               <output htmlFor="rayon" className="reglages__valeur">{libelleRayon(reglages.rayonKm)}</output>
               <input
-                id="rayon" type="range" min={0} max={RAYONS.length - 1} step={1}
-                value={Math.max(0, RAYONS.indexOf(reglages.rayonKm))}
+                id="rayon" type="range" min={0} max={rayons.length - 1} step={1}
+                value={Math.max(0, rayons.indexOf(reglages.rayonKm))}
                 aria-valuetext={libelleRayon(reglages.rayonKm)}
-                onChange={(e) => setReglages({ ...reglages, rayonKm: RAYONS[Number(e.target.value)] })}
+                onChange={(e) => setReglages({ ...reglages, rayonKm: rayons[Number(e.target.value)] })}
               />
             </div>
 
@@ -173,10 +187,10 @@ export function Tirage() {
               <label htmlFor="distance-min">Distance minimale</label>
               <output htmlFor="distance-min" className="reglages__valeur reglages__valeur--petite">{libelleMin(reglages.minKm ?? 0)}</output>
               <input
-                id="distance-min" type="range" min={0} max={DISTANCES_MIN.length - 1} step={1}
-                value={Math.max(0, DISTANCES_MIN.indexOf(reglages.minKm ?? 0))}
+                id="distance-min" type="range" min={0} max={distancesMin.length - 1} step={1}
+                value={Math.max(0, distancesMin.indexOf(reglages.minKm ?? 0))}
                 aria-valuetext={libelleMin(reglages.minKm ?? 0)}
-                onChange={(e) => setReglages({ ...reglages, minKm: DISTANCES_MIN[Number(e.target.value)] })}
+                onChange={(e) => setReglages({ ...reglages, minKm: distancesMin[Number(e.target.value)] })}
               />
             </div>
 
@@ -184,23 +198,28 @@ export function Tirage() {
               <legend>Durée</legend>
               {DUREES.map(([valeur, libelle]) => (
                 <label key={valeur} className="pastille">
-                  <input type="radio" name="duree" checked={reglages.duree === valeur} onChange={() => setReglages({ ...reglages, duree: valeur, rayonKm: RAYON_PAR_DUREE[valeur] })} />
+                  <input type="radio" name="duree" checked={reglages.duree === valeur} onChange={() => setReglages({ ...reglages, duree: valeur, rayonKm: rayonPropose(valeur, reglages.transports) })} />
                   <span>{libelle}</span>
                 </label>
               ))}
             </fieldset>
 
-            <fieldset className="reglages__groupe">
+            <fieldset className="reglages__groupe reglages__groupe--quatre">
               <legend>Transport</legend>
               {TRANSPORTS.map(([valeur, libelle]) => (
                 <label key={valeur} className="pastille">
                   <input
                     type="checkbox" checked={reglages.transports.includes(valeur)}
-                    onChange={(e) => setReglages({ ...reglages, transports: e.target.checked ? [...reglages.transports, valeur] : reglages.transports.filter((t) => t !== valeur) })}
+                    onChange={(e) => setReglages(changerTransports(reglages, e.target.checked ? [...reglages.transports, valeur] : reglages.transports.filter((t) => t !== valeur)))}
                   />
                   <span>{libelle}</span>
                 </label>
               ))}
+              {trainEtVelo(reglages.transports) && (
+                <p className="note reglages__aide">
+                  Train + vélo : communes jusqu’à {GARE_VELO_MAX_KM} km d’une gare, pour finir à vélo, ou à {VELO_MAX_KM} km au plus de ton départ.
+                </p>
+              )}
             </fieldset>
 
             <div className="reglages__champ">

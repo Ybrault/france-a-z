@@ -74,6 +74,7 @@ Chaque étape a son propre plan de réalisation. Ce document les couvre toutes, 
 - **Transport** :
   - voiture : aucun filtre ;
   - train : commune à moins de 10 km d'une gare voyageurs (liste ouverte SNCF embarquée) ;
+  - vélo [Décidé le 2026-12-23] : seul, aucun filtre mais un rayon proposé plus court (weekend 75 km, semaine 300 km, libre 150 km) ; avec le train, jusqu'à 30 km de la gare au lieu de 10 ; avec un autre transport, les communes à 75 km au plus du départ s'ajoutent. Moins de 50 km du départ : seulement si le vélo est coché ;
   - avion : commune à moins de 60 km d'un aéroport commercial, et à plus de 300 km du départ ;
   - plusieurs transports cochés = union.
   La fiche affiche gare ou aéroport le plus proche, avec lien vers l'itinéraire (SNCF Connect, Google Maps).

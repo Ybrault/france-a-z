@@ -191,21 +191,71 @@ it('après le tirage, le focus va sur le nom de la commune', async () => {
   await waitFor(() => expect(within(statut).getByRole('heading')).toHaveFocus());
 });
 
-it('distance minimale : 50 km par défaut, réglable jusqu’à zéro', async () => {
+it('distance minimale : jamais moins de 50 km sans vélo, réglable jusqu’à zéro à vélo', async () => {
   communesA = [...communesA, a('44009', 'Aigrefeuille', 15)];
   afficher();
   const curseur = screen.getByLabelText('Distance minimale');
+  fireEvent.change(curseur, { target: { value: '0' } });
   expect(curseur).toHaveAttribute('aria-valuetext', '50 km');
   expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
   expect(screen.getByText(/entre 50 et 150 km/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
+  expect(curseur).toHaveAttribute('aria-valuetext', '50 km');
   fireEvent.change(curseur, { target: { value: '0' } });
   expect(curseur).toHaveAttribute('aria-valuetext', 'Aucune');
   expect(await screen.findByText(/5 communes en A/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
+  expect(curseur).toHaveAttribute('aria-valuetext', '50 km');
 });
 
-it('rayon plus petit que la distance minimale : le site prévient qu’il la baisse', async () => {
+it('rayon : à partir de 75 km sans vélo, 10 km à vélo', async () => {
+  afficher();
+  const rayon = screen.getByLabelText('Rayon');
+  fireEvent.change(rayon, { target: { value: '0' } });
+  expect(rayon).toHaveAttribute('aria-valuetext', '75 km');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
+  fireEvent.change(rayon, { target: { value: '0' } });
+  expect(rayon).toHaveAttribute('aria-valuetext', '10 km');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
+  expect(rayon).toHaveAttribute('aria-valuetext', '75 km');
+});
+
+it('à vélo, rayon plus petit que la distance minimale : le site prévient qu’il la baisse', async () => {
   communesA = [a('1', 'Abbaretz', 17), a('2', 'Ancenis', 18), a('3', 'Anetz', 19)];
   afficher();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
   fireEvent.change(screen.getByLabelText('Rayon'), { target: { value: '1' } });
   expect(await screen.findByText(/Distance minimale baissée à 10 km/)).toBeInTheDocument();
+});
+
+it('train + vélo : la règle est expliquée, puis la gare d’arrivée est donnée avec le résultat', async () => {
+  const { chargerGares } = await import('../donnees/charger');
+  vi.mocked(chargerGares).mockResolvedValue([{ nom: 'Gare de test', lat: nantes.lat + 180 / 111.195, lon: nantes.lon }]);
+  communesA = [a('1', 'Abbaretz', 200)];
+  afficher();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Voiture' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Train' }));
+  expect(screen.queryByText(/pour finir à vélo/)).toBeNull();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
+  expect(screen.getByText(/jusqu’à 30 km d’une gare, pour finir à vélo/)).toBeInTheDocument();
+  await userEvent.click(await tirer());
+  expect(await screen.findByText(/Gare d’arrivée : Gare de test, à 20 km. Tu finis à vélo/)).toBeInTheDocument();
+  vi.mocked(chargerGares).mockResolvedValue([]);
+});
+
+it('vélo seul : propose un rayon plus court, sans écraser un rayon choisi à la main', async () => {
+  afficher();
+  const rayon = screen.getByLabelText('Rayon');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
+  expect(rayon).toHaveAttribute('aria-valuetext', '150 km');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Voiture' }));
+  expect(rayon).toHaveAttribute('aria-valuetext', '75 km');
+  expect(screen.getByLabelText('Distance minimale')).toHaveAttribute('aria-valuetext', '20 km');
+  await userEvent.click(screen.getByRole('radio', { name: 'Semaine' }));
+  expect(rayon).toHaveAttribute('aria-valuetext', '300 km');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Train' }));
+  expect(rayon).toHaveAttribute('aria-valuetext', '500 km');
+  fireEvent.change(rayon, { target: { value: '5' } });
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Train' }));
+  expect(rayon).toHaveAttribute('aria-valuetext', '100 km');
 });

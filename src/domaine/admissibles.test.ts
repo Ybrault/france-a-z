@@ -146,13 +146,40 @@ describe('distance minimale', () => {
     expect(a).toMatchObject({ minEffectifKm: 50, elargi: true });
   });
 
-  it('lettre rare : le minimum saute si toute la France ne suffit pas', () => {
+  it('lettre rare : plutôt une seule commune assez loin qu’une commune trop proche', () => {
     const a = tire([aKm('pres', 10), aKm('loin', 200)], 150, 50);
-    expect(codes(a.communes)).toEqual(['pres', 'loin']);
-    expect(a).toMatchObject({ minEffectifKm: 0, rayonEffectifKm: null });
+    expect(codes(a.communes)).toEqual(['loin']);
+    expect(a).toMatchObject({ minEffectifKm: 50, rayonEffectifKm: null });
+  });
+
+  it('le minimum ne saute que s’il n’y a rien d’autre en France', () => {
+    const a = tire([aKm('pres', 10)], 150, 50);
+    expect(codes(a.communes)).toEqual(['pres']);
+    expect(a.minEffectifKm).toBe(0);
   });
 
   it('une relance ne ramène pas les communes proches', () => {
     expect(codes(tire(jeu, 150, 50, ['k60', 'k80']).communes)).toEqual(['k120', 'k140']);
+  });
+});
+
+describe('vélo', () => {
+  const gareA = (c: Commune, km: number) => ({ lat: c.lat + km / 111.195, lon: c.lon });
+  const loin = aKm('loin', 200);
+
+  it('seul : tout le rayon choisi, sans filtre', () => {
+    const a = communesAdmissibles({ ...base, communes: [10, 40, 70].map((k) => aKm(`v${k}`, k)), reglages: r(75, 'velo') });
+    expect(codes(a.communes)).toEqual(['v10', 'v40', 'v70']);
+  });
+
+  it('avec le train : jusqu’à 30 km de la gare d’arrivée, au lieu de 10', () => {
+    const p = { ...base, communes: [loin], gares: [gareA(loin, 20)] };
+    expect(communesAdmissibles({ ...p, reglages: r(null, 'train') }).communes).toEqual([]);
+    expect(codes(communesAdmissibles({ ...p, reglages: r(null, 'train', 'velo') }).communes)).toEqual(['loin']);
+  });
+
+  it('avec le train : les communes à portée de vélo du départ restent possibles sans gare', () => {
+    const a = communesAdmissibles({ ...base, communes: [aKm('v60', 60), loin], gares: [], reglages: r(null, 'train', 'velo') });
+    expect(codes(a.communes)).toEqual(['v60']);
   });
 });

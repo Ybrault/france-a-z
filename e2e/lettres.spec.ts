@@ -11,7 +11,9 @@ const mesurer = (page: Page, selecteur: string) =>
     const s = getComputedStyle(el);
     const taille = parseFloat(s.fontSize);
     const ctx = document.createElement('canvas').getContext('2d')!;
-    ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const police = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    await document.fonts.load(police, 'ABC'); // `ready` seul peut répondre avant que l'italique soit demandée
+    ctx.font = police;
     const origine = el.textContent;
     const defauts: string[] = [];
     for (const lettre of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
@@ -51,10 +53,10 @@ test('grande lettre du tirage et de la fiche : aucune des 26 n’est coupée', a
   await enregistrer(page, 'Abbaretz');
   await page.goto('/tirage');
   await expect(page.getByRole('status')).toBeVisible();
-  expect.soft(await mesurer(page, '.tirage__lettre'), 'écran de tirage').toEqual([]);
+  await expect(async () => expect(await mesurer(page, '.tirage__lettre'), 'écran de tirage').toEqual([])).toPass({ timeout: 4000 }); // la police peut s'installer juste après l'affichage
   await page.goto('/fiche/44001');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  expect.soft(await mesurer(page, '.fiche__lettre'), 'fiche').toEqual([]);
+  await expect(async () => expect(await mesurer(page, '.fiche__lettre'), 'fiche').toEqual([])).toPass({ timeout: 4000 }); // la police peut s'installer juste après l'affichage
 });
 
 for (const nom of ['Ballancourt-sur-Essonne', 'Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson', 'Niederschaeffolsheim', 'Beaujeu-Saint-Vallier-Pierrejux-et-Quitteur']) {
@@ -76,5 +78,31 @@ for (const nom of ['Ballancourt-sur-Essonne', 'Saint-Remy-en-Bouzemont-Saint-Gen
       });
       expect(defauts, adresse).toEqual([]);
     }
+  });
+}
+
+for (const largeur of [320, 360, 390, 768, 900, 1024, 1440]) {
+  test(`réglages du tirage : pastilles alignées et textes entiers à ${largeur} px`, async ({ page }) => {
+    await simulerReseau(page);
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.addInitScript(() => localStorage.setItem('faz.defi', JSON.stringify({ version: 1, state: { depart: { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' }, lettres: {} } })));
+    await page.goto('/tirage');
+    await expect(page.getByRole('checkbox', { name: 'Vélo' })).toBeVisible();
+    const mesure = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const pastilles = [...document.querySelectorAll<HTMLElement>('.pastille span')];
+      const parLigne = [...document.querySelectorAll('.reglages__groupe')].map((g) => {
+        const lignes = new Map<number, number>();
+        for (const p of g.querySelectorAll('.pastille')) { const y = Math.round(p.getBoundingClientRect().top); lignes.set(y, (lignes.get(y) ?? 0) + 1); }
+        return [...lignes.values()];
+      });
+      return {
+        coupees: pastilles.filter((p) => p.scrollWidth > p.clientWidth || p.getBoundingClientRect().height > 60).map((p) => p.textContent),
+        parLigne, deborde: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    expect(mesure.coupees).toEqual([]);
+    expect(mesure.deborde).toBe(false);
+    for (const lignes of mesure.parLigne) expect(new Set(lignes).size, `lignes inégales : ${lignes}`).toBe(1);
   });
 }

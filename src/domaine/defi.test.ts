@@ -105,5 +105,15 @@ it('un défi commencé avant la distance minimale la reçoit pour les lettres su
   expect(d.getState().reglagesProposes()).toEqual({ ...reglages, minKm: 50 });
   d.getState().reinitialiser();
   d.getState().enregistrerTirage('A', commune, { ...reglages, minKm: 0 }, 80);
+  expect(d.getState().reglagesProposes().minKm, 'moins de 50 km réservé au vélo').toBe(50);
+  d.getState().reinitialiser();
+  d.getState().enregistrerTirage('A', commune, { ...reglages, transports: ['train', 'velo'], minKm: 0 }, 80);
   expect(d.getState().reglagesProposes().minKm).toBe(0);
+});
+
+it('un défi à vélo survit au rechargement', () => {
+  const d = creerDefi();
+  d.getState().reinitialiser();
+  d.getState().enregistrerTirage('A', { code: '44001', nom: 'Abbaretz', lat: 47.5, lon: -1.5, pop: 2000, dep: '44' }, { ...reglages, transports: ['velo'] }, 80);
+  expect(creerDefi().getState().lettres.A?.reglages.transports).toEqual(['velo']);
 });

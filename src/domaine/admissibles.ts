@@ -2,6 +2,10 @@ import { distanceKm } from './geo';
 import type { Commune, Point, Reglages } from './types';
 
 export const GARE_MAX_KM = 10;
+/** Avec un vélo dans le train, on peut finir le trajet à vélo depuis la gare. */
+export const GARE_VELO_MAX_KM = 30;
+/** Distance que l'on fait à vélo depuis chez soi, quand le vélo complète un autre transport. */
+export const VELO_MAX_KM = 75;
 export const AEROPORT_MAX_KM = 60;
 export const AVION_MIN_KM = 300;
 export const MINIMUM_COMMUNES = 3;
@@ -37,7 +41,7 @@ function procheDe(points: Point[], km: number): (p: Point) => boolean {
  * Communes tirables pour une lettre : dans le rayon, de la taille voulue, joignables par l'un des transports cochés.
  * Si moins de 3 communes, le rayon est élargi par paliers (×1,5, puis toute la France).
  * Trop près du départ : écartée aussi. Ce minimum passe à la moitié du rayon s'il le dépasse,
- * et ne disparaît que si toute la France ne donne pas 3 communes.
+ * et ne disparaît que si aucune commune de France n'est assez loin.
  * Les communes écartées sont retirées à la fin : une relance ne déclenche pas d'élargissement.
  */
 export function communesAdmissibles(p: {
@@ -51,15 +55,16 @@ export function communesAdmissibles(p: {
   const { transports, rayonKm } = p.reglages;
   const popMin = p.reglages.popMin ?? 0;
   const popMax = p.reglages.popMax ?? Infinity;
-  const sansFiltre = transports.length === 0 || transports.includes('voiture');
-  const presGare = transports.includes('train') ? procheDe(p.gares, GARE_MAX_KM) : null;
+  const sansFiltre = transports.every((t) => t === 'velo') || transports.includes('voiture'); // vélo seul : c'est le rayon qui limite
+  const velo = transports.includes('velo');
+  const presGare = transports.includes('train') ? procheDe(p.gares, velo ? GARE_VELO_MAX_KM : GARE_MAX_KM) : null;
   const presAeroport = transports.includes('avion') ? procheDe(p.aeroports, AEROPORT_MAX_KM) : null;
 
   const joignables: { commune: Commune; km: number }[] = [];
   for (const commune of p.communes) {
     if (commune.pop < popMin || commune.pop > popMax) continue;
     const km = distanceKm(p.depart, commune);
-    if (sansFiltre || presGare?.(commune) || (km > AVION_MIN_KM && presAeroport?.(commune))) {
+    if (sansFiltre || (velo && km <= VELO_MAX_KM) || presGare?.(commune) || (km > AVION_MIN_KM && presAeroport?.(commune))) {
       joignables.push({ commune, km });
     }
   }
@@ -74,7 +79,7 @@ export function communesAdmissibles(p: {
     rayon = rayon * FACTEUR_PALIER > RAYON_MAX_KM ? null : Math.round(rayon * FACTEUR_PALIER);
     retenues = dansRayon();
   }
-  if (retenues.length < MINIMUM_COMMUNES && min > 0) {
+  if (retenues.length === 0 && min > 0) {
     min = 0;
     retenues = dansRayon();
   }

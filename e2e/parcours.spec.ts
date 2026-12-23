@@ -194,3 +194,14 @@ test.describe('sans JavaScript (moteurs de recherche, robots des IA)', () => {
     }
   });
 });
+
+test('quitter la page pendant un chargement ne ramène pas en arrière', async ({ page }) => {
+  await simulerReseau(page);
+  await page.addInitScript(() => localStorage.setItem('faz.defi', JSON.stringify({ version: 1, state: { depart: { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' }, lettres: {} } })));
+  await page.route('**/assets/Tirage-*.js', () => {}); // ne répond jamais
+  await page.goto('/tirage', { waitUntil: 'commit' });
+  await page.waitForRequest('**/assets/Tirage-*.js');
+  await page.goto('/mentions');
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/mentions$/);
+});
