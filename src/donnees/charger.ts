@@ -19,7 +19,8 @@ function charger<T>(chemin: string, convertir: (brut: unknown) => T): Promise<T>
   return promesse;
 }
 
-const versPoints = (brut: unknown): Point[] => (brut as [number, number][]).map(([lat, lon]) => ({ lat, lon }));
+export type PointNomme = Point & { nom: string };
+const versPoints = (brut: unknown): PointNomme[] => (brut as [number, number, string][]).map(([lat, lon, nom]) => ({ lat, lon, nom: nom ?? '' }));
 
 export function chargerCommunes(lettre: Lettre): Promise<Commune[]> {
   return charger(`communes/${lettre}.json`, (brut) =>
@@ -27,8 +28,8 @@ export function chargerCommunes(lettre: Lettre): Promise<Commune[]> {
   );
 }
 
-export const chargerGares = (): Promise<Point[]> => charger('gares.json', versPoints);
-export const chargerAeroports = (): Promise<Point[]> => charger('aeroports.json', versPoints);
+export const chargerGares = (): Promise<PointNomme[]> => charger('gares.json', versPoints);
+export const chargerAeroports = (): Promise<PointNomme[]> => charger('aeroports.json', versPoints);
 
 export function viderCache(): void {
   cache.clear();
