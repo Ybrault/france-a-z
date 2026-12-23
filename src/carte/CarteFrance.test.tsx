@@ -35,3 +35,43 @@ it('met en avant le département actif', () => {
   const { container } = render(<CarteFrance departementActif="88" />);
   expect(container.querySelectorAll('path.carte__departement--actif')).toHaveLength(1);
 });
+
+describe('caméra', () => {
+  const plan = (c: HTMLElement) => (c.querySelector('.carte__plan') as SVGGElement).style.transform;
+
+  it('sans caméra : pas de transformation', () => {
+    const { container } = render(<CarteFrance depart={nantes} />);
+    expect(plan(container)).toBe('');
+  });
+
+  it('zoome sur le centre demandé, à l’échelle demandée', () => {
+    const { container } = render(<CarteFrance camera={{ centre: { lat: 46.6, lon: 2.5 }, echelle: 6 }} />);
+    expect(plan(container)).toMatch(/scale\(6\)/);
+    expect(plan(container)).toMatch(/^translate\(-\d/);
+  });
+
+  it('ne sort jamais de la carte, même centrée sur un bord', () => {
+    const { container } = render(<CarteFrance camera={{ centre: { lat: 48.39, lon: -4.49 }, echelle: 3 }} />);
+    const [, tx, ty] = plan(container).match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/)!.map(Number);
+    expect(tx).toBeLessThanOrEqual(0);
+    expect(tx).toBeGreaterThanOrEqual(-2000);
+    expect(ty).toBeLessThanOrEqual(0);
+  });
+
+  it('garde la punaise à taille constante à l’écran', () => {
+    const { container } = render(<CarteFrance punaise={{ lat: 46.6, lon: 2.5, libelle: 'X' }} camera={{ centre: { lat: 46.6, lon: 2.5 }, echelle: 5 }} />);
+    expect(container.querySelector('.carte__punaise')!.getAttribute('transform')).toMatch(/scale\(0\.23\)/);
+  });
+
+  it('cameraSurCercle cadre le cercle du rayon', async () => {
+    const { cameraSurCercle } = await import('./CarteFrance');
+    expect(cameraSurCercle(nantes, 150)!.echelle).toBeGreaterThan(2);
+    expect(cameraSurCercle(nantes, 1000)!.echelle).toBe(1);
+    expect(cameraSurCercle(nantes, null)).toBeNull();
+  });
+});
+
+it('dessine le balayage radar dans le cercle quand on le demande', () => {
+  const { container } = render(<CarteFrance depart={nantes} cercleKm={100} balayage />);
+  expect(container.querySelector('.carte__balayage')).not.toBeNull();
+});

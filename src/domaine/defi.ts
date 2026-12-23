@@ -28,7 +28,9 @@ export type Defi = Donnees & {
   reinitialiser(): void;
 };
 
-export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'] };
+export const POP_MIN_DEFAUT = 1000;
+export const POP_MAX_GRANDE_VILLE = 100000;
+export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: POP_MIN_DEFAUT, popMax: null };
 export const RAYON_PAR_DUREE = { weekend: 150, semaine: 500, libre: 300 } as const;
 const VIERGE: Donnees = { depart: null, lettres: {} };
 

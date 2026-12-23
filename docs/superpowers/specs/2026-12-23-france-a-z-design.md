@@ -69,6 +69,8 @@ Chaque étape a son propre plan de réalisation. Ce document les couvre toutes, 
 - **Tirage** : équiprobable entre les communes admissibles, hasard cryptographique du navigateur. Pas de pondération par population.
 - **Relance** : 2 relances par lettre, puis la commune est fixée. Une commune déjà écartée ne ressort pas.
 - **Durée** : sert à proposer un rayon de départ (weekend ≈ 150 km en voiture, semaine ≈ 500 km) et à doser la fiche (nombre d'idées, élargissement aux alentours). Elle ne filtre pas les communes.
+- **Taille de la commune [Décidé le 2026-12-23]** : minimum d'habitants réglable à chaque tirage (aucun, 200, 500, 1 000, 2 000, 5 000, 10 000, 20 000, 50 000), 1 000 par défaut, et option « éviter les grandes villes » (plus de 100 000 habitants). Raison : un hameau de 96 habitants se visite en une heure. Si trop peu de communes assez grandes, le rayon s'élargit comme pour une lettre rare.
+- **Minimum de choses à faire [à faire en 1b]** : un score d'intérêt par commune (nombre de sites, restaurants et hébergements OpenStreetMap, existence et longueur de l'article Wikipédia) calculé à la construction des données et embarqué avec les communes, pour filtrer « au moins N choses à faire » avant le tirage, sans appel réseau.
 - **Transport** :
   - voiture : aucun filtre ;
   - train : commune à moins de 10 km d'une gare voyageurs (liste ouverte SNCF embarquée) ;
@@ -93,7 +95,7 @@ Séquence, environ 5 secondes, passable d'un clic :
 2. Le cercle du rayon s'ouvre depuis le départ ; les communes admissibles de la lettre s'allument comme une constellation.
 3. La grande lettre du jour s'affiche ; des noms de communes défilent comme un tableau d'affichage de gare, de plus en plus lentement.
 4. Les points s'éteignent un à un jusqu'au dernier.
-5. La punaise tombe, se plante avec un léger rebond et une ombre ; la carte zoome sur le département ; le nom apparaît avec distance et département.
+5. La punaise tombe, se plante avec rebond, onde de choc et légère secousse ; la caméra plonge sur la commune ; le nom apparaît lettre par lettre. Sur l'écran de résultat, une carte détaillée de la commune (rues, voisinage ; fond OpenFreeMap / OpenStreetMap, chargé à la demande) prend le relais en survol. [Décidé le 2026-12-23 : zoom jusqu'à la ville, animations plus vivantes sur tout le site : transitions entre écrans, apparitions en cascade, compteurs, radar pendant le tirage.]
 6. Actions : « Découvrir la fiche », « Relancer (reste 2) ».
 
 Avec le réglage système « réduire les animations », la séquence est remplacée par un fondu direct sur le résultat. Vibration légère au moment du plantage sur mobile.

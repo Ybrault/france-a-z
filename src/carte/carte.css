@@ -1,5 +1,5 @@
 .carte { display: block; width: 100%; height: auto; overflow: hidden; touch-action: manipulation; }
-.carte__plan { transform-origin: 0 0; transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.carte__plan { transform-origin: 0 0; transition: transform var(--duree-camera, 900ms) cubic-bezier(0.65, 0, 0.2, 1); will-change: transform; }
 
 .carte__departement {
   fill: var(--papier); stroke: var(--encre); stroke-width: 0.9; stroke-linejoin: round; stroke-opacity: 0.55;
@@ -9,8 +9,11 @@
 
 .carte__cercle {
   fill: rgb(184 137 59 / 12%); stroke: var(--or); stroke-width: 2; stroke-dasharray: 7 6;
-  vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center;
+  vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; transition: r 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.carte__balayage { fill: var(--or-clair); opacity: 0.28; transform-origin: 0 0; animation: balayage 1.6s linear infinite; }
+@keyframes balayage { to { transform: rotate(360deg); } }
+.carte__punaise-onde { fill: none; stroke: var(--punaise); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
 
 .carte__points path {
   fill: none; stroke: var(--encre); stroke-width: 4.5; stroke-linecap: round; opacity: 0.6;

@@ -3,7 +3,15 @@ export type Commune = { code: string; nom: string; lat: number; lon: number; pop
 export type TupleCommune = [code: string, nom: string, lat: number, lon: number, pop: number, dep: string];
 export type Transport = 'voiture' | 'train' | 'avion';
 export type Duree = 'weekend' | 'semaine' | 'libre';
-export type Reglages = { rayonKm: number | null; duree: Duree; transports: Transport[] };
+export type Reglages = {
+  rayonKm: number | null;
+  duree: Duree;
+  transports: Transport[];
+  /** Nombre d'habitants minimum (absent ou 0 : aucun minimum). */
+  popMin?: number;
+  /** Nombre d'habitants maximum (absent ou null : aucun maximum). */
+  popMax?: number | null;
+};
 
 export const LETTRES = [
   'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',

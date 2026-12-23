@@ -7,7 +7,7 @@ const reglages: Reglages = { rayonKm: 80, duree: 'semaine', transports: ['train'
 it('défi vierge : lettre courante A, réglages par défaut', () => {
   const d = creerDefi().getState();
   expect(d.lettreCourante()).toBe('A');
-  expect(d.reglagesProposes()).toEqual({ rayonKm: 150, duree: 'weekend', transports: ['voiture'] });
+  expect(d.reglagesProposes()).toEqual({ rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: 1000, popMax: null });
   expect(d.depart).toBeNull();
 });
 

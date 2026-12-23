@@ -2,13 +2,26 @@
 .tirage__entete { display: flex; justify-content: space-between; align-items: center; padding-top: max(1rem, env(safe-area-inset-top)); }
 .tirage__retour { font-size: 0.9rem; font-weight: 600; text-underline-offset: 4px; min-height: 2.75rem; display: inline-flex; align-items: center; }
 
-.tirage__carte { position: relative; margin: 0 -0.75rem; }
+.tirage__carte { position: relative; margin: 0 -0.75rem; border-radius: 22px; overflow: hidden; }
 .tirage__carte .carte { max-height: 56dvh; }
 .tirage__lettre {
   position: absolute; top: -0.5rem; left: 0.75rem; z-index: 1; pointer-events: none;
   font-family: var(--police-titre); font-weight: 700; font-size: clamp(5rem, 24vw, 10rem); line-height: 0.85; color: var(--or);
-  text-shadow: 0 2px 0 var(--creme);
+  text-shadow: 0 2px 0 var(--creme); animation: lettre-pose 800ms cubic-bezier(0.2, 1.5, 0.4, 1) both; transform-origin: left top;
 }
+@keyframes lettre-pose { from { opacity: 0; transform: translateY(20px) scale(0.7) rotate(-10deg); } to { opacity: 1; transform: none; } }
+.tirage__panneau { animation: apparait 700ms 120ms cubic-bezier(0.2, 1, 0.3, 1) both; }
+.reglages__valeur { transition: transform 200ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+.reglages__champ:active .reglages__valeur { transform: scale(1.12); }
+.pastille span { transition: background 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+.pastille input:active + span { transform: scale(0.94); }
+.pastille input:checked + span { animation: coche 320ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes coche { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.tirage .carte__points path { animation: scintille-doux 1.8s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 250ms); }
+@keyframes scintille-doux { from { opacity: 0.3; } to { opacity: 0.75; } }
+.resultat__actions > * { animation: apparait 600ms cubic-bezier(0.2, 1, 0.3, 1) both; animation-delay: 700ms; }
+.resultat__actions > *:nth-child(2) { animation-delay: 820ms; }
+.resultat__infos { animation: apparait 600ms 450ms cubic-bezier(0.2, 1, 0.3, 1) both; }
 
 .tirage__panneau { background: var(--papier); border-radius: 22px; padding: 1.25rem; box-shadow: var(--ombre); }
 
@@ -46,3 +59,8 @@
   .tirage__carte .carte { max-height: 82dvh; }
   .tirage__panneau { padding: 2rem; }
 }
+
+.reglages__valeur--petite { font-size: 1.15rem; }
+.reglages__option { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-size: 0.95rem; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--encre); cursor: pointer; }
+.reglages__champ .reglages__option { font-size: 0.95rem; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--encre); }
+.reglages__option input { width: 1.35rem; height: 1.35rem; accent-color: var(--punaise); flex: none; }

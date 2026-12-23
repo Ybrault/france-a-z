@@ -1,46 +1,78 @@
 .animation {
   position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; width: 100%; padding: 0; border: 0;
-  background: var(--nuit); color: #fff; overflow: hidden; animation: voile 500ms ease both;
+  background: radial-gradient(120% 90% at 50% 40%, #1d2230 0%, var(--nuit) 60%, #0b0d12 100%); color: #fff; overflow: hidden;
+  animation: voile 450ms ease both;
 }
 @keyframes voile { from { opacity: 0; } to { opacity: 1; } }
 
-.animation .carte { width: min(100vw, 100dvh); height: min(100vw, 100dvh); }
+.animation__scene { position: absolute; inset: 0; display: grid; place-items: center; }
+.animation .carte { width: min(100vw, 100dvh); height: min(100vw, 100dvh); overflow: visible; }
+.animation[data-phase='chute'] .animation__scene { animation: secousse 420ms 450ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+@keyframes secousse {
+  10%, 90% { transform: translate3d(-2px, 1px, 0); }
+  20%, 80% { transform: translate3d(4px, -2px, 0); }
+  30%, 50%, 70% { transform: translate3d(-7px, 3px, 0); }
+  40%, 60% { transform: translate3d(7px, -3px, 0); }
+}
 
-.animation .carte__cercle { stroke: var(--or-clair); fill: rgb(220 192 138 / 10%); animation: ouverture 950ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animation .carte__departement { animation: trace 900ms ease both; }
+@keyframes trace { from { stroke-opacity: 0; } to { stroke-opacity: 1; } }
+
+.animation .carte__cercle { stroke: var(--or-clair); fill: rgb(220 192 138 / 9%); animation: ouverture 1000ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes ouverture { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.animation .carte__balayage { opacity: 0.16; animation: balayage 1.5s linear infinite; }
 
-.animation .carte__points path { animation: constellation 700ms ease both; animation-delay: calc(var(--i) * 110ms); }
-@keyframes constellation { from { opacity: 0; } to { opacity: 0.9; } }
+.animation .carte__points path { animation: scintille 900ms ease-in-out infinite alternate; animation-delay: calc(var(--i) * 150ms); }
+@keyframes scintille { from { opacity: 0.25; } to { opacity: 1; } }
 .animation[data-phase='extinction'] .carte__points path,
-.animation[data-phase='chute'] .carte__points path { animation: none; opacity: 0; }
+.animation[data-phase='chute'] .carte__points path,
+.animation[data-phase='plongee'] .carte__points path { animation: none; opacity: 0; }
+.animation[data-phase='extinction'] .carte__cercle,
+.animation[data-phase='chute'] .carte__cercle { animation: pouls 600ms ease-in-out infinite alternate; }
+@keyframes pouls { from { stroke-opacity: 1; } to { stroke-opacity: 0.35; } }
 
 .animation .carte__punaise-corps { animation: chute 620ms cubic-bezier(0.5, 0, 0.9, 0.6) both; }
 @keyframes chute {
-  0% { transform: translateY(-900px); }
-  72% { transform: translateY(0); }
-  84% { transform: translateY(-16px); }
+  0% { transform: translateY(-1100px) scale(1.6); }
+  72% { transform: translateY(0) scale(1, 0.82); }
+  84% { transform: translateY(-18px) scale(1); }
   100% { transform: translateY(0); }
 }
 .animation .carte__punaise-ombre { fill: rgb(0 0 0 / 55%); animation: ombre 620ms ease-in both; }
-@keyframes ombre { 0% { transform: scale(0.1); opacity: 0; } 72% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ombre { 0% { transform: scale(0.1); opacity: 0; } 72% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.animation .carte__punaise-onde { animation: onde-choc 900ms 450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animation .carte__punaise-onde--2 { animation-delay: 600ms; stroke: var(--or-clair); }
+@keyframes onde-choc { from { transform: scale(0.3); opacity: 0.95; stroke-width: 5; } to { transform: scale(9); opacity: 0; stroke-width: 0.5; } }
+
+.animation__eclair { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.animation[data-phase='chute'] .animation__eclair { animation: eclair 380ms 450ms ease-out both; }
+@keyframes eclair { from { opacity: 0.32; } to { opacity: 0; } }
 
 .animation__lettre {
-  position: absolute; top: max(1.25rem, env(safe-area-inset-top)); left: 1.5rem;
-  font-family: var(--police-titre); font-weight: 700; font-size: clamp(5rem, 26vw, 11rem); line-height: 0.85;
-  color: var(--or-clair); opacity: 0; transform: translateY(12px); transition: opacity 500ms ease, transform 500ms ease;
+  position: absolute; top: max(1rem, env(safe-area-inset-top)); left: 1.25rem;
+  font-family: var(--police-titre); font-weight: 700; font-style: italic; font-size: clamp(6rem, 30vw, 13rem); line-height: 0.85;
+  color: var(--or-clair); opacity: 0; transform: translateY(24px) scale(0.8) rotate(-8deg); transform-origin: left top;
+  transition: opacity 500ms ease, transform 700ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  text-shadow: 0 0 40px rgb(220 192 138 / 35%);
 }
-.animation:not([data-phase='pose']):not([data-phase='cercle']) .animation__lettre { opacity: 1; transform: none; }
+.animation:not([data-phase='pose']) .animation__lettre { opacity: 1; transform: none; }
+.animation[data-phase='plongee'] .animation__lettre { opacity: 0.25; }
 
 .animation__nom {
-  position: absolute; left: 0; right: 0; bottom: calc(4.5rem + env(safe-area-inset-bottom)); padding: 0 1.25rem; text-align: center;
-  font-family: var(--police-titre); font-weight: 600; font-size: clamp(1.6rem, 7vw, 3rem); line-height: 1.1;
-  font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 300ms ease, color 400ms ease, transform 400ms ease;
+  position: absolute; left: 0; right: 0; bottom: calc(6rem + env(safe-area-inset-bottom)); padding: 0 1.25rem; text-align: center;
+  font-family: var(--police-titre); font-weight: 600; font-size: clamp(1.8rem, 8vw, 3.4rem); line-height: 1.1; min-height: 1.2em;
+  opacity: 0; transition: opacity 250ms ease, color 300ms ease; text-shadow: 0 2px 24px rgb(0 0 0 / 70%);
 }
-.animation[data-phase='defile'] .animation__nom { opacity: 0.75; }
+.animation[data-phase='defile'] .animation__nom { opacity: 0.8; }
 .animation[data-phase='extinction'] .animation__nom,
-.animation[data-phase='chute'] .animation__nom { opacity: 1; color: var(--or-clair); transform: scale(1.08); }
+.animation[data-phase='chute'] .animation__nom,
+.animation[data-phase='plongee'] .animation__nom { opacity: 1; color: var(--or-clair); }
+.animation__roule { display: inline-block; animation: roule 140ms ease-out both; }
+@keyframes roule { from { transform: translateY(0.5em); opacity: 0; filter: blur(4px); } to { transform: none; opacity: 1; filter: none; } }
 
-.animation__passer {
-  position: absolute; bottom: calc(1.5rem + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center;
-  font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.45;
+.animation__compte, .animation__passer {
+  position: absolute; left: 0; right: 0; text-align: center; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
 }
+.animation__compte { bottom: calc(4rem + env(safe-area-inset-bottom)); color: var(--or-clair); opacity: 0; transition: opacity 400ms ease; }
+.animation[data-phase='cercle'] .animation__compte, .animation[data-phase='defile'] .animation__compte { opacity: 0.9; }
+.animation__passer { bottom: calc(1.25rem + env(safe-area-inset-bottom)); opacity: 0.4; }

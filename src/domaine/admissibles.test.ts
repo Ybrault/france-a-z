@@ -86,3 +86,29 @@ it('ne signale pas d’élargissement si le rayon demandé suffit déjà sans le
   expect(a.elargi).toBe(false);
   expect(codes(a.communes)).toEqual(['c40', 'c49']);
 });
+
+describe('taille de la commune', () => {
+  const pop = (code: string, km: number, habitants: number): Commune => ({ ...aKm(code, km), pop: habitants });
+  const tailles = [pop('hameau', 10, 96), pop('village', 20, 800), pop('bourg', 30, 3000), pop('ville', 40, 25000), pop('metropole', 45, 300000)];
+
+  it('popMin écarte les communes trop petites', () => {
+    const a = communesAdmissibles({ ...base, communes: tailles, reglages: { ...r(50, 'voiture'), popMin: 1000 } });
+    expect(codes(a.communes)).toEqual(['bourg', 'ville', 'metropole']);
+  });
+
+  it('popMax écarte les grandes villes', () => {
+    const a = communesAdmissibles({ ...base, communes: tailles, reglages: { ...r(50, 'voiture'), popMin: 500, popMax: 100000 } });
+    expect(codes(a.communes)).toEqual(['village', 'bourg', 'ville']);
+  });
+
+  it('sans réglage de taille : toutes les communes', () => {
+    expect(communesAdmissibles({ ...base, communes: tailles, reglages: r(50, 'voiture') }).communes).toHaveLength(5);
+  });
+
+  it('trop peu de communes assez grandes dans le rayon : le rayon s’élargit', () => {
+    const jeuLarge = [...tailles, pop('loin1', 200, 40000), pop('loin2', 210, 60000)];
+    const a = communesAdmissibles({ ...base, communes: jeuLarge, reglages: { ...r(50, 'voiture'), popMin: 20000 } });
+    expect(a.elargi).toBe(true);
+    expect(codes(a.communes)).toEqual(['ville', 'metropole', 'loin1', 'loin2']);
+  });
+});

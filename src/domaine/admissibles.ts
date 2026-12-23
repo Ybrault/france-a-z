@@ -34,7 +34,7 @@ function procheDe(points: Point[], km: number): (p: Point) => boolean {
 }
 
 /**
- * Communes tirables pour une lettre : dans le rayon, joignables par l'un des transports cochés.
+ * Communes tirables pour une lettre : dans le rayon, de la taille voulue, joignables par l'un des transports cochés.
  * Si moins de 3 communes, le rayon est élargi par paliers (×1,5, puis toute la France).
  * Les communes écartées sont retirées à la fin : une relance ne déclenche pas d'élargissement.
  */
@@ -47,12 +47,15 @@ export function communesAdmissibles(p: {
   exclues: string[];
 }): Admissibles {
   const { transports, rayonKm } = p.reglages;
+  const popMin = p.reglages.popMin ?? 0;
+  const popMax = p.reglages.popMax ?? Infinity;
   const sansFiltre = transports.length === 0 || transports.includes('voiture');
   const presGare = transports.includes('train') ? procheDe(p.gares, GARE_MAX_KM) : null;
   const presAeroport = transports.includes('avion') ? procheDe(p.aeroports, AEROPORT_MAX_KM) : null;
 
   const joignables: { commune: Commune; km: number }[] = [];
   for (const commune of p.communes) {
+    if (commune.pop < popMin || commune.pop > popMax) continue;
     const km = distanceKm(p.depart, commune);
     if (sansFiltre || presGare?.(commune) || (km > AVION_MIN_KM && presAeroport?.(commune))) {
       joignables.push({ commune, km });

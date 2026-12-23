@@ -9,6 +9,7 @@ const nantes = { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' };
 const a = (code: string, nom: string, km: number): Commune => ({ code, nom, lat: nantes.lat + km / 111.195, lon: nantes.lon, pop: 1234, dep: '44' });
 let communesA: Commune[] = [];
 
+vi.mock('../carte/CarteLocale', () => ({ default: ({ libelle }: { libelle: string }) => <div data-testid="carte-locale">{libelle}</div> }));
 vi.mock('../donnees/charger', () => ({
   chargerCommunes: vi.fn(async () => communesA),
   chargerGares: vi.fn(async () => []),
@@ -135,4 +136,29 @@ it('avec animations : la séquence se joue, un appui la passe, un seul tirage co
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Passer l’animation' })).toBeNull());
   expect(screen.getByRole('status')).toHaveTextContent(defi.getState().lettres.A!.commune!.nom);
   expect(screen.getByRole('button', { name: 'Relancer (reste 2)' })).toBeInTheDocument();
+});
+
+it('après le tirage, affiche la carte détaillée de la commune', async () => {
+  afficher();
+  await userEvent.click(await tirer());
+  expect(await screen.findByTestId('carte-locale')).toHaveTextContent(defi.getState().lettres.A!.commune!.nom);
+});
+
+it('taille de la commune : minimum par défaut à 1 000 habitants, réglable', async () => {
+  communesA = [a('44001', 'Abbaretz', 20), a('44002', 'Aigrefeuille-sur-Maine', 30), a('44003', 'Ancenis', 40), { ...a('44005', 'Anetz', 25), pop: 96 }];
+  afficher();
+  expect(screen.getByText('1 000 hab. et plus')).toBeInTheDocument();
+  expect(await screen.findByText(/3 communes en A/)).toBeInTheDocument();
+  const { fireEvent } = await import('@testing-library/react');
+  fireEvent.change(screen.getByLabelText('Taille de la commune'), { target: { value: '0' } });
+  expect(screen.getByText('Aucun minimum')).toBeInTheDocument();
+  expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
+});
+
+it('éviter les grandes villes écarte celles de plus de 100 000 habitants', async () => {
+  communesA = [a('44001', 'Abbaretz', 20), a('44002', 'Aigrefeuille-sur-Maine', 30), a('44003', 'Ancenis', 40), { ...a('49007', 'Angers', 45), pop: 157000 }];
+  afficher();
+  expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('checkbox', { name: /Éviter les grandes villes/ }));
+  expect(await screen.findByText(/3 communes en A/)).toBeInTheDocument();
 });

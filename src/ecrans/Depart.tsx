@@ -38,7 +38,7 @@ export function Depart() {
 
   function choisir(lieu: Lieu) {
     definirDepart(lieu);
-    aller('/tirage');
+    aller('/tirage', { viewTransition: true });
   }
 
   function localiser() {
@@ -67,7 +67,7 @@ export function Depart() {
   }
 
   return (
-    <main className="page depart">
+    <main className="page depart cascade">
       <p className="surtitre">Étape 1</p>
       <h1>D’où pars-tu ?</h1>
       <p className="depart__intro">Les distances sont calculées à vol d’oiseau depuis ce point. Tu pourras le changer plus tard.</p>
