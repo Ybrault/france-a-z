@@ -1,0 +1,84 @@
+import { CLE_STOCKAGE, creerDefi } from './defi';
+import type { Commune, Reglages } from './types';
+
+const c = (code: string): Commune => ({ code, nom: code, lat: 47, lon: 2, pop: 1, dep: '01' });
+const reglages: Reglages = { rayonKm: 80, duree: 'semaine', transports: ['train'] };
+
+it('défi vierge : lettre courante A, réglages par défaut', () => {
+  const d = creerDefi().getState();
+  expect(d.lettreCourante()).toBe('A');
+  expect(d.reglagesProposes()).toEqual({ rayonKm: 150, duree: 'weekend', transports: ['voiture'] });
+  expect(d.depart).toBeNull();
+});
+
+it('avance lettre par lettre, dans l’ordre seulement', () => {
+  const s = creerDefi();
+  s.getState().marquerFaite('B');
+  expect(s.getState().lettreCourante()).toBe('A');
+  s.getState().marquerFaite('A'); // pas de commune tirée : ignoré
+  expect(s.getState().lettreCourante()).toBe('A');
+  s.getState().enregistrerTirage('A', c('a1'), reglages, 80);
+  s.getState().marquerFaite('A');
+  expect(s.getState().lettreCourante()).toBe('B');
+  expect(s.getState().lettres.A?.faite).toBe(true);
+  expect(s.getState().lettres.A?.faiteLe).toMatch(/^\d{4}-\d{2}-\d{2}/);
+});
+
+it('relancer écarte l’ancienne commune et refuse une 3e relance', () => {
+  const s = creerDefi();
+  s.getState().enregistrerTirage('A', c('a1'), reglages, 80);
+  s.getState().relancer('A', c('a2'), 80);
+  s.getState().relancer('A', c('a3'), 120);
+  s.getState().relancer('A', c('a4'), 120);
+  const a = s.getState().lettres.A!;
+  expect(a.commune?.code).toBe('a3');
+  expect(a.ecartees).toEqual(['a1', 'a2']);
+  expect(a.relances).toBe(2);
+  expect(a.rayonEffectifKm).toBe(120);
+});
+
+it('un nouveau tirage sur une lettre déjà tirée ne remet pas les relances à zéro', () => {
+  const s = creerDefi();
+  s.getState().enregistrerTirage('A', c('a1'), reglages, 80);
+  s.getState().relancer('A', c('a2'), 80);
+  s.getState().enregistrerTirage('A', c('a9'), reglages, 80);
+  expect(s.getState().lettres.A?.commune?.code).toBe('a2');
+});
+
+it('propose les réglages de la dernière lettre tirée', () => {
+  const s = creerDefi();
+  s.getState().enregistrerTirage('A', c('a1'), reglages, 80);
+  s.getState().marquerFaite('A');
+  expect(s.getState().reglagesProposes()).toEqual(reglages);
+});
+
+it('persiste et relit l’état', () => {
+  const s = creerDefi();
+  s.getState().definirDepart({ lat: 47.2, lon: -1.5, libelle: 'Nantes' });
+  s.getState().enregistrerTirage('A', c('a1'), reglages, 80);
+  const relu = creerDefi().getState();
+  expect(relu.depart?.libelle).toBe('Nantes');
+  expect(relu.lettres.A?.commune?.code).toBe('a1');
+});
+
+it.each([['{'], ['{"state":{"version":0,"lettres":{}},"version":0}'], ['{"state":{"lettres":"oups","depart":42},"version":1}'], ['null']])(
+  'stockage abîmé %s → défi vierge, sans exception',
+  (contenu) => {
+    localStorage.setItem(CLE_STOCKAGE, contenu);
+    const d = creerDefi().getState();
+    expect(d.depart).toBeNull();
+    expect(d.lettres).toEqual({});
+    expect(d.lettreCourante()).toBe('A');
+  },
+);
+
+it('Z faite : plus de lettre courante ; réinitialiser repart de A', () => {
+  const s = creerDefi();
+  for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+    s.getState().enregistrerTirage(l as 'A', c(l), reglages, 80);
+    s.getState().marquerFaite(l as 'A');
+  }
+  expect(s.getState().lettreCourante()).toBeNull();
+  s.getState().reinitialiser();
+  expect(s.getState().lettreCourante()).toBe('A');
+});

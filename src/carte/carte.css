@@ -1,0 +1,34 @@
+.carte { display: block; width: 100%; height: auto; overflow: hidden; touch-action: manipulation; }
+.carte__plan { transform-origin: 0 0; transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+
+.carte__departement {
+  fill: var(--papier); stroke: var(--encre); stroke-width: 0.9; stroke-linejoin: round; stroke-opacity: 0.55;
+  vector-effect: non-scaling-stroke; transition: fill 500ms ease;
+}
+.carte__departement--actif { fill: var(--or-clair); stroke-opacity: 1; }
+
+.carte__cercle {
+  fill: rgb(184 137 59 / 12%); stroke: var(--or); stroke-width: 2; stroke-dasharray: 7 6;
+  vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center;
+}
+
+.carte__points path {
+  fill: none; stroke: var(--encre); stroke-width: 4.5; stroke-linecap: round; opacity: 0.6;
+  transition: opacity 450ms ease; transition-delay: calc(var(--i) * 130ms);
+}
+
+.carte__depart-point { fill: var(--encre); stroke: var(--papier); stroke-width: 2.5; }
+.carte__depart-onde { fill: none; stroke: var(--encre); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: onde 2.2s ease-out infinite; }
+@keyframes onde { 0% { transform: scale(0.4); opacity: 0.7; } 100% { transform: scale(2.6); opacity: 0; } }
+
+.carte__punaise-corps line { stroke: #6f6a62; stroke-width: 3.5; stroke-linecap: round; }
+.carte__punaise-corps circle { fill: var(--punaise); stroke: var(--punaise-fonce); stroke-width: 1.5; }
+.carte__punaise-corps .carte__punaise-reflet { fill: rgb(255 255 255 / 55%); stroke: none; }
+.carte__punaise-ombre { fill: rgb(31 27 22 / 28%); transform-box: fill-box; transform-origin: center; }
+.carte__punaise--petite .carte__punaise-corps circle { fill: var(--or); stroke: #8c6727; }
+
+.carte--nuit .carte__departement { fill: var(--nuit); stroke: var(--nuit-trait); stroke-opacity: 1; }
+.carte--nuit .carte__departement--actif { fill: #2b3040; stroke: var(--or-clair); }
+.carte--nuit .carte__points path { stroke: var(--or-clair); opacity: 0.9; }
+.carte--nuit .carte__depart-point { fill: #fff; stroke: var(--nuit); }
+.carte--nuit .carte__depart-onde { stroke: #fff; }

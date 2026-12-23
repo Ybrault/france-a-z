@@ -1,0 +1,105 @@
+import { useStore } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import { RELANCES_MAX } from './tirage';
+import { LETTRES, type Commune, type Lettre, type Point, type Reglages } from './types';
+
+export const CLE_STOCKAGE = 'faz.defi';
+const VERSION = 1;
+
+export type Depart = Point & { libelle: string };
+export type EtatLettre = {
+  commune: Commune | null;
+  ecartees: string[];
+  relances: number;
+  reglages: Reglages;
+  rayonEffectifKm: number | null;
+  faite: boolean;
+  faiteLe?: string;
+};
+export type Donnees = { depart: Depart | null; lettres: Partial<Record<Lettre, EtatLettre>> };
+export type Defi = Donnees & {
+  lettreCourante(): Lettre | null;
+  definirDepart(d: Depart): void;
+  reglagesProposes(): Reglages;
+  enregistrerTirage(l: Lettre, c: Commune, r: Reglages, rayonEffectifKm: number | null): void;
+  relancer(l: Lettre, c: Commune, rayonEffectifKm: number | null): void;
+  marquerFaite(l: Lettre): void;
+  reinitialiser(): void;
+};
+
+export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'] };
+export const RAYON_PAR_DUREE = { weekend: 150, semaine: 500, libre: 300 } as const;
+const VIERGE: Donnees = { depart: null, lettres: {} };
+
+const estObjet = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const estNombre = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/** Ne garde que ce qui a la forme attendue ; tout le reste repart d'un défi vierge. */
+function valider(brut: unknown): Donnees {
+  if (!estObjet(brut) || !estObjet(brut.lettres)) return VIERGE;
+  const d = brut.depart;
+  const depart = estObjet(d) && estNombre(d.lat) && estNombre(d.lon) && typeof d.libelle === 'string' ? (d as Depart) : null;
+  const lettres: Donnees['lettres'] = {};
+  for (const l of LETTRES) {
+    const e = brut.lettres[l];
+    if (!estObjet(e) || !estObjet(e.reglages) || !Array.isArray(e.ecartees) || !estNombre(e.relances)) continue;
+    const c = e.commune;
+    if (c !== null && !(estObjet(c) && typeof c.code === 'string' && typeof c.nom === 'string' && estNombre(c.lat) && estNombre(c.lon))) continue;
+    lettres[l] = e as unknown as EtatLettre;
+  }
+  return { depart, lettres };
+}
+
+export function creerDefi(): StoreApi<Defi> {
+  return createStore<Defi>()(
+    persist(
+      (set, get) => ({
+        ...VIERGE,
+        lettreCourante: () => LETTRES.find((l) => !get().lettres[l]?.faite) ?? null,
+        definirDepart: (depart) => set({ depart }),
+        reglagesProposes: () => {
+          const tirees = LETTRES.filter((l) => get().lettres[l]?.commune);
+          const derniere = tirees.at(-1);
+          return derniere ? get().lettres[derniere]!.reglages : REGLAGES_DEFAUT;
+        },
+        enregistrerTirage: (l, commune, reglages, rayonEffectifKm) => {
+          if (get().lettres[l]?.commune) return; // déjà tirée : seules les relances changent la commune
+          set({ lettres: { ...get().lettres, [l]: { commune, ecartees: [], relances: 0, reglages, rayonEffectifKm, faite: false } } });
+        },
+        relancer: (l, commune, rayonEffectifKm) => {
+          const e = get().lettres[l];
+          if (!e?.commune || e.faite || e.relances >= RELANCES_MAX) return;
+          set({
+            lettres: {
+              ...get().lettres,
+              [l]: { ...e, commune, ecartees: [...e.ecartees, e.commune.code], relances: e.relances + 1, rayonEffectifKm },
+            },
+          });
+        },
+        marquerFaite: (l) => {
+          const e = get().lettres[l];
+          if (get().lettreCourante() !== l || !e?.commune) return;
+          set({ lettres: { ...get().lettres, [l]: { ...e, faite: true, faiteLe: new Date().toISOString() } } });
+        },
+        reinitialiser: () => set({ ...VIERGE }),
+      }),
+      {
+        name: CLE_STOCKAGE,
+        version: VERSION,
+        storage: createJSONStorage(() => localStorage),
+        partialize: ({ depart, lettres }) => ({ depart, lettres }),
+        migrate: () => VIERGE,
+        merge: (persiste, courant) => ({ ...courant, ...valider(persiste) }),
+      },
+    ),
+  );
+}
+
+export const defi = creerDefi();
+
+export function useDefi(): Defi;
+export function useDefi<T>(selecteur: (d: Defi) => T): T;
+export function useDefi<T>(selecteur?: (d: Defi) => T) {
+  return useStore(defi, selecteur ?? ((d) => d as unknown as T));
+}
