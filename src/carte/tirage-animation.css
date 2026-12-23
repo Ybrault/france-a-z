@@ -1,0 +1,46 @@
+.animation {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; width: 100%; padding: 0; border: 0;
+  background: var(--nuit); color: #fff; overflow: hidden; animation: voile 500ms ease both;
+}
+@keyframes voile { from { opacity: 0; } to { opacity: 1; } }
+
+.animation .carte { width: min(100vw, 100dvh); height: min(100vw, 100dvh); }
+
+.animation .carte__cercle { stroke: var(--or-clair); fill: rgb(220 192 138 / 10%); animation: ouverture 950ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes ouverture { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.animation .carte__points path { animation: constellation 700ms ease both; animation-delay: calc(var(--i) * 110ms); }
+@keyframes constellation { from { opacity: 0; } to { opacity: 0.9; } }
+.animation[data-phase='extinction'] .carte__points path,
+.animation[data-phase='chute'] .carte__points path { animation: none; opacity: 0; }
+
+.animation .carte__punaise-corps { animation: chute 620ms cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+@keyframes chute {
+  0% { transform: translateY(-900px); }
+  72% { transform: translateY(0); }
+  84% { transform: translateY(-16px); }
+  100% { transform: translateY(0); }
+}
+.animation .carte__punaise-ombre { fill: rgb(0 0 0 / 55%); animation: ombre 620ms ease-in both; }
+@keyframes ombre { 0% { transform: scale(0.1); opacity: 0; } 72% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+.animation__lettre {
+  position: absolute; top: max(1.25rem, env(safe-area-inset-top)); left: 1.5rem;
+  font-family: var(--police-titre); font-weight: 700; font-size: clamp(5rem, 26vw, 11rem); line-height: 0.85;
+  color: var(--or-clair); opacity: 0; transform: translateY(12px); transition: opacity 500ms ease, transform 500ms ease;
+}
+.animation:not([data-phase='pose']):not([data-phase='cercle']) .animation__lettre { opacity: 1; transform: none; }
+
+.animation__nom {
+  position: absolute; left: 0; right: 0; bottom: calc(4.5rem + env(safe-area-inset-bottom)); padding: 0 1.25rem; text-align: center;
+  font-family: var(--police-titre); font-weight: 600; font-size: clamp(1.6rem, 7vw, 3rem); line-height: 1.1;
+  font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 300ms ease, color 400ms ease, transform 400ms ease;
+}
+.animation[data-phase='defile'] .animation__nom { opacity: 0.75; }
+.animation[data-phase='extinction'] .animation__nom,
+.animation[data-phase='chute'] .animation__nom { opacity: 1; color: var(--or-clair); transform: scale(1.08); }
+
+.animation__passer {
+  position: absolute; bottom: calc(1.5rem + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center;
+  font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.45;
+}

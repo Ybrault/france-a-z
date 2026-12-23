@@ -3,7 +3,7 @@ import { chargerCommunes, viderCache } from './charger';
 beforeEach(() => viderCache());
 
 it('convertit les tuples en communes et mémorise par lettre', async () => {
-  const fetchSimule = vi.fn(async () => new Response(JSON.stringify([['49007', 'Angers', 47.47, -0.55, 157000, '49']])));
+  const fetchSimule = vi.fn<(url: string) => Promise<Response>>(async () => new Response(JSON.stringify([['49007', 'Angers', 47.47, -0.55, 157000, '49']])));
   vi.stubGlobal('fetch', fetchSimule);
   const a = await chargerCommunes('A');
   expect(a).toEqual([{ code: '49007', nom: 'Angers', lat: 47.47, lon: -0.55, pop: 157000, dep: '49' }]);
