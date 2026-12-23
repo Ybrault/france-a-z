@@ -1,0 +1,88 @@
+import { communesAdmissibles } from './admissibles';
+import type { Commune, Point, Reglages } from './types';
+
+const depart: Point = { lat: 47, lon: 2 };
+/** Commune à `km` au nord du départ (1° de latitude ≈ 111,2 km). */
+const aKm = (code: string, km: number): Commune => ({ code, nom: code, lat: 47 + km / 111.195, lon: 2, pop: 1, dep: '01' });
+const pres = (c: Commune, km = 1): Point => ({ lat: c.lat + km / 111.195, lon: c.lon });
+const r = (rayonKm: number | null, ...transports: Reglages['transports']): Reglages => ({ rayonKm, duree: 'weekend', transports });
+
+const jeu = [aKm('c10', 10), aKm('c40', 40), aKm('c49', 49), aKm('c60', 60), aKm('c200', 200), aKm('c350', 350), aKm('c400', 400)];
+const base = { communes: jeu, depart, gares: [] as Point[], aeroports: [] as Point[], exclues: [] as string[] };
+const codes = (cs: Commune[]) => cs.map((c) => c.code);
+
+it('voiture : seules les communes dans le rayon', () => {
+  const a = communesAdmissibles({ ...base, reglages: r(50, 'voiture') });
+  expect(codes(a.communes)).toEqual(['c10', 'c40', 'c49']);
+  expect(a).toMatchObject({ elargi: false, rayonEffectifKm: 50 });
+});
+
+it('toute la France : toutes', () => {
+  const a = communesAdmissibles({ ...base, reglages: r(null, 'voiture') });
+  expect(a.communes).toHaveLength(7);
+  expect(a).toMatchObject({ elargi: false, rayonEffectifKm: null });
+});
+
+it('train : à 10 km au plus d’une gare', () => {
+  const gares = [pres(jeu[0], 9), pres(jeu[1], 11), pres(jeu[2], 2), pres(jeu[3], 3)];
+  const a = communesAdmissibles({ ...base, gares, reglages: r(100, 'train') });
+  expect(codes(a.communes)).toEqual(['c10', 'c49', 'c60']);
+});
+
+it('avion : à 60 km au plus d’un aéroport et à plus de 300 km du départ', () => {
+  const aeroports = [pres(jeu[4], 5), pres(jeu[5], -50), pres(jeu[6], 70)];
+  const a = communesAdmissibles({ ...base, aeroports, reglages: r(null, 'avion') });
+  expect(codes(a.communes)).toEqual(['c350']);
+});
+
+it('train + avion : union', () => {
+  const a = communesAdmissibles({ ...base, gares: [pres(jeu[0])], aeroports: [pres(jeu[5])], reglages: r(null, 'train', 'avion') });
+  expect(codes(a.communes)).toEqual(['c10', 'c350', 'c400']);
+});
+
+it('voiture cochée avec d’autres : aucun filtre', () => {
+  const a = communesAdmissibles({ ...base, reglages: r(null, 'voiture', 'train') });
+  expect(a.communes).toHaveLength(7);
+});
+
+it('aucun transport coché : traité comme voiture', () => {
+  expect(communesAdmissibles({ ...base, reglages: r(50) }).communes).toHaveLength(3);
+});
+
+it('retire les communes écartées', () => {
+  const a = communesAdmissibles({ ...base, exclues: ['c40'], reglages: r(70, 'voiture') });
+  expect(codes(a.communes)).toEqual(['c10', 'c49', 'c60']);
+});
+
+it('élargit le rayon jusqu’à 3 communes', () => {
+  const a = communesAdmissibles({ ...base, reglages: r(15, 'voiture') });
+  expect(a.elargi).toBe(true);
+  expect(a.rayonEffectifKm).toBeGreaterThan(15);
+  expect(a.communes.length).toBeGreaterThanOrEqual(3);
+  expect(codes(a.communes)).not.toContain('c200');
+});
+
+it('avion seul avec petit rayon : élargi au-delà de 300 km, non vide', () => {
+  const aeroports = [pres(jeu[5]), pres(jeu[6])];
+  const a = communesAdmissibles({ ...base, aeroports, reglages: r(100, 'avion') });
+  expect(a.elargi).toBe(true);
+  expect(a.communes.length).toBeGreaterThan(0);
+  expect(codes(a.communes)).toEqual(['c350', 'c400']);
+});
+
+it('moins de 3 communes en tout : renvoie ce qui existe, toute la France', () => {
+  const a = communesAdmissibles({ ...base, communes: [aKm('seule', 900)], reglages: r(10, 'voiture') });
+  expect(codes(a.communes)).toEqual(['seule']);
+  expect(a).toMatchObject({ elargi: true, rayonEffectifKm: null });
+});
+
+it('jeu vide : liste vide sans exception', () => {
+  const a = communesAdmissibles({ ...base, communes: [], reglages: r(10, 'voiture') });
+  expect(a.communes).toEqual([]);
+});
+
+it('ne signale pas d’élargissement si le rayon demandé suffit déjà sans les écartées', () => {
+  const a = communesAdmissibles({ ...base, exclues: ['c10'], reglages: r(50, 'voiture') });
+  expect(a.elargi).toBe(false);
+  expect(codes(a.communes)).toEqual(['c40', 'c49']);
+});

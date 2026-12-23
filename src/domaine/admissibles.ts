@@ -1,0 +1,76 @@
+import { distanceKm } from './geo';
+import type { Commune, Point, Reglages } from './types';
+
+export const GARE_MAX_KM = 10;
+export const AEROPORT_MAX_KM = 60;
+export const AVION_MIN_KM = 300;
+export const MINIMUM_COMMUNES = 3;
+export const RAYON_MAX_KM = 1000;
+const FACTEUR_PALIER = 1.5;
+
+export type Admissibles = { communes: Commune[]; rayonEffectifKm: number | null; elargi: boolean };
+
+/** Renvoie un test « ce point est-il à `km` au plus d'un des `points` ? », indexé par grille. */
+function procheDe(points: Point[], km: number): (p: Point) => boolean {
+  const pas = 0.5; // degrés
+  const grille = new Map<string, Point[]>();
+  for (const p of points) {
+    const k = `${Math.floor(p.lat / pas)}:${Math.floor(p.lon / pas)}`;
+    const liste = grille.get(k);
+    if (liste) liste.push(p);
+    else grille.set(k, [p]);
+  }
+  return (c) => {
+    const dLat = km / 111;
+    const dLon = km / (111 * Math.max(0.2, Math.cos((c.lat * Math.PI) / 180)));
+    for (let i = Math.floor((c.lat - dLat) / pas); i <= Math.floor((c.lat + dLat) / pas); i++) {
+      for (let j = Math.floor((c.lon - dLon) / pas); j <= Math.floor((c.lon + dLon) / pas); j++) {
+        const liste = grille.get(`${i}:${j}`);
+        if (liste?.some((p) => distanceKm(c, p) <= km)) return true;
+      }
+    }
+    return false;
+  };
+}
+
+/**
+ * Communes tirables pour une lettre : dans le rayon, joignables par l'un des transports cochés.
+ * Si moins de 3 communes, le rayon est élargi par paliers (×1,5, puis toute la France).
+ * Les communes écartées sont retirées à la fin : une relance ne déclenche pas d'élargissement.
+ */
+export function communesAdmissibles(p: {
+  communes: Commune[];
+  depart: Point;
+  reglages: Reglages;
+  gares: Point[];
+  aeroports: Point[];
+  exclues: string[];
+}): Admissibles {
+  const { transports, rayonKm } = p.reglages;
+  const sansFiltre = transports.length === 0 || transports.includes('voiture');
+  const presGare = transports.includes('train') ? procheDe(p.gares, GARE_MAX_KM) : null;
+  const presAeroport = transports.includes('avion') ? procheDe(p.aeroports, AEROPORT_MAX_KM) : null;
+
+  const joignables: { commune: Commune; km: number }[] = [];
+  for (const commune of p.communes) {
+    const km = distanceKm(p.depart, commune);
+    if (sansFiltre || presGare?.(commune) || (km > AVION_MIN_KM && presAeroport?.(commune))) {
+      joignables.push({ commune, km });
+    }
+  }
+
+  let rayon = rayonKm;
+  const dansRayon = () => (rayon === null ? joignables : joignables.filter((j) => j.km <= (rayon as number)));
+  let retenues = dansRayon();
+  while (retenues.length < MINIMUM_COMMUNES && rayon !== null) {
+    rayon = rayon * FACTEUR_PALIER > RAYON_MAX_KM ? null : Math.round(rayon * FACTEUR_PALIER);
+    retenues = dansRayon();
+  }
+
+  const exclues = new Set(p.exclues);
+  return {
+    communes: retenues.filter((j) => !exclues.has(j.commune.code)).map((j) => j.commune),
+    rayonEffectifKm: rayon,
+    elargi: rayon !== rayonKm,
+  };
+}
