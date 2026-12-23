@@ -12,7 +12,8 @@
     "e2e": "playwright test",
     "donnees:communes": "tsx scripts/construire-communes.ts",
     "donnees:transports": "tsx scripts/construire-transports.ts",
-    "donnees:carte": "tsx scripts/construire-carte.ts"
+    "donnees:carte": "tsx scripts/construire-carte.ts",
+    "donnees:vitrine": "tsx scripts/construire-vitrine.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",

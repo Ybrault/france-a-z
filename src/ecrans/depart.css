@@ -10,5 +10,5 @@
 .depart__liste li { padding: 0.9rem 1.25rem; min-height: 3rem; cursor: pointer; border-top: 1px solid var(--creme-fonce); }
 .depart__liste li:first-child { border-top: 0; }
 .depart__liste li[aria-selected='true'], .depart__liste li:hover { background: var(--creme-fonce); }
-.depart__alerte { margin: 0; padding: 0.9rem 1.1rem; border-radius: var(--rayon); background: #f7ddd6; color: #7a1f12; }
+.depart__alerte { margin: 0; padding: 0.9rem 1.1rem; border-radius: var(--rayon); background: var(--alerte-fond); color: var(--alerte-texte); }
 .depart__carte { opacity: 0.55; margin-top: 0.5rem; }

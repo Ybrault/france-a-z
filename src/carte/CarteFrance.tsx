@@ -34,8 +34,8 @@ export function cameraSurCercle(depart: Point, km: number | null): Camera | null
 const Fond = memo(function Fond({ actif }: { actif?: string | null }) {
   return (
     <g className="carte__fond">
-      {departements.map((d) => (
-        <path key={d.code} d={d.d} className={`carte__departement${d.code === actif ? ' carte__departement--actif' : ''}`} />
+      {departements.map((d, i) => (
+        <path key={d.code} d={d.d} className={`carte__departement carte__departement--t${(i * 3) % 5}${d.code === actif ? ' carte__departement--actif' : ''}`} />
       ))}
     </g>
   );
@@ -116,7 +116,7 @@ export function CarteFrance({ depart, points, cercleKm, balayage, punaise, punai
         )}
         {punaises?.map((q) => {
           const [x, y] = projeter(q);
-          return <Punaise key={q.libelle} x={x} y={y} libelle={q.libelle} echelle={0.55 / k} petite />;
+          return <Punaise key={q.libelle} x={x} y={y} libelle={q.libelle} echelle={0.8 / k} petite />;
         })}
         {p && punaise && <Punaise x={p[0]} y={p[1]} libelle={punaise.libelle} echelle={1.15 / k} />}
       </g>

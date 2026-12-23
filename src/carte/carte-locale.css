@@ -1,4 +1,4 @@
-.carte-locale { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; filter: sepia(0.16) saturate(0.95); }
+.carte-locale { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; filter: saturate(1.15); }
 .carte-locale--prete { opacity: 1; }
 .carte-locale__punaise {
   width: 26px; height: 26px; border-radius: 50%; background: var(--punaise); border: 2px solid var(--punaise-fonce);
@@ -6,3 +6,5 @@
 }
 .carte-locale__punaise::after { content: ''; position: absolute; left: 50%; top: 100%; width: 3px; height: 14px; margin-left: -1.5px; background: #6f6a62; border-radius: 0 0 2px 2px; }
 .carte-locale .maplibregl-ctrl-attrib { font-size: 10px; }
+
+:root[data-theme='sombre'] .carte-locale canvas { filter: invert(0.92) hue-rotate(190deg) saturate(0.8); }

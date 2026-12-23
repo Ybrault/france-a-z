@@ -3,6 +3,7 @@ import { Accueil } from './ecrans/Accueil';
 import { Depart } from './ecrans/Depart';
 import { FicheCommune } from './ecrans/FicheCommune';
 import { Tirage } from './ecrans/Tirage';
+import { BasculeTheme } from './ui/BasculeTheme';
 
 function Provisoire({ titre }: { titre: string }) {
   return (
@@ -14,6 +15,8 @@ function Provisoire({ titre }: { titre: string }) {
 
 export function Routes_() {
   return (
+    <>
+      <BasculeTheme />
     <Routes>
       <Route path="/" element={<Accueil />} />
       <Route path="/depart" element={<Depart />} />
@@ -22,5 +25,6 @@ export function Routes_() {
       <Route path="/alphabet" element={<Provisoire titre="Mon alphabet" />} />
       <Route path="*" element={<Provisoire titre="Page introuvable" />} />
     </Routes>
+    </>
   );
 }

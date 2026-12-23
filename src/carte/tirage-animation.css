@@ -1,6 +1,6 @@
 .animation {
   position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; width: 100%; padding: 0; border: 0;
-  background: radial-gradient(120% 90% at 50% 40%, #1d2230 0%, var(--nuit) 60%, #0b0d12 100%); color: #fff; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 40%, #24306a 0%, var(--nuit) 60%, #0a0f26 100%); color: #fff; overflow: hidden;
   animation: voile 450ms ease both;
 }
 @keyframes voile { from { opacity: 0; } to { opacity: 1; } }
@@ -18,7 +18,7 @@
 .animation .carte__departement { animation: trace 900ms ease both; }
 @keyframes trace { from { stroke-opacity: 0; } to { stroke-opacity: 1; } }
 
-.animation .carte__cercle { stroke: var(--or-clair); fill: rgb(220 192 138 / 9%); animation: ouverture 1000ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animation .carte__cercle { animation: ouverture 1000ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes ouverture { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .animation .carte__balayage { opacity: 0.16; animation: balayage 1.5s linear infinite; }
 

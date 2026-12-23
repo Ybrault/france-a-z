@@ -1,12 +1,12 @@
 .tirage { max-width: 70rem; margin: 0 auto; padding: 0 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); display: grid; gap: 0.5rem; }
-.tirage__entete { display: flex; justify-content: space-between; align-items: center; padding-top: max(1rem, env(safe-area-inset-top)); }
+.tirage__entete { display: flex; justify-content: space-between; align-items: center; padding-top: max(1rem, env(safe-area-inset-top)); padding-right: 3.25rem; }
 .tirage__retour { font-size: 0.9rem; font-weight: 600; text-underline-offset: 4px; min-height: 2.75rem; display: inline-flex; align-items: center; }
 
 .tirage__carte { position: relative; margin: 0 -0.75rem; border-radius: 22px; overflow: hidden; }
 .tirage__carte .carte { max-height: 56dvh; }
 .tirage__lettre {
   position: absolute; top: -0.5rem; left: 0.75rem; z-index: 1; pointer-events: none;
-  font-family: var(--police-titre); font-weight: 700; font-size: clamp(5rem, 24vw, 10rem); line-height: 0.85; color: var(--or);
+  font-family: var(--police-titre); font-weight: 700; font-size: clamp(5rem, 24vw, 10rem); line-height: 0.85; color: var(--punaise); font-style: italic;
   text-shadow: 0 2px 0 var(--creme); animation: lettre-pose 800ms cubic-bezier(0.2, 1.5, 0.4, 1) both; transform-origin: left top;
 }
 @keyframes lettre-pose { from { opacity: 0; transform: translateY(20px) scale(0.7) rotate(-10deg); } to { opacity: 1; transform: none; } }

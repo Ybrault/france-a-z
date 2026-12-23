@@ -1,22 +1,66 @@
 :root {
-  --creme: #f4ede0;
-  --creme-fonce: #e9dfcc;
-  --papier: #fbf7ef;
-  --encre: #1f1b16;
-  --encre-douce: #5d5548;
-  --or: #b8893b;
-  --or-clair: #dcc08a;
-  --punaise: #d8402b;
-  --punaise-fonce: #a92c1b;
-  --nuit: #14171f;
-  --nuit-trait: #4a5266;
+  color-scheme: light;
+  --creme: #fff9ee;
+  --creme-fonce: #ffe6c2;
+  --papier: #ffffff;
+  --encre: #1d2b53;
+  --encre-douce: #55618a;
+  /* Accent de texte (surtitres, liens discrets). */
+  --or: #087f77;
+  /* Jaune soleil : aplats, lettres décoratives. */
+  --or-clair: #ffd23f;
+  --punaise: #de2f47;
+  --punaise-fonce: #a81c31;
+  --sur-punaise: #ffffff;
+  --accent-2: #ffd23f;
+  --sur-accent-2: #1d2b53;
+  --accent-3: #2ec4b6;
+  --accent-4: #7b6cf6;
+  --accent-5: #ff9f1c;
+  --alerte-fond: #ffe0e3;
+  --alerte-texte: #8a1426;
+  --nuit: #121a3a;
+  --nuit-trait: #5a68a8;
+
+  /* Teintes des départements. */
+  --teinte-0: #ffe8a3;
+  --teinte-1: #bdeee2;
+  --teinte-2: #ffcdc7;
+  --teinte-3: #d2d8ff;
+  --teinte-4: #dcf3b6;
+  --trait-carte: #1d2b53;
 
   --police-titre: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --police-texte: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --rayon: 14px;
-  --ombre: 0 1px 2px rgb(31 27 22 / 8%), 0 8px 24px rgb(31 27 22 / 8%);
+  --ombre: 0 1px 2px rgb(29 43 83 / 8%), 0 10px 28px rgb(29 43 83 / 10%);
   --largeur-max: 34rem;
+}
+
+:root[data-theme='sombre'] {
+  color-scheme: dark;
+  --creme: #0f1532;
+  --creme-fonce: #2a3566;
+  --papier: #1a2249;
+  --encre: #f5f2ff;
+  --encre-douce: #b7bfe6;
+  --or: #5ee0d2;
+  --or-clair: #ffd23f;
+  --punaise: #ff6b7a;
+  --punaise-fonce: #c93a4c;
+  --sur-punaise: #2a0710;
+  --accent-2: #ffd23f;
+  --sur-accent-2: #1d2b53;
+  --alerte-fond: #4a1622;
+  --alerte-texte: #ffc9d0;
+  --teinte-0: #5a4a1c;
+  --teinte-1: #1d5a57;
+  --teinte-2: #6a2f45;
+  --teinte-3: #343d86;
+  --teinte-4: #3a5a2c;
+  --trait-carte: #aab4ea;
+  --ombre: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 28px rgb(0 0 0 / 35%);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -25,6 +69,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
+  transition: background-color 300ms ease, color 300ms ease;
   background: var(--creme);
   color: var(--encre);
   font-family: var(--police-texte);
@@ -47,7 +92,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bouton {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   min-height: 3.25rem; padding: 0 1.5rem; border: 0; border-radius: 999px;
-  background: var(--punaise); color: #fff; font-weight: 600; font-size: 1.05rem; text-decoration: none;
+  background: var(--punaise); color: var(--sur-punaise); font-weight: 600; font-size: 1.05rem; text-decoration: none;
   box-shadow: 0 2px 0 var(--punaise-fonce), var(--ombre);
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
@@ -90,3 +135,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.bascule-theme {
+  position: fixed; top: max(0.6rem, env(safe-area-inset-top)); right: 0.75rem; z-index: 6; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; background: var(--papier); color: var(--encre); box-shadow: var(--ombre); transition: transform 300ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.bascule-theme:active { transform: scale(0.9) rotate(-30deg); }
+.bascule-theme svg { width: 1.3rem; height: 1.3rem; }
