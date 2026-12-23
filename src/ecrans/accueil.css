@@ -5,8 +5,8 @@
 .accueil__promesse { margin: 0; font-size: 1.15rem; max-width: 32ch; color: var(--encre-douce); }
 .accueil .bouton { width: 100%; max-width: 24rem; }
 .accueil__etapes { margin: 0.5rem 0 0; padding: 0; list-style: none; counter-reset: etape; display: grid; gap: 0.85rem; }
-.accueil__etapes li { counter-increment: etape; display: grid; grid-template-columns: 2.25rem 1fr; align-items: baseline; color: var(--encre-douce); }
-.accueil__etapes li::before { content: counter(etape); font-family: var(--police-titre); font-size: 1.6rem; font-weight: 600; color: var(--or); }
+.accueil__etapes li { counter-increment: etape; position: relative; padding-left: 2.25rem; color: var(--encre-douce); }
+.accueil__etapes li::before { content: counter(etape); position: absolute; left: 0; top: -0.45rem; font-family: var(--police-titre); font-size: 1.6rem; font-weight: 600; color: var(--or); }
 .accueil__etapes strong { color: var(--encre); }
 .accueil__carte { position: relative; }
 .accueil__lettre {
