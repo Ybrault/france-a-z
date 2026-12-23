@@ -8,7 +8,7 @@ const pres = (c: Commune, km = 1): Point => ({ lat: c.lat + km / 111.195, lon: c
 const r = (rayonKm: number | null, ...transports: Reglages['transports']): Reglages => ({ rayonKm, duree: 'weekend', transports });
 
 const jeu = [aKm('c10', 10), aKm('c40', 40), aKm('c49', 49), aKm('c60', 60), aKm('c200', 200), aKm('c350', 350), aKm('c400', 400)];
-const base = { communes: jeu, depart, gares: [] as Point[], aeroports: [] as Point[], exclues: [] as string[] };
+const base = { communes: jeu, depart, gares: [] as Point[], exclues: [] as string[] };
 const codes = (cs: Commune[]) => cs.map((c) => c.code);
 
 it('voiture : seules les communes dans le rayon', () => {
@@ -27,17 +27,6 @@ it('train : à 10 km au plus d’une gare', () => {
   const gares = [pres(jeu[0], 9), pres(jeu[1], 11), pres(jeu[2], 2), pres(jeu[3], 3)];
   const a = communesAdmissibles({ ...base, gares, reglages: r(100, 'train') });
   expect(codes(a.communes)).toEqual(['c10', 'c49', 'c60']);
-});
-
-it('avion : à 60 km au plus d’un aéroport et à plus de 300 km du départ', () => {
-  const aeroports = [pres(jeu[4], 5), pres(jeu[5], -50), pres(jeu[6], 70)];
-  const a = communesAdmissibles({ ...base, aeroports, reglages: r(null, 'avion') });
-  expect(codes(a.communes)).toEqual(['c350']);
-});
-
-it('train + avion : union', () => {
-  const a = communesAdmissibles({ ...base, gares: [pres(jeu[0])], aeroports: [pres(jeu[5])], reglages: r(null, 'train', 'avion') });
-  expect(codes(a.communes)).toEqual(['c10', 'c350', 'c400']);
 });
 
 it('voiture cochée avec d’autres : aucun filtre', () => {
@@ -60,14 +49,6 @@ it('élargit le rayon jusqu’à 3 communes', () => {
   expect(a.rayonEffectifKm).toBeGreaterThan(15);
   expect(a.communes.length).toBeGreaterThanOrEqual(3);
   expect(codes(a.communes)).not.toContain('c200');
-});
-
-it('avion seul avec petit rayon : élargi au-delà de 300 km, non vide', () => {
-  const aeroports = [pres(jeu[5]), pres(jeu[6])];
-  const a = communesAdmissibles({ ...base, aeroports, reglages: r(100, 'avion') });
-  expect(a.elargi).toBe(true);
-  expect(a.communes.length).toBeGreaterThan(0);
-  expect(codes(a.communes)).toEqual(['c350', 'c400']);
 });
 
 it('moins de 3 communes en tout : renvoie ce qui existe, toute la France', () => {
@@ -114,7 +95,7 @@ describe('taille de la commune', () => {
 });
 
 it('rayon nul ou invalide : se termine quand même', () => {
-  const r = communesAdmissibles({ communes: [], gares: [], aeroports: [], depart: { lat: 47, lon: -1.5 }, reglages: { rayonKm: 0, duree: 'weekend', transports: ['voiture'] }, exclues: [] });
+  const r = communesAdmissibles({ communes: [], gares: [], depart: { lat: 47, lon: -1.5 }, reglages: { rayonKm: 0, duree: 'weekend', transports: ['voiture'] }, exclues: [] });
   expect(r.communes).toEqual([]);
 });
 
@@ -182,4 +163,9 @@ describe('vélo', () => {
     const a = communesAdmissibles({ ...base, communes: [aKm('v60', 60), loin], gares: [], reglages: r(null, 'train', 'velo') });
     expect(codes(a.communes)).toEqual(['v60']);
   });
+});
+
+it('moto : comme la voiture, aucun filtre, même avec le train', () => {
+  expect(communesAdmissibles({ ...base, reglages: r(50, 'moto') }).communes).toHaveLength(3);
+  expect(communesAdmissibles({ ...base, reglages: r(null, 'train', 'moto') }).communes).toHaveLength(7);
 });

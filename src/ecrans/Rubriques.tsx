@@ -10,7 +10,7 @@ export const nomDepartement = (code: string) => departements.find((d) => d.code 
 const lienCarte = (p: Point) => `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=17/${p.lat}/${p.lon}`;
 const dateLongue = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-export type Acces = { gare: ReturnType<typeof plusProche>; aeroport: ReturnType<typeof plusProche> };
+export type Acces = { gare: ReturnType<typeof plusProche> };
 
 export function plusProche(c: Commune, points: PointNomme[]): { nom: string; km: number } | null {
   let meilleur: { nom: string; km: number } | null = null;
@@ -119,7 +119,6 @@ export function RubriquesFiche({ fiche, commune, acces, partenaires = true }: { 
       <Rubrique titre="S’y rendre">
         <ul className="liste-simple">
           {acces?.gare && <li><strong>Gare la plus proche</strong> · {acces.gare.nom}, à {nombre(Math.round(acces.gare.km))} km</li>}
-          {acces?.aeroport && <li><strong>Aéroport le plus proche</strong> · {acces.aeroport.nom}, à {nombre(Math.round(acces.aeroport.km))} km</li>}
         </ul>
         <div className="fiche__liens">
           <a className="bouton bouton--discret" target="_blank" rel="noreferrer noopener" href={`https://www.google.com/maps/dir/?api=1&destination=${commune.lat},${commune.lon}`}>Itinéraire</a>

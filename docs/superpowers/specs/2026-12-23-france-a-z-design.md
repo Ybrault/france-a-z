@@ -15,7 +15,7 @@ Le projet est personnel. Yoann quitte son employeur fin décembre 2026 : rien ne
 ## 2. Objectifs, hors périmètre, échecs à éviter
 
 **Objectifs [Décidé]**
-- Tirage au sort d'une commune par lettre, dans un rayon choisi, avec durée (weekend, semaine, libre) et transport (train, voiture, avion).
+- Tirage au sort d'une commune par lettre, dans un rayon choisi, avec durée (weekend, semaine, libre) et transport (voiture, moto, train, vélo).
 - Animation de tirage marquante sur une carte de France : la punaise se plante à l'endroit tiré, le rayon est visible.
 - Fiche par commune : 5 choses à faire, où dormir, où manger, anecdote, population, personnalités, films tournés sur place, autres infos utiles.
 - Journal par lettre faite : activités, notes, photos.
@@ -25,7 +25,7 @@ Le projet est personnel. Yoann quitte son employeur fin décembre 2026 : rien ne
 - Très beau, rapide, testé.
 
 **Hors périmètre [Proposé]**
-- Réservation et prix en temps réel (train, avion, hôtel) : liens sortants uniquement.
+- Réservation et prix en temps réel (train, hôtel) : liens sortants uniquement.
 - Réseau social (fil public, abonnements, commentaires).
 - Outre-mer en première version (la carte et le tirage couvrent métropole + Corse).
 - Espace partenaire en libre-service (saisie des offres par l'administrateur au début).
@@ -75,15 +75,16 @@ Chaque étape a son propre plan de réalisation. Ce document les couvre toutes, 
   - voiture : aucun filtre ;
   - train : commune à moins de 10 km d'une gare voyageurs (liste ouverte SNCF embarquée) ;
   - vélo [Décidé le 2026-12-23] : seul, aucun filtre mais un rayon proposé plus court (weekend 75 km, semaine 300 km, libre 150 km) ; avec le train, jusqu'à 30 km de la gare au lieu de 10 ; avec un autre transport, les communes à 75 km au plus du départ s'ajoutent. Moins de 50 km du départ : seulement si le vélo est coché ;
-  - avion : commune à moins de 60 km d'un aéroport commercial, et à plus de 300 km du départ ;
+  - moto [Décidé le 2026-12-23] : comme la voiture, aucun filtre ;
+  - avion : retiré le 2026-12-23, par choix écologique ;
   - plusieurs transports cochés = union.
-  La fiche affiche gare ou aéroport le plus proche, avec lien vers l'itinéraire (SNCF Connect, Google Maps).
+  La fiche affiche gare la plus proche, avec lien vers l'itinéraire (SNCF Connect, Google Maps).
 
 ## 6. Données des communes
 
 - Source : geo.api.gouv.fr (nom, code INSEE, centre, population, département, région). Arrondissements de Paris, Lyon, Marseille exclus ; la commune entière compte.
 - Un script de construction produit un fichier compact par lettre (26 fichiers), chargés à la demande. Le script est rejouable pour mettre à jour.
-- Gares et aéroports : fichiers ouverts, embarqués de la même façon.
+- Gares : fichier ouvert, embarqué de la même façon.
 - Aucune de ces données n'appelle un serveur pendant le tirage : le tirage est instantané et fonctionne hors ligne une fois la lettre chargée.
 - Confiance : à l'étape 1 le tirage est entièrement dans le navigateur. À partir de l'étape 2, l'enregistrement d'une lettre passe par le serveur, qui revérifie avec les mêmes données que la commune est admissible (lettre, rayon, transport) et que le nombre de relances est respecté. Une offre partenaire ne s'affiche que pour une lettre ainsi enregistrée.
 
@@ -129,7 +130,7 @@ Une commune déjà sortie pour quelqu'un ne coûte plus rien quand elle ressort 
 - Où manger, où dormir : lieux réels avec type et lien carte.
 - L'anecdote.
 - Personnalités, films et séries tournés sur place : affichés seulement s'il y en a.
-- En plus [Proposé] : spécialité locale, marché ou fête connue, meilleure saison, gare ou aéroport le plus proche.
+- En plus [Proposé] : spécialité locale, marché ou fête connue, meilleure saison, gare la plus proche.
 - Emplacement « Bons plans partenaires » (vide jusqu'à l'étape 3).
 - Sources et licences (Wikipédia CC BY-SA, OpenStreetMap ODbL), bouton « Signaler une erreur ».
 

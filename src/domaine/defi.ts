@@ -63,13 +63,20 @@ const estObjet = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const estNombre = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 const rayonValide = (v: unknown) => v === null || (estNombre(v) && v > 0 && v <= 2000);
-const TRANSPORTS = ['voiture', 'train', 'velo', 'avion'];
+const TRANSPORTS = ['voiture', 'moto', 'train', 'velo'];
 const DUREES = ['weekend', 'semaine', 'libre'];
 const popValide = (v: unknown) => v === undefined || v === null || (estNombre(v) && v >= 0);
 const reglagesValides = (r: unknown) =>
   estObjet(r) && rayonValide(r.rayonKm) && DUREES.includes(r.duree as string) && Array.isArray(r.transports) && r.transports.every((t) => TRANSPORTS.includes(t as string)) && popValide(r.popMin) && popValide(r.popMax) && (r.minKm === undefined || (estNombre(r.minKm) && r.minKm >= 0));
 const communeValide = (c: unknown) =>
   estObjet(c) && typeof c.code === 'string' && typeof c.nom === 'string' && typeof c.dep === 'string' && estNombre(c.lat) && estNombre(c.lon) && estNombre(c.pop);
+
+/** L'avion n'est plus proposé : on le retire des lettres déjà tirées, sans perdre la progression. */
+function sansAvion(e: unknown): unknown {
+  if (!estObjet(e) || !estObjet(e.reglages) || !Array.isArray(e.reglages.transports) || !e.reglages.transports.includes('avion')) return e;
+  const transports = e.reglages.transports.filter((t) => t !== 'avion');
+  return { ...e, reglages: { ...e.reglages, transports: transports.length > 0 ? transports : ['train'] } };
+}
 
 /** Ne garde que ce qui a la forme attendue ; tout le reste repart d'un défi vierge. */
 function valider(brut: unknown): Donnees {
@@ -78,7 +85,7 @@ function valider(brut: unknown): Donnees {
   const depart = estObjet(d) && estNombre(d.lat) && estNombre(d.lon) && typeof d.libelle === 'string' ? (d as Depart) : null;
   const lettres: Donnees['lettres'] = {};
   for (const l of LETTRES) {
-    const e = brut.lettres[l];
+    const e = sansAvion(brut.lettres[l]);
     if (!estObjet(e) || !reglagesValides(e.reglages) || !Array.isArray(e.ecartees) || !e.ecartees.every((x) => typeof x === 'string')) continue;
     if (!estNombre(e.relances) || e.relances < 0 || !rayonValide(e.rayonEffectifKm)) continue;
     const c = e.commune;

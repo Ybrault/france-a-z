@@ -29,7 +29,6 @@ export function chargerCommunes(lettre: Lettre): Promise<Commune[]> {
 }
 
 export const chargerGares = (): Promise<PointNomme[]> => charger('gares.json', versPoints);
-export const chargerAeroports = (): Promise<PointNomme[]> => charger('aeroports.json', versPoints);
 
 export function viderCache(): void {
   cache.clear();

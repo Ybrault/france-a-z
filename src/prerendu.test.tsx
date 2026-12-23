@@ -34,7 +34,7 @@ const fiches = [{ v: '2026-12-23T12:00:00.000Z', f: { '85004': {
 const angles = { code: '85004', nom: 'Angles', lat: 46.4078, lon: -1.4006, pop: 3115, dep: '85' };
 
 it('page publique d’une commune : complète sans JavaScript, référencée, reliée à la liste', () => {
-  const pages = pagesCommunes([angles], fiches, [{ lat: 46.5, lon: -1.4, nom: 'Gare de Luçon' }], []);
+  const pages = pagesCommunes([angles], fiches, [{ lat: 46.5, lon: -1.4, nom: 'Gare de Luçon' }]);
   expect(pages.map((p) => p.chemin)).toEqual(['/communes', '/commune/angles-85004']);
   const d = lire(rendre(readFileSync('commune.html', 'utf8'), pages[1]));
   expect(d.title).toBe('Que faire à Angles (Vendée) ? · Abécédétour');
@@ -48,5 +48,5 @@ it('page publique d’une commune : complète sans JavaScript, référencée, re
 });
 
 it('aucune commune assez remplie : aucune page créée', () => {
-  expect(pagesCommunes([angles], [], [], [])).toEqual([]);
+  expect(pagesCommunes([angles], [], [])).toEqual([]);
 });

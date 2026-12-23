@@ -5,7 +5,7 @@ import { Introuvable, Mentions } from './Mentions';
 it('cite chaque source de données avec un lien', () => {
   render(<MemoryRouter><Mentions /></MemoryRouter>);
   expect(screen.getByRole('heading', { level: 1, name: 'Mentions et sources' })).toBeInTheDocument();
-  for (const nom of ['geo.api.gouv.fr', 'Base Adresse Nationale', 'SNCF', 'OurAirports', 'Wikipédia', 'Wikidata', 'OpenStreetMap', 'OpenFreeMap']) {
+  for (const nom of ['geo.api.gouv.fr', 'Base Adresse Nationale', 'SNCF', 'Wikipédia', 'Wikidata', 'OpenStreetMap', 'OpenFreeMap']) {
     expect(screen.getByRole('link', { name: new RegExp(nom) })).toHaveAttribute('href', expect.stringMatching(/^https:\/\//));
   }
 });

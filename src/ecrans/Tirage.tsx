@@ -3,12 +3,12 @@ import { Link, Navigate } from 'react-router-dom';
 import { AnimationTirage } from '../carte/AnimationTirage';
 import { CarteFrance, ECHELLE_VILLE } from '../carte/CarteFrance';
 import departements from '../carte/departements.json';
-import { communesAdmissibles, GARE_VELO_MAX_KM, VELO_MAX_KM } from '../domaine/admissibles';
+import { communesAdmissibles, GARE_VELO_MAX_KM, parLaRoute, VELO_MAX_KM } from '../domaine/admissibles';
 import { changerTransports, distancePermise, POP_MAX_GRANDE_VILLE, rayonPermis, rayonPropose, useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
 import { peutRelancer, RELANCES_MAX, tirer } from '../domaine/tirage';
-import { LETTRES, type Commune, type Duree, type Point, type Reglages, type Transport } from '../domaine/types';
-import { chargerAeroports, chargerCommunes, chargerGares, type PointNomme } from '../donnees/charger';
+import { LETTRES, type Commune, type Duree, type Reglages, type Transport } from '../domaine/types';
+import { chargerCommunes, chargerGares, type PointNomme } from '../donnees/charger';
 import { prechargerFiche } from '../fiche/source';
 import { Lettres } from '../ui/Lettres';
 import { compterEvenement } from '../ui/compteur';
@@ -23,7 +23,7 @@ const DISTANCES_MIN = [0, 10, 20, 30, 50, 75, 100, 150, 200, 300];
 const POPULATIONS = [0, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
 const libellePop = (n: number) => (n === 0 ? 'Aucun minimum' : `${nombre(n)} hab. et plus`);
 const DUREES: [Duree, string][] = [['weekend', 'Weekend'], ['semaine', 'Semaine'], ['libre', 'Libre']];
-const TRANSPORTS: [Transport, string][] = [['voiture', 'Voiture'], ['train', 'Train'], ['velo', 'Vélo'], ['avion', 'Avion']];
+const TRANSPORTS: [Transport, string][] = [['voiture', 'Voiture'], ['moto', 'Moto'], ['train', 'Train'], ['velo', 'Vélo']];
 const nomDepartement = (code: string) => departements.find((d) => d.code === code)?.nom ?? code;
 const libelleRayon = (km: number | null) => (km === null ? 'Toute la France' : `${nombre(km)} km`);
 const libelleMin = (km: number) => (km === 0 ? 'Aucune' : `${nombre(km)} km`);
@@ -33,7 +33,7 @@ const libelleZone = (min: number, rayon: number | null) => {
   return min > 0 ? `entre ${nombre(min)} et ${nombre(rayon)} km` : 'dans ce rayon';
 };
 
-const trainEtVelo = (t: Transport[]) => t.includes('train') && t.includes('velo') && !t.includes('voiture');
+const trainEtVelo = (t: Transport[]) => t.includes('train') && t.includes('velo') && !t.some(parLaRoute);
 
 const CarteLocale = lazy(() => import('../carte/CarteLocale'));
 
@@ -43,7 +43,7 @@ function Compteur({ valeur }: { valeur: number }) {
 
 const PAUSE_APRES_TIRAGE_MS = 600;
 
-type Donnees = { communes: Commune[]; gares: PointNomme[]; aeroports: Point[] };
+type Donnees = { communes: Commune[]; gares: PointNomme[] };
 type Chargement = { lettre: string; donnees?: Donnees; erreur?: true };
 
 export function Tirage() {
@@ -75,8 +75,8 @@ export function Tirage() {
   useEffect(() => {
     if (!lettre) return;
     let actif = true;
-    Promise.all([chargerCommunes(lettre), chargerGares(), chargerAeroports()])
-      .then(([communes, gares, aeroports]) => actif && setChargement({ lettre, donnees: { communes, gares, aeroports } }))
+    Promise.all([chargerCommunes(lettre), chargerGares()])
+      .then(([communes, gares]) => actif && setChargement({ lettre, donnees: { communes, gares } }))
       .catch(() => actif && setChargement({ lettre, erreur: true }));
     return () => {
       actif = false;

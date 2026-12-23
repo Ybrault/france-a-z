@@ -1,7 +1,7 @@
 export type Point = { lat: number; lon: number };
 export type Commune = { code: string; nom: string; lat: number; lon: number; pop: number; dep: string };
 export type TupleCommune = [code: string, nom: string, lat: number, lon: number, pop: number, dep: string];
-export type Transport = 'voiture' | 'train' | 'velo' | 'avion';
+export type Transport = 'voiture' | 'moto' | 'train' | 'velo';
 export type Duree = 'weekend' | 'semaine' | 'libre';
 export type Reglages = {
   rayonKm: number | null;

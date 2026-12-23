@@ -13,7 +13,6 @@ vi.mock('../carte/CarteLocale', () => ({ default: ({ libelle }: { libelle: strin
 vi.mock('../donnees/charger', () => ({
   chargerCommunes: vi.fn(async () => communesA),
   chargerGares: vi.fn(async () => []),
-  chargerAeroports: vi.fn(async () => []),
 }));
 
 function afficher() {
@@ -55,6 +54,8 @@ it('affiche la lettre courante et les réglages proposés', async () => {
   expect(screen.getByRole('radio', { name: 'Weekend' })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Voiture' })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Train' })).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Moto' })).not.toBeChecked();
+  expect(screen.queryByText('Avion')).toBeNull();
   expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
 });
 

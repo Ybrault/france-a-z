@@ -7,7 +7,6 @@ const SOURCES: { nom: string; url: string; usage: string }[] = [
   { nom: 'geo.api.gouv.fr', url: 'https://geo.api.gouv.fr/', usage: 'liste des communes, population, départements (INSEE, IGN, Licence Ouverte 2.0)' },
   { nom: 'Base Adresse Nationale', url: 'https://adresse.data.gouv.fr/', usage: 'recherche de ton point de départ (Licence Ouverte 2.0)' },
   { nom: 'SNCF Open Data', url: 'https://ressources.data.sncf.com/', usage: 'gares de voyageurs' },
-  { nom: 'OurAirports', url: 'https://ourairports.com/', usage: 'aéroports (domaine public)' },
   { nom: 'Wikipédia', url: 'https://fr.wikipedia.org/', usage: 'présentation des communes (CC BY-SA 4.0)' },
   { nom: 'Wikidata', url: 'https://www.wikidata.org/', usage: 'personnalités, tournages, jumelages et chiffres clés (CC0)' },
   { nom: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', usage: 'lieux à voir, restaurants, hébergements (© les contributeurs d’OpenStreetMap, ODbL)' },

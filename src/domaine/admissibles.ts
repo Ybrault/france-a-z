@@ -1,16 +1,17 @@
 import { distanceKm } from './geo';
-import type { Commune, Point, Reglages } from './types';
+import type { Commune, Point, Reglages, Transport } from './types';
 
 export const GARE_MAX_KM = 10;
 /** Avec un vélo dans le train, on peut finir le trajet à vélo depuis la gare. */
 export const GARE_VELO_MAX_KM = 30;
 /** Distance que l'on fait à vélo depuis chez soi, quand le vélo complète un autre transport. */
 export const VELO_MAX_KM = 75;
-export const AEROPORT_MAX_KM = 60;
-export const AVION_MIN_KM = 300;
 export const MINIMUM_COMMUNES = 3;
 export const RAYON_MAX_KM = 1000;
 const FACTEUR_PALIER = 1.5;
+
+/** Voiture ou moto : on va partout, aucun filtre. */
+export const parLaRoute = (t: Transport) => t === 'voiture' || t === 'moto';
 
 export type Admissibles = { communes: Commune[]; rayonEffectifKm: number | null; minEffectifKm: number; elargi: boolean };
 
@@ -49,22 +50,20 @@ export function communesAdmissibles(p: {
   depart: Point;
   reglages: Reglages;
   gares: Point[];
-  aeroports: Point[];
   exclues: string[];
 }): Admissibles {
   const { transports, rayonKm } = p.reglages;
   const popMin = p.reglages.popMin ?? 0;
   const popMax = p.reglages.popMax ?? Infinity;
-  const sansFiltre = transports.every((t) => t === 'velo') || transports.includes('voiture'); // vélo seul : c'est le rayon qui limite
+  const sansFiltre = transports.every((t) => t === 'velo') || transports.some(parLaRoute); // vélo seul : c'est le rayon qui limite
   const velo = transports.includes('velo');
   const presGare = transports.includes('train') ? procheDe(p.gares, velo ? GARE_VELO_MAX_KM : GARE_MAX_KM) : null;
-  const presAeroport = transports.includes('avion') ? procheDe(p.aeroports, AEROPORT_MAX_KM) : null;
 
   const joignables: { commune: Commune; km: number }[] = [];
   for (const commune of p.communes) {
     if (commune.pop < popMin || commune.pop > popMax) continue;
     const km = distanceKm(p.depart, commune);
-    if (sansFiltre || (velo && km <= VELO_MAX_KM) || presGare?.(commune) || (km > AVION_MIN_KM && presAeroport?.(commune))) {
+    if (sansFiltre || (velo && km <= VELO_MAX_KM) || presGare?.(commune)) {
       joignables.push({ commune, km });
     }
   }

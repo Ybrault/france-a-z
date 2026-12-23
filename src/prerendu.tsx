@@ -69,7 +69,7 @@ export function rendre(modele: string, page: PageStatique): string {
 }
 
 /** Pages publiques des communes les mieux remplies, et leur liste de A à Z. */
-export function pagesCommunes(communes: Commune[], fichiers: FichierFiches[], gares: PointNomme[], aeroports: PointNomme[], max?: number): PageStatique[] {
+export function pagesCommunes(communes: Commune[], fichiers: FichierFiches[], gares: PointNomme[], max?: number): PageStatique[] {
   const fiches = new Map(fichiers.flatMap((f) => Object.entries(f.f)));
   const dates = new Map(fichiers.flatMap((f) => Object.keys(f.f).map((code) => [code, f.v] as const)));
   const retenues = choisir(communes, fiches, max);
@@ -86,7 +86,7 @@ export function pagesCommunes(communes: Commune[], fichiers: FichierFiches[], ga
       chemin: adresse(c), fichier: `commune/${slug(c)}.html`, autonome: true, planDuSite: true, image: fiche.image?.url,
       titre: `Que faire ${aLaCommune(c.nom)} (${departement}) ? · Abécédétour`,
       description: `${c.nom}, ${departement} : ${aVoir}… Lieux à voir, où manger, où dormir et comment venir.`,
-      ecran: <PageCommune commune={c} fiche={fiche} acces={{ gare: plusProche(c, gares), aeroport: plusProche(c, aeroports) }} proches={voisines(c, retenues, 5)} />,
+      ecran: <PageCommune commune={c} fiche={fiche} acces={{ gare: plusProche(c, gares) }} proches={voisines(c, retenues, 5)} />,
       donnees: {
         '@context': 'https://schema.org', '@type': 'TouristDestination', name: c.nom, url: SITE + adresse(c), ...(fiche.image ? { image: fiche.image.url } : {}),
         geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon }, containedInPlace: { '@type': 'AdministrativeArea', name: departement },

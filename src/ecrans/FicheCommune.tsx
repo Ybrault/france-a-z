@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
 import { LETTRES } from '../domaine/types';
-import { chargerAeroports, chargerGares } from '../donnees/charger';
+import { chargerGares } from '../donnees/charger';
 import { sourceFiches } from '../fiche/source';
 import type { Fiche } from '../fiche/types';
 import { compterEvenement } from '../ui/compteur';
@@ -33,8 +33,8 @@ export function FicheCommune() {
     if (!commune) return;
     let actif = true;
     sourceFiches.obtenir(commune).then((fiche) => actif && setResultat({ code: commune.code, fiche }));
-    Promise.all([chargerGares(), chargerAeroports()])
-      .then(([gares, aeroports]) => actif && setTrajet({ code: commune.code, gare: plusProche(commune, gares), aeroport: plusProche(commune, aeroports) }))
+    chargerGares()
+      .then((gares) => actif && setTrajet({ code: commune.code, gare: plusProche(commune, gares) }))
       .catch(() => undefined);
     return () => {
       actif = false;

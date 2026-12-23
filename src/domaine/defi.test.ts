@@ -117,3 +117,12 @@ it('un défi à vélo survit au rechargement', () => {
   d.getState().enregistrerTirage('A', { code: '44001', nom: 'Abbaretz', lat: 47.5, lon: -1.5, pop: 2000, dep: '44' }, { ...reglages, transports: ['velo'] }, 80);
   expect(creerDefi().getState().lettres.A?.reglages.transports).toEqual(['velo']);
 });
+
+it('l’avion a été retiré : les lettres tirées avec lui sont gardées', () => {
+  const commune = { code: '44001', nom: 'Abbaretz', lat: 47.5, lon: -1.5, pop: 2000, dep: '44' };
+  const lettre = (...transports: string[]) => ({ commune, ecartees: [], relances: 0, reglages: { ...reglages, transports }, rayonEffectifKm: 150, faite: true });
+  localStorage.setItem('faz.defi', JSON.stringify({ version: 1, state: { depart: null, lettres: { A: lettre('avion'), B: lettre('voiture', 'avion') } } }));
+  const { lettres } = creerDefi().getState();
+  expect(lettres.A).toMatchObject({ faite: true, reglages: { transports: ['train'] } });
+  expect(lettres.B?.reglages.transports).toEqual(['voiture']);
+});

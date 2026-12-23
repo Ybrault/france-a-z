@@ -23,7 +23,6 @@ let reponse: Promise<Fiche>;
 vi.mock('../fiche/source', () => ({ sourceFiches: { obtenir: () => reponse } }));
 vi.mock('../donnees/charger', () => ({
   chargerGares: vi.fn(async () => [{ lat: 46.42, lon: -1.4, nom: 'Gare proche' }, { lat: 48, lon: 2, nom: 'Gare lointaine' }]),
-  chargerAeroports: vi.fn(async () => [{ lat: 46.18, lon: -1.19, nom: 'La Rochelle Île de Ré Airport' }]),
 }));
 
 function afficher(code = '85004') {
@@ -95,11 +94,11 @@ it('source en panne : bandeau d’avertissement', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent(/OpenStreetMap/);
 });
 
-it('s’y rendre : gare et aéroport les plus proches, liens d’itinéraire', async () => {
+it('s’y rendre : gare la plus proche, sans aéroport, liens d’itinéraire', async () => {
   afficher();
   const trajet = await screen.findByRole('region', { name: 'S’y rendre' });
   expect(await within(trajet).findByText(/Gare proche/)).toBeInTheDocument();
-  expect(within(trajet).getByText(/La Rochelle/)).toBeInTheDocument();
+  expect(within(trajet).queryByText(/Aéroport/)).toBeNull();
   expect(within(trajet).getByRole('link', { name: /Itinéraire/ })).toHaveAttribute('href', expect.stringContaining('46.4078'));
 });
 
