@@ -4,10 +4,11 @@
 
 .tirage__carte { position: relative; margin: 0 -0.75rem; border-radius: 22px; overflow: hidden; }
 .tirage__carte .carte { max-height: 56dvh; }
+/* La marge intérieure contient le dessin penché de la lettre : Safari coupe un texte animé au bord de sa boîte. */
 .tirage__lettre {
-  position: absolute; top: -0.5rem; left: 0.75rem; z-index: 1; pointer-events: none;
+  padding: 0.05em 0.2em 0.12em 0.02em; position: absolute; top: 0; left: 0.75rem; z-index: 1; pointer-events: none;
   font-family: var(--police-titre); font-weight: 700; font-size: clamp(5rem, 24vw, 10rem); line-height: 0.85; color: var(--punaise); font-style: italic;
-  text-shadow: 0 2px 0 var(--creme); animation: lettre-pose 800ms cubic-bezier(0.2, 1.5, 0.4, 1) both; transform-origin: left top;
+  text-shadow: 0 2px 0 var(--creme); animation: lettre-pose 800ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards; transform-origin: left top;
 }
 @keyframes lettre-pose { from { opacity: 0; transform: translateY(20px) scale(0.7) rotate(-10deg); } to { opacity: 1; transform: none; } }
 .tirage__panneau { animation: apparait 700ms 120ms cubic-bezier(0.2, 1, 0.3, 1) both; }

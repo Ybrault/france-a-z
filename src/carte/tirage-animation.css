@@ -48,7 +48,9 @@
 .animation[data-phase='chute'] .animation__eclair { animation: eclair 380ms 450ms ease-out both; }
 @keyframes eclair { from { opacity: 0.32; } to { opacity: 0; } }
 
+/* La marge intérieure contient le dessin penché de la lettre : Safari coupe un texte animé au bord de sa boîte. */
 .animation__lettre {
+  padding: 0.05em 0.2em 0.12em 0.02em;
   position: absolute; top: max(1rem, env(safe-area-inset-top)); left: 1.25rem;
   font-family: var(--police-titre); font-weight: 700; font-style: italic; font-size: clamp(6rem, 30vw, 13rem); line-height: 0.85;
   color: var(--or-clair); opacity: 0; transform: translateY(24px) scale(0.8) rotate(-8deg); transform-origin: left top;
