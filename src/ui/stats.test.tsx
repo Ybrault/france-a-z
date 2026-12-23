@@ -25,6 +25,12 @@ it('adresse inconnue : regroupée, jamais transmise telle quelle', () => {
   expect(pageComptee('/')).toBe('/');
 });
 
+it('transmet la largeur de l’écran, sans sa hauteur ni sa finesse', () => {
+  vi.stubGlobal('screen', { width: 393, height: 852 });
+  visiter('/');
+  expect(envois[0].searchParams.get('s')).toBe('393,0,1');
+});
+
 it('compte un événement', () => {
   compterEvenement('Tirage : Angles (85)');
   expect(envois[0].searchParams.get('p')).toBe('Tirage : Angles (85)');

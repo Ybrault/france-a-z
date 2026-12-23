@@ -44,7 +44,7 @@ export function Mentions() {
           {compteStats() ? (
             <li>
               Mesure d’audience anonyme avec <a href="https://www.goatcounter.com/" target="_blank" rel="noreferrer noopener">GoatCounter</a>, sans cookie : écrans vus, communes tirées, lettres
-              faites et site de provenance. Ton point de départ n’est jamais transmis. Rien n’est compté si ton navigateur demande à ne pas être suivi.
+              faites, site de provenance et largeur de l’écran. Ton point de départ n’est jamais transmis. Rien n’est compté si ton navigateur demande à ne pas être suivi.
             </li>
           ) : (
             <li>Aucun outil de mesure d’audience.</li>
