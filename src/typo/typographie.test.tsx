@@ -10,6 +10,7 @@ it.each([
   ['Appuie sur « Utiliser ma position ».', 'Appuie sur «~Utiliser ma position~».'],
   ['à moins de 50 km, en 2 h', 'à moins de 50~km, en 2~h'],
   ['Morbihan (56) · 300 habitants', 'Morbihan (56)~· 300 habitants'],
+  ['Du A au Z, la France de A à Z.', 'Du A~au~Z, la France de A~à~Z.'],
   ['26 lettres, 3 minutes et 12 maisons', '26 lettres, 3 minutes et 12 maisons'],
 ])('%s', (texte, attendu) => {
   expect(visible(texte)).toBe(attendu);
