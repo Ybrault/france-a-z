@@ -1,11 +1,39 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+/**
+ * Règles de sécurité du navigateur (CSP). GitHub Pages ne permet pas d'en-têtes : elles sont posées dans la page, au build seulement
+ * (le serveur de développement a besoin de scripts en ligne). Aucun script en ligne ni `eval` autorisé.
+ * Toute nouvelle source de données doit être ajoutée à `connect-src`.
+ */
+export const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "worker-src 'self' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data: blob: https://*.wikimedia.org",
+  "connect-src 'self' https://api-adresse.data.gouv.fr https://query.wikidata.org https://fr.wikipedia.org https://overpass-api.de https://tiles.openfreemap.org",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const csp = (): Plugin => ({
+  name: 'csp',
+  apply: 'build',
+  transformIndexHtml: () => [
+    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+    { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' },
+  ],
+});
 
 // Sur GitHub Pages le site vit sous /france-a-z/ : le chemin de base vient de la variable VITE_BASE.
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react()],
+  plugins: [react(), csp()],
   optimizeDeps: { exclude: ['maplibre-gl'] },
   test: {
     environment: 'jsdom',

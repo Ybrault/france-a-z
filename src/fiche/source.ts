@@ -9,6 +9,8 @@ import type { Fiche, SourceFiches } from './types';
 export const CLE_CACHE = 'faz.fiche.';
 const VALIDITE_MS = 30 * 24 * 3600 * 1000;
 const DELAI_MS = 25000;
+// Overpass renvoie souvent une erreur passagère (502, 504) : un second essai après une courte pause.
+const PAUSE_SECOND_ESSAI_MS = import.meta.env.MODE === 'test' ? 0 : 1500;
 
 const WIKIDATA = 'https://query.wikidata.org/sparql';
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
@@ -64,7 +66,11 @@ nwr${autour(12000)}[historic~"^(castle|abbey|archaeological_site|fort|ruins|mano
 nwr${autour(proche)}[historic=church][name];
 nwr${autour(proche)}[leisure~"^(park|garden|nature_reserve)$"][name];
 );out center tags 300;`;
-  const r = await enJson<{ elements: ElementOsm[] }>(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: requete }) });
+  const demander = () => enJson<{ elements: ElementOsm[] }>(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: requete }) });
+  const r = await demander().catch(async () => {
+    await new Promise((fin) => setTimeout(fin, PAUSE_SECOND_ESSAI_MS));
+    return demander();
+  });
   return r.elements;
 }
 

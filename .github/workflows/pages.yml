@@ -24,7 +24,10 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          # Sans nom de domaine : le site vit sous /<dépôt>/. Avec (variable SITE_DOMAINE du dépôt) : à la racine du domaine.
+          VITE_BASE: ${{ vars.SITE_DOMAINE && '/' || format('/{0}/', github.event.repository.name) }}
+      - if: ${{ vars.SITE_DOMAINE }}
+        run: echo "${{ vars.SITE_DOMAINE }}" > dist/CNAME
       # Application monopage : toute adresse inconnue renvoie l'application, qui gère la route.
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

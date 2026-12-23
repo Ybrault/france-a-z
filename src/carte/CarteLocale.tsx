@@ -30,6 +30,8 @@ export default function CarteLocale({ centre, libelle }: { centre: Point; libell
           cooperativeGestures: true,
         });
         carte = c;
+        // Fond de carte injoignable : on reste sur la carte de France, sans bruit dans la console.
+        c.on('error', () => undefined);
         const epingle = document.createElement('div');
         epingle.className = 'carte-locale__punaise';
         new maplibre.Marker({ element: epingle, anchor: 'bottom' }).setLngLat([centre.lon, centre.lat]).addTo(c);

@@ -52,3 +52,7 @@
   .accueil__etapes { grid-column: 1; align-self: start; }
   .accueil__texte { align-self: end; }
 }
+
+.accueil__carte { width: 100%; aspect-ratio: 1; }
+.accueil__texte.cascade > h1 { animation-name: glisse; }
+@keyframes glisse { from { transform: translateY(22px); } to { transform: none; } }

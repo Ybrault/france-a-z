@@ -5,8 +5,9 @@ const commune: Commune = { code: '85004', nom: 'Angles', lat: 46.4078, lon: -1.4
 const json = (corps: unknown) => new Response(JSON.stringify(corps));
 const lie = (v: string) => ({ value: v });
 
-function simuler(pannes: { wikidata?: boolean; wikipedia?: boolean; osm?: boolean } = {}) {
+function simuler(pannes: { wikidata?: boolean; wikipedia?: boolean; osm?: boolean; osmUneFois?: boolean } = {}) {
   const appels: string[] = [];
+  let essaisOsm = 0;
   vi.stubGlobal('fetch', vi.fn(async (url: string | URL) => {
     const u = String(url);
     appels.push(u);
@@ -22,7 +23,8 @@ function simuler(pannes: { wikidata?: boolean; wikipedia?: boolean; osm?: boolea
       return json({ extract: 'Angles est une commune.', content_urls: { desktop: { page: 'https://fr.wikipedia.org/wiki/Angles_(Vend%C3%A9e)' } }, thumbnail: { source: 'https://upload.wikimedia.org/a.jpg' } });
     }
     if (u.includes('overpass')) {
-      if (pannes.osm) return new Response('<html>erreur</html>', { status: 504 });
+      essaisOsm += 1;
+      if (pannes.osm || (pannes.osmUneFois && essaisOsm === 1)) return new Response('<html>erreur</html>', { status: 504 });
       return json({ elements: [{ type: 'node', id: 1, lat: 46.408, lon: -1.4, tags: { amenity: 'restaurant', name: 'Auberge de Moricq' } }] });
     }
     throw new Error(`appel inattendu : ${u}`);
@@ -80,4 +82,12 @@ it('n’envoie que le code INSEE et les coordonnées de la commune', async () =>
   const appels = simuler();
   await sourceFiches.obtenir(commune);
   expect(appels.every((u) => /query\.wikidata\.org|fr\.wikipedia\.org|overpass-api\.de/.test(u))).toBe(true);
+});
+
+it('OpenStreetMap en panne une fois : second essai, fiche complète', async () => {
+  const appels = simuler({ osmUneFois: true });
+  const f = await sourceFiches.obtenir(commune);
+  expect(appels.filter((u) => u.includes('overpass'))).toHaveLength(2);
+  expect(f.manger[0].nom).toBe('Auberge de Moricq');
+  expect(f.manquantes).toEqual([]);
 });

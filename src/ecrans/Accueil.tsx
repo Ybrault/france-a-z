@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CarteFrance } from '../carte/CarteFrance';
 import { useDefi } from '../domaine/defi';
 import { sansArticle } from '../domaine/lettre';
 import { LETTRES } from '../domaine/types';
 import vitrine from '../donnees/vitrine.json';
 import { animationsReduites } from '../ui/mouvement';
 import './accueil.css';
+
+// La carte (contours des départements) pèse lourd : elle arrive après le texte, dans un cadre déjà réservé.
+const CarteFrance = lazy(() => import('../carte/CarteFrance').then((m) => ({ default: m.CarteFrance })));
 
 const DUREE_LETTRE_MS = 2800;
 
@@ -69,7 +71,9 @@ export function Accueil() {
             ))}
           </ul>
         </div>
-        <CarteFrance punaises={villes} />
+        <div className="accueil__carte">
+          <Suspense fallback={null}><CarteFrance punaises={villes} /></Suspense>
+        </div>
       </div>
         <ol className="accueil__etapes cascade">
           <li>

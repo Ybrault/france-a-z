@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { defi } from '../domaine/defi';
@@ -126,4 +126,24 @@ it('commune jamais tirée : message et retour, sans plantage', () => {
   afficher('99999');
   expect(screen.getByText(/pas encore été tirée/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /Mon alphabet/ })).toBeInTheDocument();
+});
+
+it('OpenStreetMap en panne : adresses dites indisponibles, pas « aucune », et bouton pour réessayer', async () => {
+  reponse = Promise.resolve({ ...base, manquantes: ['OpenStreetMap'] });
+  afficher();
+  expect(await screen.findAllByText(/indisponibles? pour l’instant/)).toHaveLength(3);
+  expect(screen.queryByText(/Aucun/)).not.toBeInTheDocument();
+  reponse = Promise.resolve(complete);
+  await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+  expect(await screen.findByText('Auberge de Moricq')).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+it('photo qui ne charge pas : retirée', async () => {
+  reponse = Promise.resolve({ ...complete, image: { url: 'https://upload.wikimedia.org/x.jpg', page: 'https://fr.wikipedia.org/wiki/Angles' } });
+  const { container } = afficher();
+  await screen.findByText('Auberge de Moricq');
+  const img = container.querySelector('img.fiche__image')!;
+  fireEvent.error(img);
+  expect(container.querySelector('img.fiche__image')).toBeNull();
 });

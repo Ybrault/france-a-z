@@ -62,6 +62,8 @@ export function FicheCommune() {
   const commune = lettre ? lettres[lettre]!.commune! : null;
 
   const [resultat, setResultat] = useState<{ code: string; fiche: Fiche } | null>(null);
+  const [essai, setEssai] = useState(0);
+  const [imageCassee, setImageCassee] = useState<string | null>(null);
   const [trajet, setTrajet] = useState<{ code: string; gare: ReturnType<typeof plusProche>; aeroport: ReturnType<typeof plusProche> } | null>(null);
 
   useEffect(() => {
@@ -74,7 +76,7 @@ export function FicheCommune() {
     return () => {
       actif = false;
     };
-  }, [commune]);
+  }, [commune, essai]);
 
   if (!commune || !lettre) {
     return (
@@ -87,13 +89,15 @@ export function FicheCommune() {
   }
 
   const fiche = resultat?.code === commune.code ? resultat.fiche : null;
+  const image = fiche?.image && fiche.image.url !== imageCassee ? fiche.image : null;
+  const sansOsm = fiche?.manquantes.includes('OpenStreetMap') ?? false;
   const acces = trajet?.code === commune.code ? trajet : null;
   const aFaire = lettre === courante && !lettres[lettre]!.faite;
 
   return (
     <main className="fiche">
-      <header className={`fiche__entete${fiche?.image ? ' fiche__entete--image' : ''}`}>
-        {fiche?.image && <img src={fiche.image.url} alt="" className="fiche__image" />}
+      <header className={`fiche__entete${image ? ' fiche__entete--image' : ''}`}>
+        {image && <img src={image.url} alt="" className="fiche__image" onError={() => setImageCassee(image.url)} />}
         <div className="fiche__titre">
           <Link viewTransition to="/alphabet" className="fiche__retour">Mon alphabet</Link>
           <p className="fiche__lettre" aria-hidden="true">{lettre}</p>
@@ -116,7 +120,8 @@ export function FicheCommune() {
           <div className="cascade">
             {fiche.manquantes.length > 0 && (
               <p role="alert" className="fiche__alerte">
-                Fiche incomplète : {fiche.manquantes.join(', ')} n’{fiche.manquantes.length > 1 ? 'ont' : 'a'} pas répondu. Recharge la page dans un moment.
+                <span>Fiche incomplète : {fiche.manquantes.join(', ')} n’{fiche.manquantes.length > 1 ? 'ont' : 'a'} pas répondu.</span>
+                <button type="button" className="bouton bouton--discret" onClick={() => { setResultat(null); setEssai((n) => n + 1); }}>Réessayer</button>
               </p>
             )}
 
@@ -126,7 +131,9 @@ export function FicheCommune() {
             )}
 
             <Rubrique titre="À faire">
-              {fiche.aFaire.length === 0 ? (
+              {fiche.aFaire.length === 0 && sansOsm ? (
+                <p className="note">Sites à voir indisponibles pour l’instant.</p>
+              ) : fiche.aFaire.length === 0 ? (
                 <p className="note">Aucun site répertorié ici ni aux alentours. Le plaisir sera de flâner.</p>
               ) : (
                 <ol className="a-faire">
@@ -141,10 +148,10 @@ export function FicheCommune() {
             </Rubrique>
 
             <Rubrique titre="Où manger">
-              <Adresses lieux={fiche.manger} vide="Aucune adresse trouvée pour manger sur place. Prévois un pique-nique ou regarde les communes voisines." />
+              <Adresses lieux={fiche.manger} vide={sansOsm ? 'Adresses indisponibles pour l’instant.' : 'Aucune adresse trouvée pour manger sur place. Prévois un pique-nique ou regarde les communes voisines.'} />
             </Rubrique>
             <Rubrique titre="Où dormir">
-              <Adresses lieux={fiche.dormir} vide="Aucun hébergement trouvé sur place. Regarde les communes voisines." />
+              <Adresses lieux={fiche.dormir} vide={sansOsm ? 'Hébergements indisponibles pour l’instant.' : 'Aucun hébergement trouvé sur place. Regarde les communes voisines.'} />
             </Rubrique>
 
             {fiche.personnalites.length > 0 && (
