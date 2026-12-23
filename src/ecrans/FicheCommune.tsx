@@ -7,6 +7,7 @@ import { LETTRES, type Commune, type Point } from '../domaine/types';
 import { chargerAeroports, chargerGares, type PointNomme } from '../donnees/charger';
 import { sourceFiches } from '../fiche/source';
 import type { EnBref, Fiche, Lieu } from '../fiche/types';
+import { compterEvenement } from '../ui/stats';
 import { Lettres } from '../ui/Lettres';
 import './fiche.css';
 import { useEcran } from '../ui/ecran';
@@ -221,7 +222,7 @@ export function FicheCommune() {
 
       {aFaire && (
         <div className="fiche__action">
-          <button type="button" className="bouton" onClick={() => { marquerFaite(lettre); aller('/alphabet', { viewTransition: true }); }}>
+          <button type="button" className="bouton" onClick={() => { marquerFaite(lettre); compterEvenement(`Lettre faite : ${lettre}`); aller('/alphabet', { viewTransition: true }); }}>
             J’ai fait la lettre {lettre}
           </button>
         </div>

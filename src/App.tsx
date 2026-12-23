@@ -4,6 +4,7 @@ import { Accueil } from './ecrans/Accueil';
 import { Introuvable, Mentions } from './ecrans/Mentions';
 import { LimiteErreur } from './ui/LimiteErreur';
 import { PiedDePage } from './ui/PiedDePage';
+import { Audience } from './ui/stats';
 import { BasculeTheme } from './ui/BasculeTheme';
 
 // Seul l'accueil est dans le chargement initial : chaque autre écran arrive à la demande.
@@ -16,6 +17,7 @@ export function Routes_() {
   return (
     <>
       <BasculeTheme />
+      <Audience />
       <LimiteErreur>
       <Suspense fallback={<main className="page page--attente" aria-busy="true" />}>
     <Routes>

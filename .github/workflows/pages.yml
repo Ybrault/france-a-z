@@ -25,6 +25,8 @@ jobs:
       - run: npm run build
         env:
           # Sans nom de domaine : le site vit sous /<dépôt>/. Avec (variable SITE_DOMAINE du dépôt) : à la racine du domaine.
+          # Code du compte GoatCounter (variable GOATCOUNTER du dépôt) ; vide : aucune statistique.
+          VITE_GOATCOUNTER: ${{ vars.GOATCOUNTER }}
           VITE_BASE: ${{ vars.SITE_DOMAINE && '/' || format('/{0}/', github.event.repository.name) }}
       - if: ${{ vars.SITE_DOMAINE }}
         run: echo "${{ vars.SITE_DOMAINE }}" > dist/CNAME

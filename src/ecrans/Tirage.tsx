@@ -11,6 +11,7 @@ import { LETTRES, type Commune, type Duree, type Point, type Reglages, type Tran
 import { chargerAeroports, chargerCommunes, chargerGares } from '../donnees/charger';
 import { prechargerFiche } from '../fiche/source';
 import { Lettres } from '../ui/Lettres';
+import { compterEvenement } from '../ui/stats';
 import { animationsReduites, useCompteur } from '../ui/mouvement';
 import './tirage.css';
 import { useEcran } from '../ui/ecran';
@@ -91,6 +92,7 @@ export function Tirage() {
     focusAttendu.current = true;
     const tiree = tirer(admissibles.communes);
     prechargerFiche(tiree);
+    compterEvenement(`Tirage : ${tiree.nom} (${tiree.dep})`);
     const instantane = { admissibles: admissibles.communes, cercleKm: admissibles.rayonEffectifKm };
     if (etat?.commune) d.relancer(lettre, tiree, admissibles.rayonEffectifKm);
     else d.enregistrerTirage(lettre, tiree, reglages, admissibles.rayonEffectifKm);

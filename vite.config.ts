@@ -7,13 +7,14 @@ import react from '@vitejs/plugin-react';
  * (le serveur de développement a besoin de scripts en ligne). Aucun script en ligne ni `eval` autorisé.
  * Toute nouvelle source de données doit être ajoutée à `connect-src`.
  */
+const STATS = /^[a-z0-9-]+$/.test(process.env.VITE_GOATCOUNTER ?? '') ? ` https://${process.env.VITE_GOATCOUNTER}.goatcounter.com` : '';
 export const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
-  "img-src 'self' data: blob: https://*.wikimedia.org",
+  `img-src 'self' data: blob: https://*.wikimedia.org${STATS}`,
   "connect-src 'self' https://api-adresse.data.gouv.fr https://query.wikidata.org https://fr.wikipedia.org https://overpass-api.de https://tiles.openfreemap.org",
   "manifest-src 'self'",
   "object-src 'none'",

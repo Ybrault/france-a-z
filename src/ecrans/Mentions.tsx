@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import './mentions.css';
 import { useEcran } from '../ui/ecran';
+import { compteStats } from '../ui/stats';
 
 const SOURCES: { nom: string; url: string; usage: string }[] = [
   { nom: 'geo.api.gouv.fr', url: 'https://geo.api.gouv.fr/', usage: 'liste des communes, population, départements (INSEE, IGN, Licence Ouverte 2.0)' },
@@ -39,7 +40,15 @@ export function Mentions() {
         <h2 id="m-donnees">Tes données</h2>
         <ul>
           <li>Ton point de départ, tes réglages et tes tirages : tout reste sur ton appareil, dans le stockage du navigateur. Rien n’est envoyé à un serveur du site.</li>
-          <li>Aucun cookie, aucun compte, aucune publicité, aucun outil de mesure d’audience.</li>
+          <li>Aucun cookie, aucun compte, aucune publicité.</li>
+          {compteStats() ? (
+            <li>
+              Mesure d’audience anonyme avec <a href="https://www.goatcounter.com/" target="_blank" rel="noreferrer noopener">GoatCounter</a>, sans cookie : écrans vus, communes tirées, lettres
+              faites et site de provenance. Ton point de départ n’est jamais transmis. Rien n’est compté si ton navigateur demande à ne pas être suivi.
+            </li>
+          ) : (
+            <li>Aucun outil de mesure d’audience.</li>
+          )}
           <li>Ta position n’est demandée que si tu appuies sur « Utiliser ma position », et sert seulement à fixer ton point de départ.</li>
           <li>Les fiches sont préparées à l’avance et servies avec le site. Pour les suggestions d’adresse, les photos, la carte et les rares fiches non préparées, ton navigateur interroge directement les services cités plus haut : ils voient ton adresse IP et ta recherche, comme tout site que tu visites.</li>
           <li>Pour tout effacer : « Recommencer à zéro » dans <Link viewTransition to="/alphabet">Mon alphabet</Link>, ou vide les données du site dans ton navigateur.</li>
