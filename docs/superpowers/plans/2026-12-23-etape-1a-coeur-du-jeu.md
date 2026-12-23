@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Aucune dépendance à un compte professionnel : identité Git `ybrault@live.fr`, dépôt distant `github.com/Ybrault/france-a-z` (privé), aucun secret dans le dépôt.
+- Aucune dépendance à un compte professionnel : identité Git personnelle, dépôt distant `github.com/Ybrault/france-a-z` (privé), aucun secret dans le dépôt.
 - Textes de l'interface en français, tutoiement.
 - Métropole + Corse uniquement (départements 01 à 95, 2A, 2B). Arrondissements municipaux exclus.
 - Lettre d'une commune : première lettre du nom, sans accent, article initial ignoré (Le, La, Les, L').
