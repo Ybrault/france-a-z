@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Accueil } from './ecrans/Accueil';
+import { CommentCaMarche } from './ecrans/CommentCaMarche';
 import { Introuvable, Mentions } from './ecrans/Mentions';
 import { LimiteErreur } from './ui/LimiteErreur';
 import { PiedDePage } from './ui/PiedDePage';
@@ -26,6 +27,7 @@ export function Routes_() {
       <Route path="/tirage" element={<Tirage />} />
       <Route path="/fiche/:code" element={<FicheCommune />} />
       <Route path="/alphabet" element={<Alphabet />} />
+      <Route path="/comment-ca-marche" element={<CommentCaMarche />} />
       <Route path="/mentions" element={<Mentions />} />
       <Route path="*" element={<Introuvable />} />
     </Routes>

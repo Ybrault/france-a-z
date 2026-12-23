@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom';
  */
 export const compteStats = () => (/^[a-z0-9-]+$/.test(import.meta.env.VITE_GOATCOUNTER ?? '') ? (import.meta.env.VITE_GOATCOUNTER as string) : null);
 
-const PAGES = ['/', '/depart', '/tirage', '/fiche', '/alphabet', '/mentions'];
+const PAGES = ['/', '/depart', '/tirage', '/fiche', '/alphabet', '/comment-ca-marche', '/mentions'];
 export const pageComptee = (chemin: string) => {
   const page = `/${chemin.split('/')[1]}`;
   return PAGES.includes(page) ? page : '/introuvable';

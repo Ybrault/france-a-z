@@ -146,6 +146,8 @@ test.describe('animations réduites', () => {
       await controler('accueil');
       await page.goto('/mentions');
       await controler('mentions');
+      await page.goto('/comment-ca-marche');
+      await controler('comment ça marche');
       await page.goto('/depart');
       await page.getByRole('combobox').fill('Nantes');
       await expect(page.getByRole('option').first()).toBeVisible();
@@ -164,4 +166,16 @@ test.describe('animations réduites', () => {
       await controler('alphabet');
     });
   }
+});
+
+test.describe('sans JavaScript (moteurs de recherche, robots des IA)', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('accueil, explications et mentions sont lisibles', async ({ page }) => {
+    for (const [adresse, texte] of [['/', '26 destinations.'], ['/comment-ca-marche', 'Faut-il créer un compte ou payer ?'], ['/mentions', 'D’où viennent les informations']]) {
+      const reponse = await page.goto(adresse);
+      expect(reponse?.status()).toBe(200);
+      await expect(page.getByText(texte).first()).toBeVisible();
+    }
+  });
 });

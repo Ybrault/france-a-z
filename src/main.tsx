@@ -17,7 +17,9 @@ window.addEventListener('vite:preloadError', () => {
   window.location.reload();
 });
 
-createRoot(document.getElementById('root')!).render(
+const racine = document.getElementById('root')!;
+racine.removeAttribute('data-prerendu');
+createRoot(racine).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <Routes_ />
