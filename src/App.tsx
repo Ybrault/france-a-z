@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { Accueil } from './ecrans/Accueil';
+import { Alphabet } from './ecrans/Alphabet';
 import { Depart } from './ecrans/Depart';
 import { FicheCommune } from './ecrans/FicheCommune';
 import { Tirage } from './ecrans/Tirage';
@@ -22,7 +23,7 @@ export function Routes_() {
       <Route path="/depart" element={<Depart />} />
       <Route path="/tirage" element={<Tirage />} />
       <Route path="/fiche/:code" element={<FicheCommune />} />
-      <Route path="/alphabet" element={<Provisoire titre="Mon alphabet" />} />
+      <Route path="/alphabet" element={<Alphabet />} />
       <Route path="*" element={<Provisoire titre="Page introuvable" />} />
     </Routes>
     </>

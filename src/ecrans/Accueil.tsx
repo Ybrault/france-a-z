@@ -41,7 +41,8 @@ export function Accueil() {
       <div className="accueil__texte cascade">
         <p className="surtitre">Laisse le hasard te guider</p>
         <h1>
-          26 lettres. 26 destinations. <em>Une aventure près de chez toi.</em>
+          <span className="accueil__ligne"><b>26</b> lettres.</span> <span className="accueil__ligne"><b>26</b> destinations.</span>{' '}
+          <em>Une aventure près de chez toi.</em>
         </h1>
         <p className="accueil__promesse">
           Et si ta prochaine aventure se cachait à quelques kilomètres de chez toi ? Explore les communes au fil de l’alphabet, laisse le hasard

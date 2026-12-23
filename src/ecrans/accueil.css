@@ -1,7 +1,13 @@
 .accueil { max-width: 72rem; margin: 0 auto; padding: max(3.75rem, env(safe-area-inset-top)) 1.25rem 3rem; display: grid; gap: 2rem; }
 .accueil__texte { display: grid; gap: 1.25rem; justify-items: start; }
-.accueil h1 { font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 1; }
-.accueil h1 em { font-style: italic; color: var(--punaise); }
+.accueil h1 { font-size: clamp(2.1rem, 10.2vw, 3.9rem); line-height: 1.02; letter-spacing: -0.02em; }
+.accueil__ligne { display: block; white-space: nowrap; }
+.accueil__ligne b { font-weight: 700; color: var(--punaise); }
+.accueil h1 em {
+  display: block; margin-top: 0.55em; font-size: 0.48em; line-height: 1.2; letter-spacing: 0; font-weight: 500; font-style: italic;
+  color: var(--encre); white-space: nowrap;
+}
+.accueil h1 em::before { content: ''; display: inline-block; width: 1.6em; height: 0.14em; margin-right: 0.5em; vertical-align: 0.28em; border-radius: 99px; background: var(--accent-2); }
 .accueil__promesse { margin: 0; font-size: 1.12rem; max-width: 46ch; color: var(--encre-douce); }
 .accueil .bouton { width: 100%; max-width: 24rem; }
 
