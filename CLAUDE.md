@@ -1,4 +1,4 @@
-# France de A à Z
+# Abécédétour (dépôt france-a-z)
 
 Site public : visiter la France lettre par lettre. Pour chaque lettre, une commune tirée au sort dans un rayon autour de chez soi, une fiche pour partir, un journal une fois la lettre faite.
 

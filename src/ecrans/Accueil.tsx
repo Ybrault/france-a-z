@@ -39,6 +39,7 @@ export function Accueil() {
   return (
     <main className="accueil">
       <div className="accueil__texte cascade">
+        <p className="marque" translate="no">Abécé<b>détour</b></p>
         <p className="surtitre">Laisse le hasard te guider</p>
         <h1>
           <span className="accueil__ligne"><b>26</b> lettres.</span> <span className="accueil__ligne"><b>26</b> destinations.</span>{' '}

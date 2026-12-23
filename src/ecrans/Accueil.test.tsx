@@ -19,6 +19,7 @@ it('la vitrine propose 4 communes par lettre, qui commencent bien par cette lett
 
 it('explique le principe et invite à commencer', () => {
   afficher();
+  expect(screen.getByText((_, e) => e?.tagName === 'P' && e.textContent === 'Abécédétour')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('26 lettres. 26 destinations. Une aventure près de chez toi.');
   expect(screen.getByText('Laisse le hasard décider')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Commencer mon alphabet' })).toHaveAttribute('href', '/depart');

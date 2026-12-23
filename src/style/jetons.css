@@ -142,3 +142,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .bascule-theme:active { transform: scale(0.9) rotate(-30deg); }
 .bascule-theme svg { width: 1.3rem; height: 1.3rem; }
+
+.marque { margin: 0; font-family: var(--police-titre); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.01em; line-height: 1; color: var(--encre); }
+.marque b { color: var(--punaise); font-style: italic; font-weight: 700; }
