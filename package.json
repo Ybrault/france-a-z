@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "imports": {
+    "#typo/jsx-runtime": "./src/typo/jsx-runtime.ts",
+    "#typo/jsx-dev-runtime": "./src/typo/jsx-dev-runtime.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/prerendu.tsx --outDir node_modules/.prerendu --logLevel warn && NODE_ENV=production node scripts/prerendre.mjs",

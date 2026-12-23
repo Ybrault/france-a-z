@@ -42,7 +42,7 @@ const PAGES_COMMUNES = !APPLI && existsSync(FICHES) && readdirSync(FICHES).some(
 export default defineConfig(({ isSsrBuild: isSsr }) => ({
   base: process.env.VITE_BASE ?? '/',
   define: { 'import.meta.env.VITE_PAGES_COMMUNES': JSON.stringify(PAGES_COMMUNES ? 'oui' : '') },
-  plugins: [react(), csp()],
+  plugins: [react({ jsxImportSource: '#typo' }), csp()],
   build: { rolldownOptions: { input: isSsr ? undefined : APPLI ? ['index.html'] : ['index.html', 'commune.html'] } },
   optimizeDeps: { exclude: ['maplibre-gl'] },
   test: {

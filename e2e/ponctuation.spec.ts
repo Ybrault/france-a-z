@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test';
+import { simulerReseau } from './reseau';
+
+/** Aucune ligne ne commence par une ponctuation, sur aucun écran et à aucune largeur. */
+const LARGEURS = [320, 360, 375, 390, 402, 440, 487, 668, 768, 950, 1280];
+const PAGES = ['/', '/depart', '/tirage', '/alphabet', '/fiche/44001', '/comment-ca-marche', '/mentions', '/confidentialite', '/nulle-part'];
+
+test.use({ reducedMotion: 'reduce' });
+
+for (const appli of [false, true]) {
+  test(`${appli ? 'appli' : 'site'} : aucune ligne ne commence par « ? », « : », « ! » ou « » »`, async ({ page }) => {
+    await simulerReseau(page);
+    await page.addInitScript((appli) => {
+      if (appli) document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('appli'));
+      const commune = { code: '44001', nom: 'Abbaretz', lat: 47.55, lon: -1.53, pop: 2000, dep: '44' };
+      const reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], minKm: 0 };
+      const A = { commune, ecartees: [], relances: 0, reglages, rayonEffectifKm: 150, faite: true };
+      localStorage.setItem('faz.defi', JSON.stringify({ version: 1, state: { depart: { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' }, lettres: { A } } }));
+    }, appli);
+    for (const chemin of PAGES) {
+      await page.goto(chemin);
+      await expect(page.locator('h1, h2').first()).toBeAttached();
+      await page.waitForTimeout(150);
+      for (const width of LARGEURS) {
+        await page.setViewportSize({ width, height: 850 });
+        const orphelines = await page.evaluate(() => {
+          const liste: string[] = [];
+          const textes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          const zone = document.createRange();
+          const rang = (n: Node, i: number) => {
+            zone.setStart(n, i);
+            zone.setEnd(n, i + 1);
+            return zone.getClientRects()[0];
+          };
+          for (let n = textes.nextNode(); n; n = textes.nextNode()) {
+            const t = n.nodeValue!;
+            if (n.parentElement!.closest('script, style, svg')) continue;
+            for (const m of t.matchAll(/(\S)[ \u00a0\u202f]([?!:;»·])/g)) {
+              const [avant, signe] = [rang(n, m.index), rang(n, m.index + 2)];
+              if (avant && signe && signe.top > avant.bottom - 2) liste.push(t.slice(Math.max(0, m.index - 25), m.index + 4));
+            }
+          }
+          return liste;
+        });
+        expect(orphelines, `${chemin} à ${width} px`).toEqual([]);
+      }
+    }
+  });
+}

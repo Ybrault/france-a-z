@@ -1,3 +1,4 @@
+import { typographie } from '../typo/typographie';
 import type { Commune, Lettre } from '../domaine/types';
 
 /** Rappel du jeudi, 18 h 30 : le week-end se prépare. Programmé sur l'appareil, rien ne passe par un serveur. */
@@ -10,7 +11,7 @@ export type Etape = { lettre: Lettre | null; commune: Commune | null };
 export function message({ lettre, commune }: Etape): { title: string; body: string } | null {
   if (!lettre) return null; // alphabet terminé
   return commune
-    ? { title: `Lettre ${lettre} : ${commune.nom} t’attend`, body: 'Et si c’était ce week-end ? Tout est prêt dans ta fiche.' }
+    ? { title: typographie(`Lettre ${lettre} : ${commune.nom} t’attend`), body: typographie('Et si c’était ce week-end ? Tout est prêt dans ta fiche.') }
     : { title: `Ta lettre ${lettre} n’est pas encore tirée`, body: 'Un tirage, et ton week-end a une destination.' };
 }
 

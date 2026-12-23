@@ -16,7 +16,7 @@ beforeEach(() => {
 
 describe('rappel du jeudi', () => {
   it('nomme la commune tirée, sinon invite à tirer, et se tait une fois l’alphabet terminé', () => {
-    expect(message({ lettre: 'A', commune: auray })?.title).toBe('Lettre A : Auray t’attend');
+    expect(message({ lettre: 'A', commune: auray })?.title).toBe('Lettre A\u00a0: Auray t’attend');
     expect(message({ lettre: 'B', commune: null })?.title).toContain('Ta lettre B');
     expect(message({ lettre: null, commune: null })).toBeNull();
   });
