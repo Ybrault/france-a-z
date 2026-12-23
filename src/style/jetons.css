@@ -1,0 +1,66 @@
+:root {
+  --creme: #f4ede0;
+  --creme-fonce: #e9dfcc;
+  --papier: #fbf7ef;
+  --encre: #1f1b16;
+  --encre-douce: #5d5548;
+  --or: #b8893b;
+  --or-clair: #dcc08a;
+  --punaise: #d8402b;
+  --punaise-fonce: #a92c1b;
+  --nuit: #14171f;
+  --nuit-trait: #4a5266;
+
+  --police-titre: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --police-texte: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --rayon: 14px;
+  --ombre: 0 1px 2px rgb(31 27 22 / 8%), 0 8px 24px rgb(31 27 22 / 8%);
+  --largeur-max: 34rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--creme);
+  color: var(--encre);
+  font-family: var(--police-texte);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+h1, h2, h3 { font-family: var(--police-titre); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+
+a { color: inherit; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; border-radius: 6px; }
+
+.page { max-width: var(--largeur-max); margin: 0 auto; padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); }
+
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 3.25rem; padding: 0 1.5rem; border: 0; border-radius: 999px;
+  background: var(--punaise); color: #fff; font-weight: 600; font-size: 1.05rem; text-decoration: none;
+  box-shadow: 0 2px 0 var(--punaise-fonce), var(--ombre);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.bouton:active { transform: translateY(2px); box-shadow: 0 0 0 var(--punaise-fonce); }
+.bouton[disabled] { opacity: 0.5; cursor: not-allowed; }
+.bouton--discret { background: transparent; color: var(--encre); box-shadow: inset 0 0 0 1.5px var(--encre); }
+
+.surtitre { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--or); font-weight: 600; }
+
+.visuellement-cache {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

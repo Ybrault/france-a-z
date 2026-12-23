@@ -1,0 +1,1 @@
+{"root":["./src/app.test.tsx","./src/app.tsx","./src/main.tsx","./src/test-setup.ts","./src/domaine/geo.test.ts","./src/domaine/geo.ts","./src/domaine/lettre.test.ts","./src/domaine/lettre.ts","./src/domaine/tirage.test.ts","./src/domaine/tirage.ts","./src/domaine/types.ts","./vite.config.ts"],"version":"6.0.3"}
