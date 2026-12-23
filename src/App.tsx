@@ -1,4 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
+import { Accueil } from './ecrans/Accueil';
+import { Depart } from './ecrans/Depart';
+import { Tirage } from './ecrans/Tirage';
 
 function Provisoire({ titre }: { titre: string }) {
   return (
@@ -11,9 +14,9 @@ function Provisoire({ titre }: { titre: string }) {
 export function Routes_() {
   return (
     <Routes>
-      <Route path="/" element={<Provisoire titre="France de A à Z" />} />
-      <Route path="/depart" element={<Provisoire titre="Ton point de départ" />} />
-      <Route path="/tirage" element={<Provisoire titre="Tirage" />} />
+      <Route path="/" element={<Accueil />} />
+      <Route path="/depart" element={<Depart />} />
+      <Route path="/tirage" element={<Tirage />} />
       <Route path="/fiche/:code" element={<Provisoire titre="Fiche" />} />
       <Route path="/alphabet" element={<Provisoire titre="Mon alphabet" />} />
       <Route path="*" element={<Provisoire titre="Page introuvable" />} />
