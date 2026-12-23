@@ -1,18 +1,20 @@
 import type { Commune } from '../domaine/types';
-import { CLE_CACHE, sourceFiches } from './source';
+import { CLE_CACHE, oublierFichesPretes, prechargerFiche, sourceFiches } from './source';
 
 const commune: Commune = { code: '85004', nom: 'Angles', lat: 46.4078, lon: -1.4006, pop: 3115, dep: '85' };
 const json = (corps: unknown) => new Response(JSON.stringify(corps));
 const lie = (v: string) => ({ value: v });
 
 const corps: string[] = [];
-function simuler(pannes: { wikidata?: boolean; wikipedia?: boolean; osm?: boolean; osmUneFois?: boolean; osmRemarque?: boolean } = {}) {
+function simuler(pannes: { wikidata?: boolean; wikipedia?: boolean; osm?: boolean; osmUneFois?: boolean; osmRemarque?: boolean } = {}, pretes?: unknown) {
+  oublierFichesPretes();
   const appels: string[] = [];
   corps.length = 0;
   let essaisOsm = 0;
   vi.stubGlobal('fetch', vi.fn(async (url: string | URL, init?: RequestInit) => {
     const u = String(url);
     appels.push(u);
+    if (u.includes('/donnees/fiches/')) return pretes === undefined ? new Response('', { status: 404 }) : json(pretes);
     if (u.includes('query.wikidata.org')) {
       if (pannes.wikidata) throw new TypeError('réseau');
       const requete = decodeURIComponent(u);
@@ -51,7 +53,7 @@ it('commune déjà sortie : aucun nouvel appel', async () => {
   await sourceFiches.obtenir(commune);
   const appels = simuler();
   const f = await sourceFiches.obtenir(commune);
-  expect(appels).toEqual([]);
+  expect(appels.filter((u) => u.startsWith('http'))).toEqual([]);
   expect(f.manger[0].nom).toBe('Auberge de Moricq');
 });
 
@@ -85,7 +87,7 @@ it('cache abîmé ou trop ancien : ignoré', async () => {
 it('n’envoie que le code INSEE et les coordonnées de la commune', async () => {
   const appels = simuler();
   await sourceFiches.obtenir(commune);
-  expect(appels.every((u) => /query\.wikidata\.org|fr\.wikipedia\.org|overpass-api\.de/.test(u))).toBe(true);
+  expect(appels.filter((u) => u.startsWith('http')).every((u) => /query\.wikidata\.org|fr\.wikipedia\.org|overpass-api\.de/.test(u))).toBe(true);
 });
 
 it('OpenStreetMap en panne une fois : second essai, fiche complète', async () => {
@@ -108,4 +110,29 @@ it('Overpass répond « délai dépassé » avec une liste vide : traité comme 
   const f = await sourceFiches.obtenir(commune);
   expect(f.manquantes).toEqual(['OpenStreetMap']);
   expect(localStorage.getItem(CLE_CACHE + commune.code)).toBeNull();
+});
+
+const pretes = { v: '2026-12-23T12:00:00.000Z', f: { '85004': { p: 'Fiche prête.', m: [{ nom: 'Auberge prête', type: 'Restaurant', lat: 46.4, lon: -1.4 }] } } };
+
+it('fiche préparée à l’avance : affichée sans interroger aucun service extérieur', async () => {
+  const appels = simuler({}, pretes);
+  const f = await sourceFiches.obtenir(commune);
+  expect(f).toMatchObject({ code: '85004', presentation: 'Fiche prête.', verifieeLe: pretes.v, manquantes: [] });
+  expect(f.manger[0].nom).toBe('Auberge prête');
+  expect(appels).toEqual([expect.stringContaining('donnees/fiches/8500.json')]);
+});
+
+it('commune absente du fichier préparé, ou fichier abîmé : collecte en direct', async () => {
+  simuler({}, { v: pretes.v, f: {} });
+  expect((await sourceFiches.obtenir(commune)).presentation).toBe('Angles est une commune.');
+  localStorage.clear();
+  simuler({}, '<html>');
+  expect((await sourceFiches.obtenir(commune)).presentation).toBe('Angles est une commune.');
+});
+
+it('préchargement au tirage : la fiche n’est pas demandée deux fois', async () => {
+  const appels = simuler({}, pretes);
+  prechargerFiche(commune);
+  await sourceFiches.obtenir(commune);
+  expect(appels).toHaveLength(1);
 });

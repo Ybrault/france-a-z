@@ -147,3 +147,14 @@ it('photo qui ne charge pas : retirée', async () => {
   fireEvent.error(img);
   expect(container.querySelector('img.fiche__image')).toBeNull();
 });
+
+it('en bref : gentilé, superficie, altitude, site officiel et jumelages quand ils sont connus', async () => {
+  reponse = Promise.resolve({ ...complete, enBref: { gentile: 'Angloises et Anglois', superficieKm2: 35.2, altitudeM: 12, site: 'https://www.angles.fr/', jumelages: ['Namur (Belgique)'] } });
+  afficher();
+  const bref = await screen.findByRole('region', { name: 'En bref' });
+  expect(bref).toHaveTextContent('Angloises et Anglois');
+  expect(bref).toHaveTextContent('35,2 km²');
+  expect(bref).toHaveTextContent('12 m');
+  expect(bref).toHaveTextContent('Namur (Belgique)');
+  expect(within(bref).getByRole('link', { name: 'Site officiel' })).toHaveAttribute('href', 'https://www.angles.fr/');
+});

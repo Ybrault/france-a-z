@@ -83,3 +83,14 @@ it('tournages : titre et année, sans doublon', () => {
 it('reporte les sources qui n’ont pas répondu', () => {
   expect(construireFiche(commune, { ...vide, manquantes: ['OpenStreetMap'] }, maintenant).manquantes).toEqual(['OpenStreetMap']);
 });
+
+it('site d’un lieu : adresse web sûre seulement, protocole ajouté s’il manque', () => {
+  const f = construireFiche(commune, {
+    ...vide,
+    osm: [
+      osm(1, { amenity: 'bar', name: 'A', website: 'www.a.fr' }, 0.1), osm(2, { amenity: 'bar', name: 'B', website: 'javascript:alert(1)' }, 0.2),
+      osm(3, { amenity: 'bar', name: 'C', website: 'https://c.fr/menu' }, 0.3), osm(4, { amenity: 'bar', name: 'D', website: 'voir facebook' }, 0.4),
+    ],
+  }, maintenant);
+  expect(Object.fromEntries(f.manger.map((l) => [l.nom, l.site]))).toEqual({ A: 'https://www.a.fr/', B: undefined, C: 'https://c.fr/menu', D: undefined });
+});

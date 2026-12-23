@@ -15,11 +15,14 @@ export type Lieu = {
   site?: string;
 };
 
+export type EnBref = { gentile?: string; superficieKm2?: number; altitudeM?: number; site?: string; jumelages?: string[] };
+
 export type Fiche = {
   code: string;
   /** « complete » : rédigée (étape 1b). « faits-bruts » : faits sourcés assemblés sans rédaction. */
   niveau: 'complete' | 'faits-bruts';
   presentation?: string;
+  enBref?: EnBref;
   image?: { url: string; page: string };
   aFaire: { titre: string; texte: string; lieu?: Lieu }[];
   manger: Lieu[];

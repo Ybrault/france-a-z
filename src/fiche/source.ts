@@ -1,10 +1,12 @@
 import type { Commune } from '../domaine/types';
 import { construireFiche, type ElementOsm, type Faits } from './construire';
+import { cheminFiches, deplier, type FichierFiches } from './pretes';
 import type { Fiche, SourceFiches } from './types';
 
 /**
- * Étape 1a : les faits sont collectés depuis le navigateur auprès des sources libres, sans rédaction.
- * Étape 1b : cet export sera remplacé par la chaîne serveur (cache partagé, rédaction par IA, vérification à 30 jours).
+ * Une fiche est d'abord lue dans les fichiers préparés à l'avance et servis avec le site (voir pretes.ts).
+ * À défaut (commune non préparée, fichier illisible), les faits sont collectés en direct auprès des sources libres.
+ * Étape 1b : la rédaction par IA viendra enrichir ces mêmes fiches côté serveur.
  */
 export const CLE_CACHE = 'faz.fiche.';
 const VALIDITE_MS = 30 * 24 * 3600 * 1000;
@@ -31,7 +33,7 @@ async function sparql(requete: string): Promise<Liaison[]> {
 }
 
 const commune_ = (code: string) => `?c wdt:P374 "${code.replace(/[^0-9AB]/g, '')}".`;
-const LIBELLES = 'SERVICE wikibase:label { bd:serviceParam wikibase:language "fr". }';
+const LIBELLES = 'SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul". }';
 
 async function wikidata(code: string) {
   const [article, personnes, tournages] = await Promise.all([
@@ -90,8 +92,33 @@ function lireCache(code: string): Fiche | null {
   }
 }
 
+const enCours = new Map<string, Promise<Fiche | null>>();
+export const oublierFichesPretes = () => enCours.clear();
+
+function fichePrete(code: string): Promise<Fiche | null> {
+  const connue = enCours.get(code);
+  if (connue) return connue;
+  const promesse = enJson<FichierFiches>(`${import.meta.env.BASE_URL}donnees/${cheminFiches(code)}`)
+    .then((r) => (r.f?.[code] && r.v ? deplier(code, r.f[code], r.v) : null))
+    .catch(() => {
+      enCours.delete(code); // panne passagère : on retentera à la prochaine demande
+      return null;
+    });
+  enCours.set(code, promesse);
+  return promesse;
+}
+
+/** Dès le tirage : la fiche et sa photo sont déjà là quand on ouvre la page. */
+export function prechargerFiche(commune: Commune): void {
+  void fichePrete(commune.code).then((f) => {
+    if (f?.image) new Image().src = f.image.url;
+  });
+}
+
 export const sourceFiches: SourceFiches = {
   async obtenir(commune) {
+    const prete = await fichePrete(commune.code);
+    if (prete) return prete;
     const connue = lireCache(commune.code);
     if (connue) return connue;
 

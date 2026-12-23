@@ -6,7 +6,7 @@ import { distanceKm } from '../domaine/geo';
 import { LETTRES, type Commune, type Point } from '../domaine/types';
 import { chargerAeroports, chargerGares, type PointNomme } from '../donnees/charger';
 import { sourceFiches } from '../fiche/source';
-import type { Fiche, Lieu } from '../fiche/types';
+import type { EnBref, Fiche, Lieu } from '../fiche/types';
 import { Lettres } from '../ui/Lettres';
 import './fiche.css';
 import { useEcran } from '../ui/ecran';
@@ -49,6 +49,20 @@ function Adresses({ lieux, vide }: { lieux: Lieu[]; vide: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function BlocEnBref({ infos }: { infos: EnBref }) {
+  const lignes: [string, string][] = [];
+  if (infos.gentile) lignes.push(['Habitants', infos.gentile]);
+  if (infos.superficieKm2) lignes.push(['Superficie', `${nombre(infos.superficieKm2)} km²`]);
+  if (infos.altitudeM !== undefined) lignes.push(['Altitude', `environ ${nombre(infos.altitudeM)} m`]);
+  if (infos.jumelages?.length) lignes.push(['Jumelée avec', infos.jumelages.join(', ')]);
+  return (
+    <Rubrique titre="En bref">
+      {lignes.length > 0 && <dl className="en-bref">{lignes.map(([nom, valeur]) => <div key={nom}><dt>{nom}</dt><dd>{valeur}</dd></div>)}</dl>}
+      {infos.site && <div className="fiche__liens"><a className="bouton bouton--discret" href={infos.site} target="_blank" rel="noreferrer noopener">Site officiel</a></div>}
+    </Rubrique>
   );
 }
 
@@ -114,7 +128,7 @@ export function FicheCommune() {
       <div className="fiche__corps">
         {!fiche && (
           <p className="fiche__attente" role="status">
-            <span className="fiche__points" aria-hidden="true" /> Préparation de la fiche : on interroge Wikipédia et OpenStreetMap…
+            <span className="fiche__points" aria-hidden="true" /> Préparation de la fiche : elle arrive…
           </p>
         )}
 
@@ -128,6 +142,7 @@ export function FicheCommune() {
             )}
 
             {fiche.presentation && <p className="fiche__presentation">{fiche.presentation}</p>}
+            {fiche.enBref && <BlocEnBref infos={fiche.enBref} />}
             {fiche.anecdote && (
               <Rubrique titre="L’anecdote"><p>{fiche.anecdote}</p></Rubrique>
             )}

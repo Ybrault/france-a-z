@@ -136,6 +136,7 @@ Une commune déjà sortie pour quelqu'un ne coûte plus rien quand elle ressort 
 - Une génération par commune, une seule fois. Modèle rapide et économique par défaut, réglable.
 - Limite de générations par utilisateur et par jour, plafond global journalier, alerte de budget. Plafond mensuel : 20 € pour l'IA (proposé, non contesté à la validation ; réglable).
 - Plafond atteint ou IA indisponible : la fiche s'affiche en version « faits bruts » (population, lieux OpenStreetMap, résumé Wikipédia), et la rédaction est faite plus tard, à la prochaine visite sous le plafond.
+- **[Décidé le 2026-12-23, à la demande de Yoann] Fiches préparées à l'avance** : Wikidata, Wikipédia et OpenStreetMap sont collectés une fois pour toutes les communes (`npm run collecte:wiki`, `collecte:osm`), assemblés par `npm run donnees:fiches` et servis avec le site (`public/donnees/fiches/`, une dizaine de communes par fichier). Le visiteur n'attend plus et n'interroge plus ces services. Une commune non préparée est collectée en direct. Pour rafraîchir : relancer ces trois commandes après avoir vidé `.collecte`.
 - OpenStreetMap : interrogation de l'instance publique Overpass, acceptable ici car un seul appel par commune, côté serveur, mis en cache, avec instance de secours et nouvelles tentatives. Si le volume grandit, passage à un extrait préconstruit.
 - Pendant la génération (quelques secondes) : la fiche s'affiche tout de suite avec les données déjà connues (population, département, carte), le reste arrive en fondu.
 

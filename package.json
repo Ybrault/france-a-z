@@ -14,7 +14,10 @@
     "donnees:transports": "tsx scripts/construire-transports.ts",
     "donnees:carte": "tsx scripts/construire-carte.ts",
     "donnees:vitrine": "tsx scripts/construire-vitrine.ts",
-    "donnees:icones": "tsx scripts/construire-icones.ts"
+    "donnees:icones": "tsx scripts/construire-icones.ts",
+    "collecte:osm": "tsx scripts/collecter-osm.ts",
+    "collecte:wiki": "tsx scripts/collecter-wiki.ts",
+    "donnees:fiches": "tsx scripts/construire-fiches.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",

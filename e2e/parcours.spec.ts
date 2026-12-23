@@ -75,6 +75,18 @@ test.describe('animations réduites', () => {
     await expect(resultat(page)).toBeVisible({ timeout: 1000 });
   });
 
+  test('fiche préparée à l’avance : affichée sans interroger de service extérieur', async ({ page }) => {
+    const reseau = await simulerReseau(page, { fichesPretes: true });
+    await page.goto('/depart');
+    await choisirNantes(page);
+    await tirer(page);
+    await page.getByRole('link', { name: 'Découvrir la fiche' }).click();
+    await expect(page.getByText('Fiche préparée à l’avance.')).toBeVisible({ timeout: 1000 });
+    await expect(page.getByRole('region', { name: 'En bref' })).toContainText('12,3 km²');
+    await expect(page.getByText('Chez Simone')).toBeVisible();
+    expect(reseau.collectes).toEqual([]);
+  });
+
   test('deux relances, puis plus de bouton', async ({ page }) => {
     await simulerReseau(page);
     await page.goto('/depart');

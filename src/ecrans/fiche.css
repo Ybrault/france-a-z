@@ -35,6 +35,9 @@
 .adresses__horaires { font-size: 0.82rem; color: var(--encre-douce); }
 .liste-simple { gap: 0.5rem; }
 .liste-simple span { color: var(--encre-douce); }
+.en-bref { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.9rem 1.25rem; }
+.en-bref dt { font-size: 0.85rem; color: var(--encre-douce); }
+.en-bref dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .fiche__liens { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
 .fiche__liens .bouton { flex: 1 1 10rem; min-height: 2.9rem; font-size: 0.98rem; }
 .fiche__sources { font-size: 0.85rem; color: var(--encre-douce); padding: 0.5rem 0.25rem; display: grid; gap: 0.35rem; }

@@ -8,7 +8,7 @@ const SOURCES: { nom: string; url: string; usage: string }[] = [
   { nom: 'SNCF Open Data', url: 'https://ressources.data.sncf.com/', usage: 'gares de voyageurs' },
   { nom: 'OurAirports', url: 'https://ourairports.com/', usage: 'aéroports (domaine public)' },
   { nom: 'Wikipédia', url: 'https://fr.wikipedia.org/', usage: 'présentation des communes (CC BY-SA 4.0)' },
-  { nom: 'Wikidata', url: 'https://www.wikidata.org/', usage: 'personnalités et tournages (CC0)' },
+  { nom: 'Wikidata', url: 'https://www.wikidata.org/', usage: 'personnalités, tournages, jumelages et chiffres clés (CC0)' },
   { nom: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', usage: 'lieux à voir, restaurants, hébergements (© les contributeurs d’OpenStreetMap, ODbL)' },
   { nom: 'OpenFreeMap', url: 'https://openfreemap.org/', usage: 'fond de carte détaillé (OpenMapTiles, données OpenStreetMap)' },
 ];
@@ -41,7 +41,7 @@ export function Mentions() {
           <li>Ton point de départ, tes réglages et tes tirages : tout reste sur ton appareil, dans le stockage du navigateur. Rien n’est envoyé à un serveur du site.</li>
           <li>Aucun cookie, aucun compte, aucune publicité, aucun outil de mesure d’audience.</li>
           <li>Ta position n’est demandée que si tu appuies sur « Utiliser ma position », et sert seulement à fixer ton point de départ.</li>
-          <li>Pour afficher les suggestions d’adresse, les fiches et la carte, ton navigateur interroge directement les services cités plus haut : ils voient ton adresse IP et ta recherche, comme tout site que tu visites.</li>
+          <li>Les fiches sont préparées à l’avance et servies avec le site. Pour les suggestions d’adresse, les photos, la carte et les rares fiches non préparées, ton navigateur interroge directement les services cités plus haut : ils voient ton adresse IP et ta recherche, comme tout site que tu visites.</li>
           <li>Pour tout effacer : « Recommencer à zéro » dans <Link viewTransition to="/alphabet">Mon alphabet</Link>, ou vide les données du site dans ton navigateur.</li>
         </ul>
       </section>

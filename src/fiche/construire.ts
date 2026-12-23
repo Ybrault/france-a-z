@@ -1,6 +1,6 @@
 import { distanceKm } from '../domaine/geo';
 import type { Commune } from '../domaine/types';
-import type { Fiche, Lieu } from './types';
+import type { EnBref, Fiche, Lieu } from './types';
 
 export type ElementOsm = {
   type: 'node' | 'way' | 'relation';
@@ -17,6 +17,7 @@ export type Faits = {
   personnes: { nom: string; role: string }[];
   tournages: { titre: string; annee?: number }[];
   osm: ElementOsm[];
+  enBref?: EnBref;
   manquantes: string[];
 };
 
@@ -38,12 +39,22 @@ const CUISINES: Record<string, string> = {
   japanese: 'japonaise', chinese: 'chinoise', indian: 'indienne', kebab: 'kebab', asian: 'asiatique', vietnamese: 'vietnamienne', thai: 'thaïlandaise',
 };
 
+/** Adresse web utilisable dans un lien, ou rien : ces champs sont saisis librement par des contributeurs. */
+export function lienSur(brut: string | undefined): string | undefined {
+  const texte = brut?.split(';')[0].trim();
+  if (!texte) return undefined;
+  const complet = /^https?:\/\//i.test(texte) ? texte : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(texte) ? `https://${texte}` : null;
+  if (!complet || !URL.canParse(complet)) return undefined;
+  return new URL(complet).href;
+}
+
 function versLieu(commune: Commune, e: ElementOsm, type: string): Lieu | null {
   const tags = e.tags ?? {};
   const lat = e.lat ?? e.center?.lat;
   const lon = e.lon ?? e.center?.lon;
   if (!tags.name || lat === undefined || lon === undefined) return null;
   const km = distanceKm(commune, { lat, lon });
+  const site = lienSur(tags.website ?? tags['contact:website']);
   const cuisine = tags.cuisine?.split(';')[0];
   return {
     nom: tags.name,
@@ -54,7 +65,7 @@ function versLieu(commune: Commune, e: ElementOsm, type: string): Lieu | null {
     ...(km > ALENTOURS_KM ? { distanceKm: Math.round(km) } : {}),
     ...(cuisine && CUISINES[cuisine] ? { detail: `Cuisine ${CUISINES[cuisine]}` } : {}),
     ...(tags.opening_hours ? { horaires: tags.opening_hours } : {}),
-    ...(tags.website || tags['contact:website'] ? { site: tags.website ?? tags['contact:website'] } : {}),
+    ...(site ? { site } : {}),
   };
 }
 
@@ -64,6 +75,17 @@ function sansDoublon<T>(liste: T[], cle: (t: T) => string): T[] {
 }
 
 const parProximite = (a: Lieu, b: Lieu) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0);
+
+export const versAFaire = (lieu: Lieu): Fiche['aFaire'][number] => ({ titre: lieu.nom, texte: lieu.distanceKm ? `${lieu.type} · à ${lieu.distanceKm} km` : lieu.type, lieu });
+
+/** Sources à citer, déduites de ce que la fiche contient. */
+export function sourcesDe(f: Pick<Fiche, 'enBref' | 'aFaire' | 'manger' | 'dormir' | 'personnalites' | 'tournages'>, pageWikipedia?: string): Fiche['sources'] {
+  return [
+    ...(pageWikipedia ? [{ libelle: 'Wikipédia (CC BY-SA)', url: pageWikipedia }] : []),
+    ...(f.personnalites.length + f.tournages.length > 0 || f.enBref ? [{ libelle: 'Wikidata (CC0)', url: 'https://www.wikidata.org/' }] : []),
+    ...(f.manger.length + f.dormir.length + f.aFaire.length > 0 ? [{ libelle: 'OpenStreetMap (ODbL)', url: 'https://www.openstreetmap.org/copyright' }] : []),
+  ];
+}
 
 /** Assemble une fiche à partir des seuls faits fournis. Aucune rubrique n'est comblée si le fait manque. */
 export function construireFiche(commune: Commune, faits: Faits, maintenant: string): Fiche {
@@ -90,27 +112,26 @@ export function construireFiche(commune: Commune, faits: Faits, maintenant: stri
 
   const aFaire = sansDoublon(visiter.sort((a, b) => b.interet - a.interet), (v) => v.lieu.nom.toLowerCase())
     .slice(0, 5)
-    .map(({ lieu }) => ({ titre: lieu.nom, texte: lieu.distanceKm ? `${lieu.type} · à ${lieu.distanceKm} km` : lieu.type, lieu }));
+    .map(({ lieu }) => versAFaire(lieu));
 
   const personnalites = sansDoublon(faits.personnes.filter((p) => p.nom && !SANS_LIBELLE.test(p.nom)), (p) => p.nom).slice(0, 6);
   const tournages = sansDoublon(faits.tournages.filter((t) => t.titre && !SANS_LIBELLE.test(t.titre)), (t) => t.titre).slice(0, 8);
 
-  const sources: Fiche['sources'] = [];
-  if (faits.wikipedia) sources.push({ libelle: 'Wikipédia (CC BY-SA)', url: faits.wikipedia.page });
-  if (personnalites.length > 0 || tournages.length > 0) sources.push({ libelle: 'Wikidata (CC0)', url: 'https://www.wikidata.org/' });
-  if (manger.length + dormir.length + aFaire.length > 0) sources.push({ libelle: 'OpenStreetMap (ODbL)', url: 'https://www.openstreetmap.org/copyright' });
-
+  const rubriques = {
+    ...(faits.enBref ? { enBref: faits.enBref } : {}),
+    aFaire,
+    manger: sansDoublon(manger.sort(parProximite), (l) => l.nom.toLowerCase()).slice(0, 8),
+    dormir: sansDoublon(dormir.sort(parProximite), (l) => l.nom.toLowerCase()).slice(0, 8),
+    personnalites,
+    tournages,
+  };
   return {
     code: commune.code,
     niveau: 'faits-bruts',
     ...(faits.wikipedia?.extrait ? { presentation: faits.wikipedia.extrait } : {}),
     ...(faits.wikipedia?.image ? { image: { url: faits.wikipedia.image, page: faits.wikipedia.page } } : {}),
-    aFaire,
-    manger: sansDoublon(manger, (l) => l.nom.toLowerCase()).sort(parProximite).slice(0, 8),
-    dormir: sansDoublon(dormir, (l) => l.nom.toLowerCase()).sort(parProximite).slice(0, 8),
-    personnalites,
-    tournages,
-    sources,
+    ...rubriques,
+    sources: sourcesDe(rubriques, faits.wikipedia?.page),
     manquantes: faits.manquantes,
     verifieeLe: maintenant,
   };

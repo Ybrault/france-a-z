@@ -9,6 +9,7 @@ import { distanceKm } from '../domaine/geo';
 import { peutRelancer, RELANCES_MAX, tirer } from '../domaine/tirage';
 import { LETTRES, type Commune, type Duree, type Point, type Reglages, type Transport } from '../domaine/types';
 import { chargerAeroports, chargerCommunes, chargerGares } from '../donnees/charger';
+import { prechargerFiche } from '../fiche/source';
 import { Lettres } from '../ui/Lettres';
 import { animationsReduites, useCompteur } from '../ui/mouvement';
 import './tirage.css';
@@ -89,6 +90,7 @@ export function Tirage() {
     setOccupe(true);
     focusAttendu.current = true;
     const tiree = tirer(admissibles.communes);
+    prechargerFiche(tiree);
     const instantane = { admissibles: admissibles.communes, cercleKm: admissibles.rayonEffectifKm };
     if (etat?.commune) d.relancer(lettre, tiree, admissibles.rayonEffectifKm);
     else d.enregistrerTirage(lettre, tiree, reglages, admissibles.rayonEffectifKm);
