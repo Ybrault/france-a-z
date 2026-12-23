@@ -1,6 +1,6 @@
 import type { ElementOsm } from '../src/fiche/construire';
 import type { Commune } from '../src/domaine/types';
-import { carresAutour, couperExtrait, enBref, grilleLieux, meilleurs, photoUtile } from './fiches-lib';
+import { carresAutour, couperExtrait, enBref, grilleLieux, meilleurs, adressePhoto, photoUtile } from './fiches-lib';
 
 const commune: Commune = { code: '85004', nom: 'Angles', lat: 46.4078, lon: -1.4006, pop: 3115, dep: '85' };
 const lieu = (id: number, km: number, tags: Record<string, string>): ElementOsm => ({ type: 'node', id, lat: commune.lat + km / 111.195, lon: commune.lon, tags: { name: `L${id}`, ...tags } });
@@ -41,10 +41,10 @@ it('indique tous les carrés dont une commune dépend', () => {
 });
 
 it('en bref : valeurs propres, unités comprises, rien d’inventé', () => {
-  expect(enBref({ code: '1', gentile: 'burgien', altitude: '220', site: 'http://www.x.fr' }, [{ jLabel: 'Namur', paysLabel: 'Belgique' }, { jLabel: 'Q12' }], 2386))
-    .toEqual({ gentile: 'Burgien', superficieKm2: 23.9, altitudeM: 220, site: 'http://www.x.fr/', jumelages: ['Namur (Belgique)'] });
+  expect(enBref({ code: '1', gentile: 'burgien', site: 'http://www.x.fr' }, [{ jLabel: 'Namur', paysLabel: 'Belgique' }, { jLabel: 'Q12' }], 2386, [198.4, 262]))
+    .toEqual({ gentile: 'Burgien', superficieKm2: 23.9, altitudesM: [198, 262], site: 'http://www.x.fr/', jumelages: ['Namur (Belgique)'] });
   expect(enBref(undefined, [])).toBeUndefined();
-  expect(enBref({ code: '1', site: 'javascript:alert(1)', altitude: '88000' }, [])).toBeUndefined();
+  expect(enBref({ code: '1', site: 'javascript:alert(1)' }, [], undefined, [0, 88000])).toBeUndefined();
 });
 
 it('classe par notoriété décroissante', () => {
@@ -56,5 +56,10 @@ it('écarte les blasons, logos et cartes : ce ne sont pas des photos de la commu
   expect(photoUtile(`${u}Angles_-_Eglise.jpg/960px-Angles_-_Eglise.jpg`)).toBe(true);
   for (const f of ['Blason_ville_fr_Angles.svg/960px-Blason_ville_fr_Angles.svg.png', 'Logo_Angles.png/960px-Logo_Angles.png', 'Map_commune_FR_insee_code_85004.png/960px-x.png', 'Coat_of_arms_of_X.jpg/960px-x.jpg'])
     expect(photoUtile(u + f)).toBe(false);
+  // Wikimédia sert les vignettes depuis « thumb » et les originaux depuis « upload ».
+  const v = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Morisel_1.JPG/960px-Morisel_1.JPG';
+  expect(photoUtile(v)).toBe(true);
+  expect(photoUtile('https://thumb.wikimedia.org.exemple.fr/a.jpg')).toBe(false);
+  expect(adressePhoto(`${v}?utm_source=fr.wikipedia.org`)).toBe(v);
   expect(photoUtile(null)).toBe(false);
 });

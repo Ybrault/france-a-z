@@ -34,9 +34,11 @@ export default function CarteLocale({ centre, libelle }: { centre: Point; libell
         c.on('error', () => undefined);
         const epingle = document.createElement('div');
         epingle.className = 'carte-locale__punaise';
-        new maplibre.Marker({ element: epingle, anchor: 'bottom' }).setLngLat([centre.lon, centre.lat]).addTo(c);
+        new maplibre.Marker({ element: epingle, anchor: 'bottom', offset: [0, -14] }).setLngLat([centre.lon, centre.lat]).addTo(c);
         c.once('load', () => {
           if (annule) return;
+          c.resize();
+          c.jumpTo({ center: [centre.lon, centre.lat] });
           setPrete(true);
           if (!reduit) c.flyTo({ center: [centre.lon, centre.lat], zoom: 11.9, pitch: 40, bearing: -12, duration: 2600, essential: true });
         });

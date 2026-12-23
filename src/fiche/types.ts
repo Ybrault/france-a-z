@@ -15,7 +15,7 @@ export type Lieu = {
   site?: string;
 };
 
-export type EnBref = { gentile?: string; superficieKm2?: number; altitudeM?: number; site?: string; jumelages?: string[] };
+export type EnBref = { gentile?: string; superficieKm2?: number; altitudesM?: [min: number, max: number]; site?: string; jumelages?: string[] };
 
 export type Fiche = {
   code: string;

@@ -1,3 +1,4 @@
+import { baseFiches, enAppli } from '../appli/natif';
 import type { Commune } from '../domaine/types';
 import { construireFiche, type ElementOsm, type Faits } from './construire';
 import { cheminFiches, deplier, type FichierFiches } from './pretes';
@@ -81,11 +82,19 @@ nwr${autour(proche)}[leisure~"^(park|garden|nature_reserve)$"][name];);out cente
   return r.elements;
 }
 
-function lireCache(code: string): Fiche | null {
+function garder(fiche: Fiche) {
+  try {
+    localStorage.setItem(CLE_CACHE + fiche.code, JSON.stringify(fiche));
+  } catch {
+    // Stockage plein ou indisponible : la fiche sera simplement recollectée.
+  }
+}
+
+function lireCache(code: string, memeAncienne = false): Fiche | null {
   try {
     const f = JSON.parse(localStorage.getItem(CLE_CACHE + code) ?? 'null') as Fiche | null;
     if (!f || f.code !== code || !Array.isArray(f.aFaire) || !Array.isArray(f.manger) || !Array.isArray(f.dormir)) return null;
-    if (Date.now() - new Date(f.verifieeLe).getTime() > VALIDITE_MS) return null;
+    if (!memeAncienne && Date.now() - new Date(f.verifieeLe).getTime() > VALIDITE_MS) return null;
     return f;
   } catch {
     return null;
@@ -98,7 +107,7 @@ export const oublierFichesPretes = () => enCours.clear();
 function fichePrete(code: string): Promise<Fiche | null> {
   const connue = enCours.get(code);
   if (connue) return connue;
-  const promesse = enJson<FichierFiches>(`${import.meta.env.BASE_URL}donnees/${cheminFiches(code)}`)
+  const promesse = enJson<FichierFiches>(`${baseFiches()}donnees/${cheminFiches(code)}`)
     .then((r) => (r.f?.[code] && r.v ? deplier(code, r.f[code], r.v) : null))
     .catch(() => {
       enCours.delete(code); // panne passagère : on retentera à la prochaine demande
@@ -118,7 +127,10 @@ export function prechargerFiche(commune: Commune): void {
 export const sourceFiches: SourceFiches = {
   async obtenir(commune) {
     const prete = await fichePrete(commune.code);
-    if (prete) return prete;
+    if (prete) {
+      if (enAppli()) garder(prete); // lisible ensuite sans réseau, une fois sur place
+      return prete;
+    }
     const connue = lireCache(commune.code);
     if (connue) return connue;
 
@@ -139,11 +151,10 @@ export const sourceFiches: SourceFiches = {
       new Date().toISOString(),
     );
     if (manquantes.length === 0) {
-      try {
-        localStorage.setItem(CLE_CACHE + commune.code, JSON.stringify(fiche));
-      } catch {
-        // Stockage plein ou indisponible : la fiche sera simplement recollectée.
-      }
+      garder(fiche);
+    } else if (!wd && !lieux) {
+      // Rien ne répond (pas de réseau) : une fiche ancienne vaut mieux qu'une fiche vide.
+      return lireCache(commune.code, true) ?? fiche;
     }
     return fiche;
   },

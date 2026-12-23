@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { enAppli, position } from '../appli/natif';
 import { CarteFrance } from '../carte/CarteFrance';
 import { useDefi } from '../domaine/defi';
 import { chercherAdresse, enMetropole, type Lieu } from '../donnees/adresse';
@@ -47,15 +48,14 @@ export function Depart() {
 
   function localiser() {
     setAlerte('');
-    if (!navigator.geolocation) {
+    if (!enAppli() && !navigator.geolocation) {
       setAlerte('Ton appareil ne donne pas sa position. Saisis ta ville ci-dessus.');
       return;
     }
     setLocalisation(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    position().then(
+      (point) => {
         setLocalisation(false);
-        const point = { lat: pos.coords.latitude, lon: pos.coords.longitude };
         if (!enMetropole(point)) {
           setAlerte('Ta position est hors de France métropolitaine. Saisis une ville de départ en métropole ou en Corse.');
           return;
@@ -66,7 +66,6 @@ export function Depart() {
         setLocalisation(false);
         setAlerte('Impossible d’obtenir ta position. Saisis ta ville ci-dessus.');
       },
-      { timeout: 10000, maximumAge: 600000 },
     );
   }
 
@@ -79,7 +78,7 @@ export function Depart() {
       <div className="depart__recherche">
         <label htmlFor={id} className="visuellement-cache">Ville ou adresse de départ</label>
         <input
-          id={id} role="combobox" type="search" autoComplete="off" autoFocus enterKeyHint="search"
+          id={id} role="combobox" type="search" autoComplete="off" autoFocus={!enAppli()} enterKeyHint="search"
           placeholder={actuel ? actuel.libelle : 'Nantes, 12 rue de la Paix…'}
           aria-expanded={lieux.length > 0} aria-controls={`${id}-liste`} aria-autocomplete="list"
           aria-activedescendant={actif >= 0 ? `${id}-${actif}` : undefined}

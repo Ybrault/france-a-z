@@ -1,5 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
+import './appli/pli.css';
+import { SuiviRappel } from './appli/BoutonRappel';
+import { enAppli } from './appli/natif';
 import { Accueil } from './ecrans/Accueil';
 import { CommentCaMarche } from './ecrans/CommentCaMarche';
 import { Introuvable, Mentions } from './ecrans/Mentions';
@@ -7,6 +10,7 @@ import { LimiteErreur } from './ui/LimiteErreur';
 import { PiedDePage } from './ui/PiedDePage';
 import { Audience } from './ui/stats';
 import { BasculeTheme } from './ui/BasculeTheme';
+import { RetourEnHaut } from './ui/RetourEnHaut';
 
 // Seul l'accueil est dans le chargement initial : chaque autre écran arrive à la demande.
 const Alphabet = lazy(() => import('./ecrans/Alphabet').then((m) => ({ default: m.Alphabet })));
@@ -18,7 +22,9 @@ export function Routes_() {
   return (
     <>
       <BasculeTheme />
+      <RetourEnHaut />
       <Audience />
+      {enAppli() && <SuiviRappel />}
       <LimiteErreur>
       <Suspense fallback={<main className="page page--attente" aria-busy="true" />}>
     <Routes>

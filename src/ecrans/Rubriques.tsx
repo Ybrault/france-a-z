@@ -52,7 +52,10 @@ function BlocEnBref({ infos }: { infos: EnBref }) {
   const lignes: [string, string][] = [];
   if (infos.gentile) lignes.push(['Habitants', infos.gentile]);
   if (infos.superficieKm2) lignes.push(['Superficie', `${nombre(infos.superficieKm2)} km²`]);
-  if (infos.altitudeM !== undefined) lignes.push(['Altitude', `environ ${nombre(infos.altitudeM)} m`]);
+  if (infos.altitudesM) {
+    const [min, max] = infos.altitudesM;
+    lignes.push(['Altitude', min === max ? `${nombre(min)} m` : `de ${nombre(min)} à ${nombre(max)} m`]);
+  }
   if (infos.jumelages?.length) lignes.push(['Jumelée avec', infos.jumelages.join(', ')]);
   return (
     <Rubrique titre="En bref">

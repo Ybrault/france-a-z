@@ -5,6 +5,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/inter';
 import './style/jetons.css';
 import { Routes_ } from './App';
+import { demarrer } from './appli/natif';
 
 // Après une mise en ligne, un onglet resté ouvert demande des fichiers qui n'existent plus : on recharge, une seule fois.
 // Quitter la page interrompt aussi les chargements en cours (Safari les signale) : dans ce cas, surtout ne pas ramener le visiteur ici.
@@ -23,6 +24,7 @@ window.addEventListener('vite:preloadError', () => {
 
 const racine = document.getElementById('root')!;
 racine.removeAttribute('data-prerendu');
+void demarrer();
 createRoot(racine).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>

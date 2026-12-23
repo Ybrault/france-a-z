@@ -30,3 +30,6 @@ a.case:active { transform: scale(0.94); }
   .alphabet { grid-template-columns: 1fr 1fr; align-items: start; column-gap: 2.5rem; }
   .alphabet__entete, .alphabet__pied { grid-column: 1 / -1; }
 }
+.rappel { display: grid; gap: 0.5rem; justify-items: start; }
+/* « Changer mon point de départ (…) » peut passer sur deux lignes. */
+.alphabet__pied > .bouton { padding-block: 0.7rem; line-height: 1.3; }

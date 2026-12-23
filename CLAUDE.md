@@ -22,6 +22,7 @@ Site public : visiter la France lettre par lettre. Pour chaque lettre, une commu
 - `npm run lint` : ESLint
 - `npm run build` : contrôle des types puis build
 - `npm run e2e` : parcours complets (Playwright)
+- `npm run ios` : construit l'appli et la copie dans le projet Xcode (`npx cap open ios` pour l'ouvrir)
 - `npm run donnees:communes | donnees:transports | donnees:carte` : régénère les données embarquées
 
 ## Architecture
@@ -31,6 +32,8 @@ Site public : visiter la France lettre par lettre. Pour chaque lettre, une commu
 - `src/carte/` : projection, carte SVG, animation du tirage.
 - `src/fiche/` : type `Fiche` et interface `SourceFiches`. L'étape 1b remplace `sourceFiches` par la chaîne Firebase + IA.
 - `src/ecrans/` : un fichier par écran.
+- `src/appli/` : ce qui n'existe que dans l'appli (vibration, partage, position, rappel du jeudi). `enAppli()` est faux sur le site. Les fiches ne sont pas embarquées : l'appli les lit sur abecedetour.fr puis les garde.
+- `ios/` : projet Xcode (Capacitor, `fr.abecedetour.app`).
 - `scripts/` : construction des données (communes, gares, aéroports, contours).
 
 ## Étapes

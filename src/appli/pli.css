@@ -1,0 +1,93 @@
+/* Deux pages : iPhone Duo ouvert, iPad en largeur. À demi ouvert (data-pli), les pages s'arrêtent de chaque côté du pli.
+   Ouvert à plat et à demi ouvert se ressemblent : plier l'appareil ne fait que décaler les bords. Réservé à l'appli (html.appli). */
+.sommaire { display: none; }
+html.appli { --gouttiere: 0px; --page-1: 44vw; }
+html.appli[data-pli='livre'] { --page-1: var(--pli-debut); --gouttiere: calc(var(--pli-fin) - var(--pli-debut)); }
+html.appli .bascule-theme { position: absolute; }
+
+@media (min-width: 900px) {
+  /* Fiche : la couverture reste à gauche avec son sommaire, les chapitres défilent à droite. */
+  html.appli:not([data-pli='table']) .fiche:not(.page) {
+    max-width: none; padding-bottom: 0; margin-left: calc(-1 * var(--bord-gauche));
+    display: grid; grid-template-columns: var(--page-1) minmax(0, 1fr); column-gap: var(--gouttiere); align-items: start;
+  }
+  html.appli:not([data-pli='table']) .fiche__entete {
+    position: sticky; top: 0; height: 100dvh; display: flex; align-items: flex-end; margin: 0;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); padding-left: calc(1.25rem + var(--bord-gauche));
+  }
+  /* Le retour en haut de la page, le nom et le sommaire en bas, sous le pouce. */
+  html.appli:not([data-pli='table']) .fiche__titre { height: 100%; grid-template-rows: 1fr; align-content: end; overflow-y: auto; scrollbar-width: none; }
+  html.appli:not([data-pli='table']) .fiche__retour { align-self: start; }
+  html.appli:not([data-pli='table']) .fiche__entete--avec-action { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  html.appli:not([data-pli='table']) .fiche__corps { padding: max(4.5rem, env(safe-area-inset-top)) 1.5rem 2rem; min-height: 100dvh; }
+  html.appli:not([data-pli='table']) .fiche__action { right: auto; width: var(--page-1); padding-right: 1.25rem; background: none; }
+  html.appli:not([data-pli='table']) .sommaire { display: flex; }
+}
+.sommaire { flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.sommaire button {
+  min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 999px; font-size: 0.95rem; font-weight: 600; color: inherit;
+  background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; transition: background 200ms ease, color 200ms ease;
+}
+.fiche__entete--image .sommaire button { background: rgb(0 0 0 / 45%); }
+.sommaire button[aria-current], .fiche__entete--image .sommaire button[aria-current] { background: var(--accent-2); color: var(--sur-accent-2); box-shadow: none; }
+html.appli .rubrique { scroll-margin-top: max(1.25rem, env(safe-area-inset-top)); }
+
+/* Livre : les autres écrans se rangent aussi de chaque côté du pli. */
+html[data-pli='livre'] :is(.accueil, .tirage, .alphabet, .depart) {
+  --marge: 1.25rem;
+  max-width: none; margin: 0; display: grid;
+  grid-template-columns: calc(var(--pli-debut) - var(--bord-gauche) - 2 * var(--marge)) minmax(0, 1fr); column-gap: calc(var(--gouttiere) + 2 * var(--marge));
+}
+html[data-pli='livre'] .accueil { grid-template-rows: auto 1fr; }
+html[data-pli='livre'] .accueil h1 { font-size: clamp(1.7rem, calc((var(--pli-debut) - var(--bord-gauche)) * 0.1), 3.9rem); }
+html[data-pli='livre'] .accueil__demo { display: grid; align-self: start; position: sticky; top: 3.5rem; }
+/* La carte d'abord, en haut de la page ; la vignette passe dessous, à plat : elle va et vient sans déplacer ni cacher la carte. */
+html[data-pli='livre'] .accueil__demo { justify-items: center; gap: 1.5rem; }
+html[data-pli='livre'] .accueil__carte { order: -1; max-height: calc(100dvh - 15rem); }
+html[data-pli='livre'] .accueil__vitrine { position: relative; left: 0; top: auto; margin: 0; grid-template-columns: auto auto; column-gap: 1.1rem; }
+html[data-pli='livre'] .accueil__lettre { grid-row: 1 / span 2; align-self: center; font-size: 5.5rem; }
+html[data-pli='livre'] .accueil__comme { padding: 0; }
+html[data-pli='livre'] .accueil__vitrine ul { grid-column: 2; margin: 0; grid-template-columns: auto auto; column-gap: 1rem; }
+html[data-pli='livre'] .tirage__carte { position: sticky; top: 0; align-self: start; }
+html[data-pli='livre'] .alphabet { grid-template-rows: auto auto 1fr; align-items: start; }
+html[data-pli='livre'] .alphabet > * { grid-column: 1; }
+html[data-pli='livre'] .alphabet__grille { grid-column: 2; grid-row: 1 / span 3; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 3.5rem; }
+html[data-pli='livre'] .alphabet__entete { padding-right: 0; }
+html[data-pli='livre'] .depart > * { grid-column: 1; }
+html[data-pli='livre'] .depart__carte { grid-column: 2; grid-row: 1 / span 8; align-self: start; position: sticky; top: 3.5rem; opacity: 1; }
+html[data-pli='livre'] :is(.mentions, .fiche.page) { max-width: none; margin: 0; width: calc(var(--pli-debut) - var(--bord-gauche)); }
+html[data-pli='livre'] .pied { width: calc(var(--pli-debut) - var(--bord-gauche)); }
+/* Le bouton du tirage reste sous le pouce pendant qu'on règle, sans défiler jusqu'en bas. */
+html[data-pli] .reglages > .bouton { position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 1; }
+html[data-pli='livre'] .tirage__panneau { padding: 1.5rem; }
+html[data-pli='livre'] .reglages__valeur { font-size: 1.25rem; }
+html[data-pli='livre'] .reglages__champ label { letter-spacing: 0.06em; }
+html[data-pli='livre'] .reglages__champ { column-gap: 0.6rem; }
+/* Tirage animé : la carte occupe les deux pages, les mots se lisent sur celle de droite. */
+html[data-pli='livre'] :is(.animation__nom, .animation__compte, .animation__passer) { left: var(--pli-fin); right: var(--bord-droit); }
+
+/* Table : la carte ou la couverture sur la moitié relevée, les commandes à plat sous les doigts. */
+html[data-pli='table'] :is(.accueil, .alphabet, .depart) { max-width: none; margin: 0; padding-top: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+html[data-pli='table'] :is(.accueil__demo, .alphabet__carte, .depart__carte) {
+  order: -1; grid-area: auto; position: sticky; top: 0; z-index: 1; height: var(--pli-debut); max-height: none; margin: 0 0 calc(var(--pli-fin) - var(--pli-debut));
+  background: var(--creme); opacity: 1; display: grid; place-items: center; align-content: center;
+}
+html[data-pli='table'] .accueil__demo { grid-template-columns: 15rem minmax(0, 1fr); }
+html[data-pli='table'] .accueil__promesse { order: 1; }
+html[data-pli='table'] .accueil__vitrine { position: relative; left: 0; margin: 0; }
+html[data-pli='table'] :is(.accueil__carte, .alphabet__carte .carte) { height: var(--pli-debut); max-height: none; aspect-ratio: auto; padding-block: 1rem; }
+html[data-pli='table'] .accueil__carte { height: calc(var(--pli-debut) - 2rem); }
+html[data-pli='table'] .tirage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 0; align-items: start; }
+html[data-pli='table'] .tirage__entete { position: absolute; z-index: 2; left: calc(1.25rem + var(--bord-gauche)); right: calc(1.25rem + var(--bord-droit)); }
+html[data-pli='table'] .tirage__carte { position: sticky; top: 0; z-index: 1; height: var(--pli-debut); background: var(--creme); }
+html[data-pli='table'] .tirage__carte .carte { height: var(--pli-debut); max-height: none; }
+html[data-pli='table'] .tirage__lettre { top: calc(max(1rem, env(safe-area-inset-top)) + 3.5rem); font-size: 6rem; }
+/* Posés sur la carte, le retour et la progression gardent un fond pour rester lisibles. */
+html[data-pli='table'] :is(.tirage__retour, .tirage__entete .surtitre) { margin: 0; padding: 0 0.9rem; min-height: 2.75rem; display: inline-flex; align-items: center; border-radius: 999px; background: var(--papier); box-shadow: var(--ombre); }
+html[data-pli='table'] .tirage__panneau { margin-top: calc(var(--pli-fin) - var(--pli-debut)); }
+html[data-pli='table'] .fiche:not(.page) { max-width: none; }
+html[data-pli='table'] .fiche__entete { position: sticky; top: 0; z-index: 2; height: var(--pli-debut); display: flex; align-items: flex-end; background: var(--creme); }
+html[data-pli='table'] .fiche__corps { padding-top: calc(var(--pli-fin) - var(--pli-debut) + 1.25rem); }
+html[data-pli='table'] .sommaire { display: flex; }
+html[data-pli='table'] .rubrique { scroll-margin-top: calc(var(--pli-fin) + 0.5rem); }
+html[data-pli='table'] .animation__nom { top: calc(var(--pli-fin) + 1.5rem); bottom: auto; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Commune, Lettre, Point } from '../domaine/types';
+import { secousse } from '../appli/natif';
 import { Lettres } from '../ui/Lettres';
 import { cameraSurCercle, CarteFrance, ECHELLE_VILLE } from './CarteFrance';
 import './tirage-animation.css';
@@ -37,9 +38,13 @@ export function AnimationTirage({ lettre, admissibles, depart, cercleKm, resulta
     debut.current = performance.now();
     voile.current?.focus();
     const minuteries = TEMPS.map(([p, t]) => window.setTimeout(() => setPhase(p), t));
-    minuteries.push(window.setTimeout(() => navigator.vibrate?.([30, 40, 15]), IMPACT));
+    minuteries.push(window.setTimeout(secousse, IMPACT));
     minuteries.push(window.setTimeout(() => fin.current(), FIN));
-    return () => minuteries.forEach(clearTimeout);
+    window.dispatchEvent(new Event('faz:animation'));
+    return () => {
+      minuteries.forEach(clearTimeout);
+      window.dispatchEvent(new Event('faz:animation'));
+    };
   }, []);
 
   // Défilement des noms, de plus en plus lent.

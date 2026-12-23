@@ -13,7 +13,7 @@ const faits: Faits = {
     { type: 'way', id: 2, center: { lat: 46.48, lon: -1.4 }, tags: { tourism: 'museum', name: 'Musée' } },
     { type: 'node', id: 3, lat: 46.408, lon: -1.41, tags: { tourism: 'hotel', name: 'Hôtel' } },
   ],
-  enBref: { gentile: 'Angloises et Anglois', superficieKm2: 35.2, altitudeM: 12, site: 'https://www.angles.fr/', jumelages: ['Bretten (Allemagne)'] },
+  enBref: { gentile: 'Angloises et Anglois', superficieKm2: 35.2, altitudesM: [2, 41], site: 'https://www.angles.fr/', jumelages: ['Bretten (Allemagne)'] },
   manquantes: [],
 };
 

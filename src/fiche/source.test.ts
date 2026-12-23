@@ -136,3 +136,15 @@ it('préchargement au tirage : la fiche n’est pas demandée deux fois', async 
   await sourceFiches.obtenir(commune);
   expect(appels).toHaveLength(1);
 });
+
+it('appli hors connexion : une fiche déjà lue reste lisible, même ancienne', async () => {
+  vi.stubEnv('VITE_APPLI', 'oui');
+  try {
+    simuler({}, { v: '2026-01-02', f: { '85004': { p: 'Angles, port du marais.' } } });
+    await sourceFiches.obtenir(commune);
+    simuler({ wikidata: true, osm: true });
+    expect((await sourceFiches.obtenir(commune)).presentation).toBe('Angles, port du marais.');
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

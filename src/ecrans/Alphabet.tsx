@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { enAppli } from '../appli/natif';
+import { BoutonRappel } from '../appli/BoutonRappel';
 import { CarteFrance } from '../carte/CarteFrance';
 import { useDefi } from '../domaine/defi';
 import { LETTRES } from '../domaine/types';
@@ -93,6 +95,7 @@ export function Alphabet() {
       </ol>
 
       <footer className="alphabet__pied">
+        {enAppli() && !termine && <BoutonRappel />}
         <Link viewTransition to="/depart" className="bouton bouton--discret">Changer mon point de départ{depart ? ` (${depart.libelle})` : ''}</Link>
         {confirmation ? (
           <div className="alphabet__confirmation" role="alertdialog" aria-label="Tout effacer ?" onKeyDown={(e) => { if (e.key === 'Escape') setConfirmation(false); }}>

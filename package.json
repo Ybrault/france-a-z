@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/prerendu.tsx --outDir node_modules/.prerendu --logLevel warn && NODE_ENV=production node scripts/prerendre.mjs",
+    "build:appli": "tsc -b && VITE_APPLI=oui VITE_BASE=/ VITE_GOATCOUNTER= vite build --outDir dist-appli && rm -rf dist-appli/donnees/fiches dist-appli/robots.txt",
+    "ios": "npm run build:appli && cap sync ios",
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint .",
@@ -20,6 +22,14 @@
     "donnees:fiches": "tsx scripts/construire-fiches.ts"
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/geolocation": "^9.0.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.3",
     "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/inter": "^5.3.2",
     "d3-geo": "^3.1.2",
@@ -31,6 +41,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "^9.2.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",

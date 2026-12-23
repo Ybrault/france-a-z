@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { construireFiche, type ElementOsm } from '../src/fiche/construire';
 import { cheminFiches, compacter, type FicheCompacte } from '../src/fiche/pretes';
 import { BRUT, demander, garder, toutesLesCommunes } from './collecte-lib';
-import { carresAutour, couperExtrait, enBref, grilleLieux, meilleurs, photoUtile } from './fiches-lib';
+import { carresAutour, couperExtrait, enBref, grilleLieux, adressePhoto, meilleurs, photoUtile } from './fiches-lib';
 
 const EXTRAIT_MAX = 900;
 type Ligne = Record<string, string>;
@@ -22,6 +22,11 @@ const [communes, infos, personnes, tournages, jumelages, fichiersOsm, fichiersWi
   toutesLesCommunes(), parCode('commune'), parCode('personnes'), parCode('tournages'), parCode('jumelages'), noms('osm'), noms('wikipedia'),
 ]);
 const { donnees: surfaces } = await garder('surfaces', () => demander<{ code: string; surface?: number }[]>('https://geo.api.gouv.fr/communes?fields=code,surface&type=commune-actuelle', {}));
+// Une seule requête : Wikidata donne souvent l'altitude la plus basse, la plus haute et une moyenne, sans dire laquelle.
+type Bornes = { results: { bindings: Record<'code' | 'min' | 'max', { value: string }>[] } };
+const requete = 'SELECT ?code (MIN(?a) AS ?min) (MAX(?a) AS ?max) WHERE { ?c wdt:P374 ?code; p:P2044/psn:P2044/wikibase:quantityAmount ?a. } GROUP BY ?code';
+const { donnees: bornes } = await garder('altitudes', () => demander<Bornes>(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(requete)}`, {}));
+const altitudes = new Map(bornes.results.bindings.map((b): [string, [number, number]] => [b.code.value, [Number(b.min.value), Number(b.max.value)]]));
 const surface = new Map(surfaces.map((s) => [s.code, s.surface]));
 
 const articles = new Map<string, Article>();
@@ -46,9 +51,9 @@ for (const c of communes) {
   if (article === undefined) { absentes.wikipedia++; continue; }
 
   const extrait = article ? couperExtrait(article.extrait, EXTRAIT_MAX) : '';
-  const bref = enBref(ligne, jumelages.get(c.code) ?? [], surface.get(c.code));
+  const bref = enBref(ligne, jumelages.get(c.code) ?? [], surface.get(c.code), altitudes.get(c.code));
   const fiche = construireFiche(c, {
-    wikipedia: article && ligne.article ? { extrait, page: ligne.article, ...(photoUtile(article.image) ? { image: article.image } : {}) } : null,
+    wikipedia: article && ligne.article ? { extrait, page: ligne.article, ...(photoUtile(article.image) ? { image: adressePhoto(article.image) } : {}) } : null,
     personnes: meilleurs(personnes.get(c.code) ?? [], 8).map((p) => ({ nom: p.pLabel, role: p.pDescription ?? '' })),
     tournages: meilleurs(tournages.get(c.code) ?? [], 10).map((t) => ({ titre: t.fLabel, ...(t.annee ? { annee: Number(t.annee) } : {}) })),
     osm: lieux.autour(c),

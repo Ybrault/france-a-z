@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { enAppli, partager, textePartage } from '../appli/natif';
+import { Sommaire } from '../appli/Sommaire';
 import { useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
 import { LETTRES } from '../domaine/types';
@@ -58,7 +60,7 @@ export function FicheCommune() {
 
   return (
     <main className="fiche">
-      <header className={`fiche__entete${image ? ' fiche__entete--image' : ''}`}>
+      <header className={`fiche__entete${image ? ' fiche__entete--image' : ''}${aFaire ? ' fiche__entete--avec-action' : ''}`}>
         {image && <img src={image.url} alt="" className="fiche__image" onError={() => setImageCassee(image.url)} />}
         <div className="fiche__titre">
           <Link viewTransition to="/alphabet" className="fiche__retour">Mon alphabet</Link>
@@ -68,6 +70,12 @@ export function FicheCommune() {
             {nomDepartement(commune.dep)} ({commune.dep}) · {nombre(commune.pop)} habitants
             {depart && <> · {nombre(Math.round(distanceKm(depart, commune)))} km de {depart.libelle}</>}
           </p>
+          {enAppli() && (
+            <button type="button" className="bouton bouton--discret fiche__partager" onClick={() => void partager(textePartage(lettre, commune, nomDepartement(commune.dep)))}>
+              Partager
+            </button>
+          )}
+          {fiche && <Sommaire cle={`${commune.code}-${essai}`} />}
         </div>
       </header>
 

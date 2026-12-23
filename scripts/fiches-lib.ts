@@ -74,14 +74,13 @@ export function grilleLieux(elements: Iterable<ElementOsm>) {
 type Ligne = Record<string, string>;
 const connu = (t: string | undefined): t is string => !!t && !/^Q\d+$/.test(t);
 
-export function enBref(l: Ligne | undefined, jumelages: Ligne[], surfaceHa?: number): EnBref | undefined {
-  const altitude = Math.round(Number(l?.altitude));
+export function enBref(l: Ligne | undefined, jumelages: Ligne[], surfaceHa?: number, altitudes?: [number, number]): EnBref | undefined {
   const villes = [...new Set(jumelages.filter((j) => connu(j.jLabel)).map((j) => (connu(j.paysLabel) ? `${j.jLabel} (${j.paysLabel})` : j.jLabel)))].slice(0, 6);
   const site = lienSur(l?.site);
   const r: EnBref = {
     ...(l?.gentile ? { gentile: l.gentile[0].toUpperCase() + l.gentile.slice(1) } : {}),
     ...(surfaceHa ? { superficieKm2: Math.round(surfaceHa / 10) / 10 } : {}),
-    ...(l?.altitude && altitude >= 0 && altitude < 3000 ? { altitudeM: altitude } : {}),
+    ...(altitudes && altitudes[0] >= -10 && altitudes[1] < 4900 ? { altitudesM: [Math.round(altitudes[0]), Math.round(altitudes[1])] } : {}),
     ...(site ? { site } : {}),
     ...(villes.length ? { jumelages: villes } : {}),
   };
@@ -91,4 +90,7 @@ export function enBref(l: Ligne | undefined, jumelages: Ligne[], surfaceHa?: num
 export const meilleurs = <T extends { sl?: string }>(liste: T[], n: number): T[] => [...liste].sort((a, b) => Number(b.sl) - Number(a.sl)).slice(0, n);
 
 export const photoUtile = (url: string | null | undefined): url is string =>
-  !!url && url.startsWith('https://upload.wikimedia.org/') && !/\.svg|blason|logo|coat_of_arms|armoiries|\/map_|_map[._]|carte_|locator|drapeau|flag_of/i.test(url);
+  !!url && /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(url) && !/\.svg|blason|logo|coat_of_arms|armoiries|\/map_|_map[._]|carte_|locator|drapeau|flag_of/i.test(url);
+
+/** Adresse de la photo sans les paramètres de suivi ajoutés par l'API de Wikipédia. */
+export const adressePhoto = (url: string): string => url.split('?')[0];

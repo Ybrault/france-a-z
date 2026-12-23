@@ -9,6 +9,8 @@ import react from '@vitejs/plugin-react';
  * Toute nouvelle source de données doit être ajoutée à `connect-src`.
  */
 const STATS = /^[a-z0-9-]+$/.test(process.env.VITE_GOATCOUNTER ?? '') ? ` https://${process.env.VITE_GOATCOUNTER}.goatcounter.com` : '';
+// Dans l'appli, les fiches viennent du site (voir src/appli/natif.ts).
+const APPLI = process.env.VITE_APPLI === 'oui';
 export const CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -16,7 +18,7 @@ export const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   `img-src 'self' data: blob: https://*.wikimedia.org${STATS}`,
-  "connect-src 'self' https://api-adresse.data.gouv.fr https://query.wikidata.org https://fr.wikipedia.org https://overpass-api.de https://tiles.openfreemap.org",
+  `connect-src 'self'${APPLI ? ' https://abecedetour.fr' : ''} https://api-adresse.data.gouv.fr https://query.wikidata.org https://fr.wikipedia.org https://overpass-api.de https://tiles.openfreemap.org`,
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -34,14 +36,14 @@ const csp = (): Plugin => ({
 
 // Les pages publiques des communes ne sont écrites que si des fiches ont été préparées : sans elles, aucun lien n'y mène.
 const FICHES = 'public/donnees/fiches';
-const PAGES_COMMUNES = existsSync(FICHES) && readdirSync(FICHES).some((f) => f.endsWith('.json'));
+const PAGES_COMMUNES = !APPLI && existsSync(FICHES) && readdirSync(FICHES).some((f) => f.endsWith('.json'));
 
 // Sur GitHub Pages le site vit sous /france-a-z/ : le chemin de base vient de la variable VITE_BASE.
 export default defineConfig(({ isSsrBuild: isSsr }) => ({
   base: process.env.VITE_BASE ?? '/',
   define: { 'import.meta.env.VITE_PAGES_COMMUNES': JSON.stringify(PAGES_COMMUNES ? 'oui' : '') },
   plugins: [react(), csp()],
-  build: { rolldownOptions: { input: isSsr ? undefined : ['index.html', 'commune.html'] } },
+  build: { rolldownOptions: { input: isSsr ? undefined : APPLI ? ['index.html'] : ['index.html', 'commune.html'] } },
   optimizeDeps: { exclude: ['maplibre-gl'] },
   test: {
     environment: 'jsdom',
