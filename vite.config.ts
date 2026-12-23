@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -31,9 +32,14 @@ const csp = (): Plugin => ({
   ],
 });
 
+// Les pages publiques des communes ne sont écrites que si des fiches ont été préparées : sans elles, aucun lien n'y mène.
+const FICHES = 'public/donnees/fiches';
+const PAGES_COMMUNES = existsSync(FICHES) && readdirSync(FICHES).some((f) => f.endsWith('.json'));
+
 // Sur GitHub Pages le site vit sous /france-a-z/ : le chemin de base vient de la variable VITE_BASE.
 export default defineConfig(({ isSsrBuild: isSsr }) => ({
   base: process.env.VITE_BASE ?? '/',
+  define: { 'import.meta.env.VITE_PAGES_COMMUNES': JSON.stringify(PAGES_COMMUNES ? 'oui' : '') },
   plugins: [react(), csp()],
   build: { rolldownOptions: { input: isSsr ? undefined : ['index.html', 'commune.html'] } },
   optimizeDeps: { exclude: ['maplibre-gl'] },
