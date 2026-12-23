@@ -58,15 +58,20 @@ async function wikipedia(titre: string): Promise<Faits['wikipedia']> {
 async function osm(c: Commune): Promise<ElementOsm[]> {
   const proche = c.pop > 50000 ? 5000 : c.pop > 5000 ? 3500 : 2500;
   const autour = (m: number) => `(around:${m},${c.lat},${c.lon})`;
-  const requete = `[out:json][timeout:20];(
-nwr${autour(proche)}[amenity~"^(restaurant|cafe|bar|pub)$"][name];
-nwr${autour(proche * 2)}[tourism~"^(hotel|guest_house|camp_site|chalet|hostel)$"][name];
-nwr${autour(12000)}[tourism~"^(museum|attraction|viewpoint|gallery|zoo|theme_park)$"][name];
-nwr${autour(12000)}[historic~"^(castle|abbey|archaeological_site|fort|ruins|manor|city_gate|monument)$"][name];
-nwr${autour(proche)}[historic=church][name];
-nwr${autour(proche)}[leisure~"^(park|garden|nature_reserve)$"][name];
-);out center tags 300;`;
-  const demander = () => enJson<{ elements: ElementOsm[] }>(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: requete }) });
+  // Une limite par famille : dans une grande ville, des centaines de restaurants ne doivent pas chasser les sites à voir.
+  const requete = `[out:json][timeout:20];
+(nwr${autour(proche)}[amenity~"^(restaurant|cafe|bar|pub)$"][name];);out center tags 80;
+(nwr${autour(proche * 2)}[tourism~"^(hotel|guest_house|camp_site|chalet|hostel)$"][name];);out center tags 60;
+(nwr${autour(12000)}[tourism~"^(museum|attraction|viewpoint|gallery|zoo|theme_park)$"][name];
+nwr${autour(12000)}[historic~"^(castle|abbey|archaeological_site|fort|ruins|manor|city_gate|monument)$"][name];);out center tags 160;
+(nwr${autour(proche)}[historic=church][name];
+nwr${autour(proche)}[leisure~"^(park|garden|nature_reserve)$"][name];);out center tags 60;`;
+  const demander = async () => {
+    const r = await enJson<{ elements: ElementOsm[]; remark?: string }>(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: requete }) });
+    // Délai ou mémoire dépassés : Overpass répond 200 avec une remarque et une liste vide ou partielle.
+    if (r.remark && /error|timed out|out of memory/i.test(r.remark)) throw new Error(r.remark);
+    return r;
+  };
   const r = await demander().catch(async () => {
     await new Promise((fin) => setTimeout(fin, PAUSE_SECOND_ESSAI_MS));
     return demander();

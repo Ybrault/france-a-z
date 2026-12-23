@@ -45,3 +45,13 @@ it('une recherche annulée ne bascule pas et ne renvoie rien', async () => {
   vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new DOMException('annulé', 'AbortError'))));
   expect(await chercherAdresse('Nantes', controle.signal)).toEqual([]);
 });
+
+it('API muette : repli sur les communes embarquées après 4 secondes', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('fetch', vi.fn((_: unknown, init?: RequestInit) => new Promise((_, rejeter) => init?.signal?.addEventListener('abort', () => rejeter(new DOMException('annulé', 'AbortError'))))));
+  const attente = chercherAdresse('Nantes');
+  await vi.advanceTimersByTimeAsync(4100);
+  vi.useRealTimers();
+  const lieux = await attente;
+  expect(lieux.map((l) => l.libelle)).toContain('Nantes (44)');
+});

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import './mentions.css';
+import { useEcran } from '../ui/ecran';
 
 const SOURCES: { nom: string; url: string; usage: string }[] = [
   { nom: 'geo.api.gouv.fr', url: 'https://geo.api.gouv.fr/', usage: 'liste des communes, population, départements (INSEE, IGN, Licence Ouverte 2.0)' },
@@ -13,6 +14,7 @@ const SOURCES: { nom: string; url: string; usage: string }[] = [
 ];
 
 export function Mentions() {
+  useEcran('Mentions et sources');
   return (
     <main className="mentions">
       <Link viewTransition to="/" className="mentions__retour">Accueil</Link>
@@ -57,6 +59,7 @@ export function Mentions() {
 }
 
 export function Introuvable() {
+  useEcran('Page introuvable');
   return (
     <main className="mentions">
       <p className="surtitre">Détour imprévu</p>

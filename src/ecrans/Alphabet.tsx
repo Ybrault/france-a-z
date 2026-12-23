@@ -1,16 +1,36 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { CarteFrance } from '../carte/CarteFrance';
 import { useDefi } from '../domaine/defi';
 import { LETTRES } from '../domaine/types';
 import './alphabet.css';
+import { useEcran } from '../ui/ecran';
+
+/** Les fiches consultées sont gardées 30 jours sur l'appareil : « tout effacer » les retire aussi. */
+function oublierFiches() {
+  try {
+    Object.keys(localStorage).filter((cle) => cle.startsWith('faz.fiche.')).forEach((cle) => localStorage.removeItem(cle));
+  } catch {
+    // Stockage indisponible : rien à effacer.
+  }
+}
 
 export function Alphabet() {
+  useEcran('Mon alphabet');
   const lettres = useDefi((d) => d.lettres);
   const depart = useDefi((d) => d.depart);
   const courante = useDefi((d) => d.lettreCourante());
   const reinitialiser = useDefi((d) => d.reinitialiser);
   const [confirmation, setConfirmation] = useState(false);
+  const annuler = useRef<HTMLButtonElement>(null);
+  const recommencer = useRef<HTMLButtonElement>(null);
+  const dejaOuverte = useRef(false);
+  useEffect(() => {
+    // À l'ouverture le focus va sur le choix sans risque ; à la fermeture il revient d'où il venait.
+    if (confirmation) annuler.current?.focus();
+    else if (dejaOuverte.current) recommencer.current?.focus();
+    dejaOuverte.current = confirmation;
+  }, [confirmation]);
 
   const faites = LETTRES.filter((l) => lettres[l]?.faite).length;
   const punaises = LETTRES.flatMap((l) => {
@@ -75,13 +95,13 @@ export function Alphabet() {
       <footer className="alphabet__pied">
         <Link viewTransition to="/depart" className="bouton bouton--discret">Changer mon point de départ{depart ? ` (${depart.libelle})` : ''}</Link>
         {confirmation ? (
-          <div className="alphabet__confirmation" role="alertdialog" aria-label="Tout effacer ?">
-            <p>Toutes tes lettres et tes tirages seront effacés. C’est définitif.</p>
-            <button type="button" className="bouton" onClick={() => { reinitialiser(); setConfirmation(false); }}>Oui, tout effacer</button>
-            <button type="button" className="bouton bouton--discret" onClick={() => setConfirmation(false)}>Annuler</button>
+          <div className="alphabet__confirmation" role="alertdialog" aria-label="Tout effacer ?" onKeyDown={(e) => { if (e.key === 'Escape') setConfirmation(false); }}>
+            <p>Ton point de départ, tes lettres et tes tirages seront effacés. C’est définitif.</p>
+            <button type="button" className="bouton" onClick={() => { reinitialiser(); oublierFiches(); setConfirmation(false); }}>Oui, tout effacer</button>
+            <button type="button" className="bouton bouton--discret" ref={annuler} onClick={() => setConfirmation(false)}>Annuler</button>
           </div>
         ) : (
-          <button type="button" className="alphabet__raz" onClick={() => setConfirmation(true)}>Recommencer à zéro</button>
+          <button type="button" className="alphabet__raz" ref={recommencer} onClick={() => setConfirmation(true)}>Recommencer à zéro</button>
         )}
       </footer>
     </main>

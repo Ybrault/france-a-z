@@ -112,3 +112,8 @@ describe('taille de la commune', () => {
     expect(codes(a.communes)).toEqual(['ville', 'metropole', 'loin1', 'loin2']);
   });
 });
+
+it('rayon nul ou invalide : se termine quand même', () => {
+  const r = communesAdmissibles({ communes: [], gares: [], aeroports: [], depart: { lat: 47, lon: -1.5 }, reglages: { rayonKm: 0, duree: 'weekend', transports: ['voiture'] }, exclues: [] });
+  expect(r.communes).toEqual([]);
+});

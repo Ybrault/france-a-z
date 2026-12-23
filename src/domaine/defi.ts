@@ -37,6 +37,15 @@ const VIERGE: Donnees = { depart: null, lettres: {} };
 const estObjet = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const estNombre = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
+const rayonValide = (v: unknown) => v === null || (estNombre(v) && v > 0 && v <= 2000);
+const TRANSPORTS = ['voiture', 'train', 'avion'];
+const DUREES = ['weekend', 'semaine', 'libre'];
+const popValide = (v: unknown) => v === undefined || v === null || (estNombre(v) && v >= 0);
+const reglagesValides = (r: unknown) =>
+  estObjet(r) && rayonValide(r.rayonKm) && DUREES.includes(r.duree as string) && Array.isArray(r.transports) && r.transports.every((t) => TRANSPORTS.includes(t as string)) && popValide(r.popMin) && popValide(r.popMax);
+const communeValide = (c: unknown) =>
+  estObjet(c) && typeof c.code === 'string' && typeof c.nom === 'string' && typeof c.dep === 'string' && estNombre(c.lat) && estNombre(c.lon) && estNombre(c.pop);
+
 /** Ne garde que ce qui a la forme attendue ; tout le reste repart d'un défi vierge. */
 function valider(brut: unknown): Donnees {
   if (!estObjet(brut) || !estObjet(brut.lettres)) return VIERGE;
@@ -45,9 +54,10 @@ function valider(brut: unknown): Donnees {
   const lettres: Donnees['lettres'] = {};
   for (const l of LETTRES) {
     const e = brut.lettres[l];
-    if (!estObjet(e) || !estObjet(e.reglages) || !Array.isArray(e.ecartees) || !estNombre(e.relances)) continue;
+    if (!estObjet(e) || !reglagesValides(e.reglages) || !Array.isArray(e.ecartees) || !e.ecartees.every((x) => typeof x === 'string')) continue;
+    if (!estNombre(e.relances) || e.relances < 0 || !rayonValide(e.rayonEffectifKm)) continue;
     const c = e.commune;
-    if (c !== null && !(estObjet(c) && typeof c.code === 'string' && typeof c.nom === 'string' && estNombre(c.lat) && estNombre(c.lon))) continue;
+    if (c !== null && !communeValide(c)) continue;
     lettres[l] = e as unknown as EtatLettre;
   }
   return { depart, lettres };

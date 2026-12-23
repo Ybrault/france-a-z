@@ -5,10 +5,12 @@ const commune: Commune = { code: '85004', nom: 'Angles', lat: 46.4078, lon: -1.4
 const json = (corps: unknown) => new Response(JSON.stringify(corps));
 const lie = (v: string) => ({ value: v });
 
-function simuler(pannes: { wikidata?: boolean; wikipedia?: boolean; osm?: boolean; osmUneFois?: boolean } = {}) {
+const corps: string[] = [];
+function simuler(pannes: { wikidata?: boolean; wikipedia?: boolean; osm?: boolean; osmUneFois?: boolean; osmRemarque?: boolean } = {}) {
   const appels: string[] = [];
+  corps.length = 0;
   let essaisOsm = 0;
-  vi.stubGlobal('fetch', vi.fn(async (url: string | URL) => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string | URL, init?: RequestInit) => {
     const u = String(url);
     appels.push(u);
     if (u.includes('query.wikidata.org')) {
@@ -24,6 +26,8 @@ function simuler(pannes: { wikidata?: boolean; wikipedia?: boolean; osm?: boolea
     }
     if (u.includes('overpass')) {
       essaisOsm += 1;
+      corps.push(String(init?.body ?? ''));
+      if (pannes.osmRemarque) return json({ remark: 'runtime error: Query timed out', elements: [] });
       if (pannes.osm || (pannes.osmUneFois && essaisOsm === 1)) return new Response('<html>erreur</html>', { status: 504 });
       return json({ elements: [{ type: 'node', id: 1, lat: 46.408, lon: -1.4, tags: { amenity: 'restaurant', name: 'Auberge de Moricq' } }] });
     }
@@ -90,4 +94,18 @@ it('OpenStreetMap en panne une fois : second essai, fiche complète', async () =
   expect(appels.filter((u) => u.includes('overpass'))).toHaveLength(2);
   expect(f.manger[0].nom).toBe('Auberge de Moricq');
   expect(f.manquantes).toEqual([]);
+});
+
+it('chaque famille de lieux a sa propre limite : les restaurants ne chassent pas les sites à voir', async () => {
+  simuler();
+  await sourceFiches.obtenir(commune);
+  const requete = new URLSearchParams(corps[0]).get('data') ?? '';
+  expect(requete.match(/out center tags \d+;/g)).toHaveLength(4);
+});
+
+it('Overpass répond « délai dépassé » avec une liste vide : traité comme une panne, pas comme « aucune adresse »', async () => {
+  simuler({ osmRemarque: true });
+  const f = await sourceFiches.obtenir(commune);
+  expect(f.manquantes).toEqual(['OpenStreetMap']);
+  expect(localStorage.getItem(CLE_CACHE + commune.code)).toBeNull();
 });

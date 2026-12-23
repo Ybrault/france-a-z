@@ -82,3 +82,17 @@ it('Z faite : plus de lettre courante ; réinitialiser repart de A', () => {
   s.getState().reinitialiser();
   expect(s.getState().lettreCourante()).toBe('A');
 });
+
+it.each([
+  ['réglages vides', { reglages: {} }],
+  ['rayon nul', { reglages: { rayonKm: 0, duree: 'weekend', transports: ['voiture'] } }],
+  ['transport inconnu', { reglages: { rayonKm: 150, duree: 'weekend', transports: ['fusée'] } }],
+  ['commune sans population', { commune: { code: '1', nom: 'A', lat: 47, lon: 1, dep: '44' } }],
+  ['relances négatives', { relances: -1 }],
+])('lettre à moitié valide (%s) : ignorée', (_, defaut) => {
+  const saine = { commune: { code: '44001', nom: 'Abbaretz', lat: 47.5, lon: -1.5, pop: 2000, dep: '44' }, ecartees: [], relances: 0, reglages: { rayonKm: 150, duree: 'weekend', transports: ['voiture'] }, rayonEffectifKm: 150, faite: false };
+  localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ state: { depart: null, lettres: { A: { ...saine, ...defaut } } }, version: 1 }));
+  expect(creerDefi().getState().lettres.A).toBeUndefined();
+  localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ state: { depart: null, lettres: { A: saine } }, version: 1 }));
+  expect(creerDefi().getState().lettres.A?.commune?.nom).toBe('Abbaretz');
+});

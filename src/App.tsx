@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Accueil } from './ecrans/Accueil';
 import { Introuvable, Mentions } from './ecrans/Mentions';
+import { LimiteErreur } from './ui/LimiteErreur';
 import { PiedDePage } from './ui/PiedDePage';
 import { BasculeTheme } from './ui/BasculeTheme';
 
@@ -15,6 +16,7 @@ export function Routes_() {
   return (
     <>
       <BasculeTheme />
+      <LimiteErreur>
       <Suspense fallback={<main className="page page--attente" aria-busy="true" />}>
     <Routes>
       <Route path="/" element={<Accueil />} />
@@ -26,6 +28,7 @@ export function Routes_() {
       <Route path="*" element={<Introuvable />} />
     </Routes>
       </Suspense>
+      </LimiteErreur>
       <PiedDePage />
     </>
   );

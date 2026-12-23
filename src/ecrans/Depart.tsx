@@ -4,8 +4,10 @@ import { CarteFrance } from '../carte/CarteFrance';
 import { useDefi } from '../domaine/defi';
 import { chercherAdresse, enMetropole, type Lieu } from '../donnees/adresse';
 import './depart.css';
+import { useEcran } from '../ui/ecran';
 
 export function Depart() {
+  useEcran('Point de départ', false);
   const definirDepart = useDefi((d) => d.definirDepart);
   const actuel = useDefi((d) => d.depart);
   const aller = useNavigate();
@@ -34,6 +36,8 @@ export function Depart() {
   }, [saisie]);
 
   const lieux = saisie.trim().length >= 3 ? resultats?.lieux ?? [] : [];
+  // Pendant qu'une recherche est en cours, la liste affichée répond encore à l'ancienne saisie : Entrée ne la valide pas.
+  const aJour = resultats?.pour === saisie.trim();
   const rienTrouve = saisie.trim().length >= 3 && resultats?.pour === saisie.trim() && lieux.length === 0;
 
   function choisir(lieu: Lieu) {
@@ -80,11 +84,11 @@ export function Depart() {
           aria-expanded={lieux.length > 0} aria-controls={`${id}-liste`} aria-autocomplete="list"
           aria-activedescendant={actif >= 0 ? `${id}-${actif}` : undefined}
           value={saisie}
-          onChange={(e) => setSaisie(e.target.value)}
+          onChange={(e) => { setSaisie(e.target.value); setActif(-1); }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') { e.preventDefault(); setActif((a) => Math.min(lieux.length - 1, a + 1)); }
             if (e.key === 'ArrowUp') { e.preventDefault(); setActif((a) => Math.max(0, a - 1)); }
-            if (e.key === 'Enter' && lieux.length > 0) { e.preventDefault(); choisir(lieux[Math.max(0, actif)]); }
+            if (e.key === 'Enter' && aJour && lieux.length > 0) { e.preventDefault(); choisir(lieux[Math.max(0, actif)]); }
           }}
         />
         <ul id={`${id}-liste`} role="listbox" aria-label="Suggestions" className="depart__liste">

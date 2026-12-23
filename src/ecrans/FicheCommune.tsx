@@ -9,6 +9,7 @@ import { sourceFiches } from '../fiche/source';
 import type { Fiche, Lieu } from '../fiche/types';
 import { Lettres } from '../ui/Lettres';
 import './fiche.css';
+import { useEcran } from '../ui/ecran';
 
 const nombre = (n: number) => n.toLocaleString('fr-FR');
 const nomDepartement = (code: string) => departements.find((d) => d.code === code)?.nom ?? code;
@@ -60,6 +61,7 @@ export function FicheCommune() {
   const marquerFaite = useDefi((d) => d.marquerFaite);
   const lettre = LETTRES.find((l) => lettres[l]?.commune?.code === code);
   const commune = lettre ? lettres[lettre]!.commune! : null;
+  useEcran(commune?.nom ?? 'Fiche indisponible');
 
   const [resultat, setResultat] = useState<{ code: string; fiche: Fiche } | null>(null);
   const [essai, setEssai] = useState(0);

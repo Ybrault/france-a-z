@@ -6,6 +6,7 @@ import { LETTRES } from '../domaine/types';
 import vitrine from '../donnees/vitrine.json';
 import { animationsReduites } from '../ui/mouvement';
 import './accueil.css';
+import { useEcran } from '../ui/ecran';
 
 // La carte (contours des départements) pèse lourd : elle arrive après le texte, dans un cadre déjà réservé.
 const CarteFrance = lazy(() => import('../carte/CarteFrance').then((m) => ({ default: m.CarteFrance })));
@@ -25,6 +26,7 @@ function Initiale({ nom }: { nom: string }) {
 }
 
 export function Accueil() {
+  useEcran('La France de A à Z');
   const depart = useDefi((d) => d.depart);
   const courante = useDefi((d) => d.lettreCourante());
   const commence = useDefi((d) => Object.keys(d.lettres).length > 0);

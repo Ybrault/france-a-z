@@ -77,3 +77,14 @@ it('aucun résultat : le dit', async () => {
   await userEvent.type(screen.getByRole('combobox'), 'zzzz');
   expect(await screen.findByText(/Aucun résultat/)).toBeInTheDocument();
 });
+
+it('Entrée pendant une recherche en cours : ne valide pas une suggestion périmée', async () => {
+  afficher();
+  const champ = screen.getByRole('combobox');
+  await userEvent.type(champ, 'Nan');
+  await screen.findByRole('option', { name: 'Nantes' });
+  chercher.mockReturnValue(new Promise(() => undefined));
+  await userEvent.type(champ, 'cy{Enter}');
+  expect(defi.getState().depart).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Écran tirage' })).toBeNull();
+});

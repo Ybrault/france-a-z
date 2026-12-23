@@ -62,7 +62,8 @@ export function communesAdmissibles(p: {
     }
   }
 
-  let rayon = rayonKm;
+  // Un rayon nul ou invalide ne s'élargirait jamais (0 × 1,5 = 0) : on repart du plus petit palier.
+  let rayon = rayonKm !== null && !(rayonKm > 0) ? 10 : rayonKm;
   const dansRayon = () => (rayon === null ? joignables : joignables.filter((j) => j.km <= (rayon as number)));
   let retenues = dansRayon();
   while (retenues.length < MINIMUM_COMMUNES && rayon !== null) {

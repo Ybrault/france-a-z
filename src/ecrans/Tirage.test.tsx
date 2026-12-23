@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { defi } from '../domaine/defi';
@@ -34,6 +34,12 @@ beforeEach(() => {
 });
 
 const tirer = () => screen.findByRole('button', { name: /Tirer ma commune/ });
+/** Le bouton de relance, une fois sorti de sa courte pause d'après tirage. */
+async function relance(reste: number) {
+  const bouton = await screen.findByRole('button', { name: `Relancer (reste ${reste})` });
+  await waitFor(() => expect(bouton).toBeEnabled(), { timeout: 2000 });
+  return bouton;
+}
 
 it('sans point de départ, renvoie vers l’écran départ', () => {
   defi.getState().reinitialiser();
@@ -82,9 +88,9 @@ it('deux relances puis plus de bouton ; une commune écartée ne revient pas', a
   afficher();
   await userEvent.click(await tirer());
   const vues = [defi.getState().lettres.A!.commune!.code];
-  await userEvent.click(await screen.findByRole('button', { name: 'Relancer (reste 2)' }));
+  await userEvent.click(await relance(2));
   vues.push(defi.getState().lettres.A!.commune!.code);
-  await userEvent.click(await screen.findByRole('button', { name: 'Relancer (reste 1)' }));
+  await userEvent.click(await relance(1));
   vues.push(defi.getState().lettres.A!.commune!.code);
   expect(new Set(vues).size).toBe(3);
   await waitFor(() => expect(screen.queryByRole('button', { name: /Relancer/ })).toBeNull());
@@ -132,6 +138,10 @@ it('avec animations : la séquence se joue, un appui la passe, un seul tirage co
   bouton.click();
   const passer = await screen.findByRole('button', { name: 'Passer l’animation' });
   expect(defi.getState().lettres.A!.relances).toBe(0);
+  // Un appui tombé juste après « Tirer » ne ferme pas le voile.
+  await userEvent.click(passer);
+  expect(screen.getByRole('button', { name: 'Passer l’animation' })).toHaveFocus();
+  await new Promise((fin) => setTimeout(fin, 550));
   await userEvent.click(passer);
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Passer l’animation' })).toBeNull());
   expect(screen.getByRole('status')).toHaveTextContent(defi.getState().lettres.A!.commune!.nom);
@@ -161,4 +171,22 @@ it('éviter les grandes villes écarte celles de plus de 100 000 habitants', asy
   expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('checkbox', { name: /Éviter les grandes villes/ }));
   expect(await screen.findByText(/3 communes en A/)).toBeInTheDocument();
+});
+
+it('double appui sur Relancer : une seule relance consommée', async () => {
+  afficher();
+  await userEvent.click(await tirer());
+  fireEvent.click(await relance(2));
+  const suivant = screen.getByRole('button', { name: 'Relancer (reste 1)' });
+  expect(suivant).toBeDisabled();
+  fireEvent.click(suivant);
+  expect(defi.getState().lettres.A!.relances).toBe(1);
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Relancer (reste 1)' })).toBeEnabled(), { timeout: 2000 });
+});
+
+it('après le tirage, le focus va sur le nom de la commune', async () => {
+  afficher();
+  await userEvent.click(await tirer());
+  const statut = await screen.findByRole('status');
+  await waitFor(() => expect(within(statut).getByRole('heading')).toHaveFocus());
 });

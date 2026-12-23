@@ -19,16 +19,23 @@ export type Props = {
   onFin: () => void;
 };
 
+const DELAI_PASSER_MS = 500;
+
 /** Séquence du tirage : la caméra cadre le rayon, le radar balaie, les noms défilent, la punaise tombe, plongée sur la commune. */
 export function AnimationTirage({ lettre, admissibles, depart, cercleKm, resultat, onFin }: Props) {
   const [phase, setPhase] = useState<Phase>('pose');
   const [nom, setNom] = useState({ texte: '', n: 0 });
   const fin = useRef(onFin);
+  const voile = useRef<HTMLButtonElement>(null);
+  const debut = useRef(0);
   useEffect(() => {
     fin.current = onFin;
   }, [onFin]);
 
   useEffect(() => {
+    // Le voile prend le focus (clavier, lecteurs d'écran) ; un second appui tombé juste après « Tirer » ne le ferme pas.
+    debut.current = performance.now();
+    voile.current?.focus();
     const minuteries = TEMPS.map(([p, t]) => window.setTimeout(() => setPhase(p), t));
     minuteries.push(window.setTimeout(() => navigator.vibrate?.([30, 40, 15]), IMPACT));
     minuteries.push(window.setTimeout(() => fin.current(), FIN));
@@ -60,7 +67,8 @@ export function AnimationTirage({ lettre, admissibles, depart, cercleKm, resulta
 
   return (
     <button
-      type="button" className="animation" data-phase={phase} onClick={() => fin.current()} aria-label="Passer l’animation"
+      type="button" className="animation" data-phase={phase} ref={voile}
+      onClick={() => { if (performance.now() - debut.current > DELAI_PASSER_MS) fin.current(); }} aria-label="Passer l’animation"
       style={{ '--duree-camera': apres('plongee') ? '1400ms' : '1100ms' } as CSSProperties}
     >
       <div className="animation__scene">

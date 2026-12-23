@@ -78,3 +78,22 @@ it('recommencer demande confirmation avant d’effacer', async () => {
   expect(defi.getState().lettres).toEqual({});
   expect((defi.getState().lettreCourante() as Lettre)).toBe('A');
 });
+
+it('confirmation d’effacement : focus sur Annuler, Échap referme et rend le focus', async () => {
+  afficher();
+  await userEvent.click(screen.getByRole('button', { name: 'Recommencer à zéro' }));
+  expect(screen.getByRole('button', { name: 'Annuler' })).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Recommencer à zéro' })).toHaveFocus();
+});
+
+it('tout effacer retire aussi les fiches gardées sur l’appareil', async () => {
+  localStorage.setItem('faz.fiche.44001', '{}');
+  localStorage.setItem('faz.theme', 'sombre');
+  afficher();
+  await userEvent.click(screen.getByRole('button', { name: 'Recommencer à zéro' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Oui, tout effacer' }));
+  expect(localStorage.getItem('faz.fiche.44001')).toBeNull();
+  expect(localStorage.getItem('faz.theme')).toBe('sombre');
+});

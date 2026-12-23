@@ -151,3 +151,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pied a { color: inherit; min-height: 2.75rem; display: inline-flex; align-items: center; text-underline-offset: 4px; }
 /* Écran en cours de chargement : garde la hauteur pour que le pied de page ne saute pas. */
 .page--attente { min-height: 100dvh; }
+/* Titres qui reçoivent le focus par programme (changement d'écran, résultat du tirage) : pas de cadre. */
+h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
+.secours { display: grid; gap: 1rem; align-content: center; justify-items: start; }

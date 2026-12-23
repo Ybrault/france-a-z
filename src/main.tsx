@@ -6,6 +6,17 @@ import '@fontsource-variable/inter';
 import './style/jetons.css';
 import { Routes_ } from './App';
 
+// Après une mise en ligne, un onglet resté ouvert demande des fichiers qui n'existent plus : on recharge, une seule fois.
+window.addEventListener('vite:preloadError', () => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('faz.recharge') ?? 0) < 10000) return;
+    sessionStorage.setItem('faz.recharge', String(Date.now()));
+  } catch {
+    return;
+  }
+  window.location.reload();
+});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>

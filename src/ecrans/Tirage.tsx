@@ -12,6 +12,7 @@ import { chargerAeroports, chargerCommunes, chargerGares } from '../donnees/char
 import { Lettres } from '../ui/Lettres';
 import { animationsReduites, useCompteur } from '../ui/mouvement';
 import './tirage.css';
+import { useEcran } from '../ui/ecran';
 
 const nombre = (n: number) => n.toLocaleString('fr-FR');
 const RAYONS: (number | null)[] = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, null];
@@ -28,17 +29,36 @@ function Compteur({ valeur }: { valeur: number }) {
   return <>{nombre(useCompteur(valeur))}</>;
 }
 
+const PAUSE_APRES_TIRAGE_MS = 600;
+
 type Donnees = { communes: Commune[]; gares: Point[]; aeroports: Point[] };
 type Chargement = { lettre: string; donnees?: Donnees; erreur?: true };
 
 export function Tirage() {
   const d = useDefi();
   const lettre = d.lettreCourante();
+  useEcran(lettre ? `Lettre ${lettre}` : 'Tirage');
   const etat = lettre ? d.lettres[lettre] : undefined;
   const [reglages, setReglages] = useState<Reglages>(() => etat?.reglages ?? d.reglagesProposes());
   const [chargement, setChargement] = useState<Chargement | null>(null);
   const [animation, setAnimation] = useState<{ admissibles: Commune[]; cercleKm: number | null } | null>(null);
-  const verrou = useRef(false);
+  // Après chaque tirage, les boutons restent inertes un court instant : un double appui ne consomme pas deux relances.
+  const [occupe, setOccupe] = useState(false);
+  const liberation = useRef(0);
+  const nomTire = useRef<HTMLHeadingElement>(null);
+  const focusAttendu = useRef(false);
+  useEffect(() => () => clearTimeout(liberation.current), []);
+  const liberer = () => {
+    clearTimeout(liberation.current);
+    liberation.current = window.setTimeout(() => setOccupe(false), PAUSE_APRES_TIRAGE_MS);
+  };
+  const codeTire = etat?.commune?.code;
+  useEffect(() => {
+    // Le formulaire qui portait le focus disparaît au tirage : on le pose sur le nom de la commune.
+    if (!focusAttendu.current || !codeTire || animation) return;
+    focusAttendu.current = false;
+    nomTire.current?.focus();
+  }, [codeTire, animation]);
 
   useEffect(() => {
     if (!lettre) return;
@@ -65,13 +85,14 @@ export function Tirage() {
   if (!lettre) return <Navigate to="/alphabet" replace />;
 
   function lancer() {
-    if (verrou.current || !admissibles || admissibles.communes.length === 0 || !lettre) return;
-    verrou.current = true;
+    if (occupe || !admissibles || admissibles.communes.length === 0 || !lettre) return;
+    setOccupe(true);
+    focusAttendu.current = true;
     const tiree = tirer(admissibles.communes);
     const instantane = { admissibles: admissibles.communes, cercleKm: admissibles.rayonEffectifKm };
     if (etat?.commune) d.relancer(lettre, tiree, admissibles.rayonEffectifKm);
     else d.enregistrerTirage(lettre, tiree, reglages, admissibles.rayonEffectifKm);
-    if (animationsReduites()) verrou.current = false;
+    if (animationsReduites()) liberer();
     else setAnimation(instantane);
   }
 
@@ -81,12 +102,12 @@ export function Tirage() {
 
   return (
     <main className="tirage">
-      <header className="tirage__entete">
+      <header className="tirage__entete" inert={animation !== null}>
         <Link viewTransition to="/alphabet" className="tirage__retour">Mon alphabet</Link>
         <span className="surtitre">Lettre {rang} sur 26</span>
       </header>
 
-      <div className="tirage__carte">
+      <div className="tirage__carte" inert={animation !== null}>
         <span className="tirage__lettre" aria-hidden="true" key={lettre}>{lettre}</span>
         <CarteFrance
           depart={depart}
@@ -103,12 +124,12 @@ export function Tirage() {
         )}
       </div>
 
-      <section className="tirage__panneau">
+      <section className="tirage__panneau" inert={animation !== null}>
         <h1 className="visuellement-cache">Lettre {lettre}</h1>
         {tiree ? (
           <div role="status" className="resultat" key={tiree.code}>
             <p className="surtitre">Ta commune en {lettre}</p>
-            <h2 className="resultat__nom"><Lettres texte={tiree.nom} delaiMs={150} /></h2>
+            <h2 className="resultat__nom" tabIndex={-1} ref={nomTire}><Lettres texte={tiree.nom} delaiMs={150} /></h2>
             <p className="resultat__infos">
               {nomDepartement(tiree.dep)} ({tiree.dep}) · <Compteur valeur={Math.round(distanceKm(depart, tiree))} /> km de {depart.libelle} · <Compteur valeur={tiree.pop} /> habitants
             </p>
@@ -118,7 +139,7 @@ export function Tirage() {
             <div className="resultat__actions">
               <Link viewTransition className="bouton" to={`/fiche/${tiree.code}`}>Découvrir la fiche</Link>
               {admissibles && peutRelancer(etat!.relances, admissibles.communes.length) && (
-                <button type="button" className="bouton bouton--discret" onClick={lancer}>
+                <button type="button" className="bouton bouton--discret" onClick={lancer} disabled={occupe}>
                   Relancer (reste {RELANCES_MAX - etat!.relances})
                 </button>
               )}
@@ -192,7 +213,7 @@ export function Tirage() {
               )}
             </p>
 
-            <button type="submit" className="bouton" disabled={!admissibles || admissibles.communes.length === 0}>
+            <button type="submit" className="bouton" disabled={occupe || !admissibles || admissibles.communes.length === 0}>
               Tirer ma commune en {lettre}
             </button>
           </form>
@@ -202,7 +223,7 @@ export function Tirage() {
       {animation && tiree && (
         <AnimationTirage
           lettre={lettre} depart={depart} resultat={tiree} admissibles={animation.admissibles} cercleKm={animation.cercleKm}
-          onFin={() => { verrou.current = false; setAnimation(null); }}
+          onFin={() => { liberer(); setAnimation(null); }}
         />
       )}
     </main>
