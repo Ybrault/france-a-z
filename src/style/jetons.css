@@ -114,7 +114,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cascade > *:nth-child(4) { animation-delay: 280ms; }
 .cascade > *:nth-child(5) { animation-delay: 360ms; }
 .cascade > *:nth-child(n + 6) { animation-delay: 440ms; }
-@keyframes apparait { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes apparait { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 
 /* Bouton principal : reflet qui passe, léger soulèvement. */
 .bouton { position: relative; overflow: hidden; isolation: isolate; }
