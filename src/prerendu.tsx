@@ -21,7 +21,7 @@ import { PiedDePage } from './ui/PiedDePage';
 export type PageStatique = { chemin: string; fichier: string; titre: string; description: string; ecran?: ReactElement; donnees?: object; image?: string; autonome?: boolean; planDuSite: boolean };
 
 const SITE = 'https://abecedetour.fr';
-const ACCROCHE = 'Une commune de France tirée au sort près de chez toi pour chaque lettre, de A à Z. Lieux à voir, où manger, où dormir : une idée de week-end gratuite et sans compte.';
+const ACCROCHE = 'Découvre la France de A à Z : une commune tirée au sort pour chaque lettre. Lieux à voir, où manger, où dormir : une idée de week-end gratuite et sans compte.';
 
 export const PAGES: PageStatique[] = [
   {
@@ -78,7 +78,7 @@ export function pagesCommunes(communes: Commune[], fichiers: FichierFiches[], ga
   if (retenues.length === 0) return [];
   const liste: PageStatique = {
     chemin: '/communes', fichier: 'communes.html', titre: 'Que visiter en France ? Communes de A à Z · Abécédétour', autonome: true, planDuSite: true, ecran: <PageCommunes communes={retenues} />,
-    description: 'Des communes de France classées de A à Z, avec les lieux à voir, où manger et où dormir. Trouve une idée de week-end près de chez toi.',
+    description: 'Des communes de France classées de A à Z, avec les lieux à voir, où manger et où dormir. Trouve ta prochaine idée de week-end.',
   };
   return [liste, ...retenues.map((c): PageStatique => {
     const fiche = deplier(c.code, fiches.get(c.code)!, dates.get(c.code)!);

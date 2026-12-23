@@ -1,7 +1,7 @@
 {
   "name": "Abécédétour",
   "short_name": "Abécédétour",
-  "description": "La France de A à Z : une commune tirée au sort près de chez toi pour chaque lettre.",
+  "description": "Découvre la France de A à Z : une commune tirée au sort pour chaque lettre.",
   "lang": "fr",
   "start_url": ".",
   "scope": ".",

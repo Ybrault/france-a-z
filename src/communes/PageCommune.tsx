@@ -42,7 +42,7 @@ export function PageCommune({ commune, fiche, acces, proches }: { commune: Commu
           )}
           <aside className="appel">
             <h2>Et si le hasard choisissait ta prochaine destination&nbsp;?</h2>
-            <p>Une lettre, une commune tirée au sort près de chez toi. C’est gratuit et sans compte.</p>
+            <p>Une lettre, une commune tirée au sort, une nouvelle escapade. C’est gratuit et sans compte.</p>
             <a className="bouton" href="/depart">Tirer ma commune en A</a>
           </aside>
         </div>
