@@ -47,11 +47,11 @@ export function Accueil() {
         <p className="surtitre">Laisse le hasard te guider</p>
         <h1>
           <span className="accueil__ligne"><b>26</b> lettres.</span> <span className="accueil__ligne"><b>26</b> destinations.</span>{' '}
-          <em>Une aventure près de chez toi.</em>
+          <em>Découvre la France de A à Z.</em>
         </h1>
         <p className="accueil__promesse">
-          Et si ta prochaine aventure se cachait à quelques kilomètres de chez toi ? Explore les communes au fil de l’alphabet, laisse le hasard
-          choisir ta destination et redécouvre le plaisir de l’inattendu.
+          Et si tu découvrais la France autrement ? Une lettre, une commune tirée au sort, une nouvelle escapade. Du A au Z, laisse le hasard
+          choisir ta destination et retrouve le plaisir de l’inattendu.
         </p>
         {commence && courante ? (
           <Link viewTransition className="bouton" to="/tirage">Reprendre à la lettre {courante}</Link>
