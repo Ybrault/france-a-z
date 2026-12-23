@@ -8,7 +8,7 @@
 .fiche__titre { position: relative; z-index: 1; display: grid; gap: 0.35rem; width: 100%; }
 .fiche__retour { font-size: 0.9rem; font-weight: 600; min-height: 2.75rem; display: inline-flex; align-items: center; justify-self: start; text-underline-offset: 4px; }
 .fiche__lettre { margin: 0; font-family: var(--police-titre); font-weight: 700; font-style: italic; font-size: 4.5rem; line-height: 0.8; color: var(--accent-2); }
-.fiche h1 { font-size: clamp(2.6rem, 11vw, 4.5rem); }
+.fiche h1 { container-type: inline-size; font-size: clamp(2.6rem, 11vw, 4.5rem); }
 .fiche__infos { margin: 0; opacity: 0.9; }
 .fiche__corps { padding: 1.25rem; }
 .fiche__presentation { font-size: 1.15rem; margin: 0 0 1.5rem; }
