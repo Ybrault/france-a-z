@@ -168,6 +168,21 @@ test.describe('animations réduites', () => {
   }
 });
 
+test('pages publiques des communes : liste, fiche, puis tirage', async ({ page }) => {
+  await simulerReseau(page);
+  const reponse = await page.goto('/communes');
+  test.skip(reponse?.status() !== 200 || !(await page.locator('.communes__liste').count()), 'fiches préparées absentes');
+  const premiere = page.locator('.communes__liste a').first();
+  const nom = await premiere.innerText();
+  await premiere.click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(nom.replace(/^Les? /, ''));
+  await expect(page.getByRole('region', { name: 'Où manger' })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  await page.getByRole('link', { name: 'Tirer ma commune en A' }).click();
+  await expect(page.getByRole('heading', { name: 'D’où pars-tu ?' })).toBeVisible();
+});
+
 test.describe('sans JavaScript (moteurs de recherche, robots des IA)', () => {
   test.use({ javaScriptEnabled: false });
 

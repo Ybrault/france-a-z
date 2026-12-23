@@ -32,9 +32,10 @@ const csp = (): Plugin => ({
 });
 
 // Sur GitHub Pages le site vit sous /france-a-z/ : le chemin de base vient de la variable VITE_BASE.
-export default defineConfig({
+export default defineConfig(({ isSsrBuild: isSsr }) => ({
   base: process.env.VITE_BASE ?? '/',
   plugins: [react(), csp()],
+  build: { rolldownOptions: { input: isSsr ? undefined : ['index.html', 'commune.html'] } },
   optimizeDeps: { exclude: ['maplibre-gl'] },
   test: {
     environment: 'jsdom',
@@ -43,4 +44,4 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     css: false,
   },
-});
+}));

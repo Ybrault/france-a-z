@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import './mentions.css';
 import { useEcran } from '../ui/ecran';
-import { compteStats } from '../ui/stats';
+import { compteStats } from '../ui/compteur';
 
 const SOURCES: { nom: string; url: string; usage: string }[] = [
   { nom: 'geo.api.gouv.fr', url: 'https://geo.api.gouv.fr/', usage: 'liste des communes, population, départements (INSEE, IGN, Licence Ouverte 2.0)' },

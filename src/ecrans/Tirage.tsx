@@ -11,7 +11,7 @@ import { LETTRES, type Commune, type Duree, type Point, type Reglages, type Tran
 import { chargerAeroports, chargerCommunes, chargerGares } from '../donnees/charger';
 import { prechargerFiche } from '../fiche/source';
 import { Lettres } from '../ui/Lettres';
-import { compterEvenement } from '../ui/stats';
+import { compterEvenement } from '../ui/compteur';
 import { animationsReduites, useCompteur } from '../ui/mouvement';
 import './tirage.css';
 import { useEcran } from '../ui/ecran';

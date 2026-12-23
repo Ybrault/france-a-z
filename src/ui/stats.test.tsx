@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { Audience, compterEvenement, pageComptee } from './stats';
+import { compterEvenement, pageComptee } from './compteur';
+import { Audience } from './stats';
 
 const envois: URL[] = [];
 beforeEach(() => {
