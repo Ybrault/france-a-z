@@ -8,6 +8,7 @@ import type { PointNomme } from './donnees/charger';
 import { QUESTIONS } from './donnees/questions';
 import { Accueil } from './ecrans/Accueil';
 import { CommentCaMarche } from './ecrans/CommentCaMarche';
+import { Confidentialite } from './ecrans/Confidentialite';
 import { Mentions } from './ecrans/Mentions';
 import { nomDepartement, plusProche } from './ecrans/Rubriques';
 import { deplier, type FichierFiches } from './fiche/pretes';
@@ -36,6 +37,7 @@ export const PAGES: PageStatique[] = [
     donnees: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: QUESTIONS.map(({ q, r }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
   },
   { chemin: '/mentions', fichier: 'mentions.html', titre: 'Mentions et sources · Abécédétour', description: 'Sources des données, vie privée et informations sur Abécédétour.', ecran: <Mentions />, planDuSite: true },
+  { chemin: '/confidentialite', fichier: 'confidentialite.html', titre: 'Confidentialité et aide · Abécédétour', description: 'Données gardées sur ton appareil, autorisations, services contactés et assistance pour le site et l’application Abécédétour.', ecran: <Confidentialite />, planDuSite: true },
   { chemin: '/depart', fichier: 'depart.html', titre: 'D’où pars-tu ? · Abécédétour', description: 'Choisis ton point de départ et tire au sort ta première commune en A.', planDuSite: true },
   { chemin: '/tirage', fichier: 'tirage.html', titre: 'Tirage · Abécédétour', description: ACCROCHE, planDuSite: false },
   { chemin: '/alphabet', fichier: 'alphabet.html', titre: 'Mon alphabet · Abécédétour', description: ACCROCHE, planDuSite: false },

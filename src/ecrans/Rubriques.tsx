@@ -1,3 +1,4 @@
+import { horairesEnFrancais } from '../fiche/horaires';
 import type { ReactNode } from 'react';
 import departements from '../carte/departements.json';
 import { distanceKm } from '../domaine/geo';
@@ -41,7 +42,7 @@ function Adresses({ lieux, vide }: { lieux: Lieu[]; vide: string }) {
           <span className="adresses__infos">
             {[l.type, l.detail, l.distanceKm ? `à ${l.distanceKm} km` : null].filter(Boolean).join(' · ')}
           </span>
-          {l.horaires && <span className="adresses__horaires">Horaires (à vérifier) : {l.horaires}</span>}
+          {l.horaires && <span className="adresses__horaires">Horaires (à vérifier) : {horairesEnFrancais(l.horaires)}</span>}
         </li>
       ))}
     </ul>

@@ -20,7 +20,7 @@ for (const [nom, width, height] of FORMATS) {
         localStorage.setItem('faz.defi', JSON.stringify({ version: 1, state: { depart: { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' }, lettres: { A } } }));
       }, { cote, BANDE });
 
-      for (const chemin of ['/', '/depart', '/tirage', '/tirage#b', '/alphabet', '/fiche/44001', '/comment-ca-marche', '/mentions']) {
+      for (const chemin of ['/', '/depart', '/tirage', '/tirage#b', '/alphabet', '/fiche/44001', '/comment-ca-marche', '/mentions', '/confidentialite']) {
         await page.goto('about:blank');
         await page.goto(chemin);
         await expect(page.getByRole('heading', { level: chemin === '/tirage' ? undefined : 1 }).first()).toBeAttached();

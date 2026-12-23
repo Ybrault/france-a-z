@@ -146,6 +146,8 @@ test.describe('animations réduites', () => {
       await controler('accueil');
       await page.goto('/mentions');
       await controler('mentions');
+      await page.goto('/confidentialite');
+      await controler('confidentialite');
       await page.goto('/comment-ca-marche');
       await controler('comment ça marche');
       await page.goto('/depart');
@@ -187,7 +189,7 @@ test.describe('sans JavaScript (moteurs de recherche, robots des IA)', () => {
   test.use({ javaScriptEnabled: false });
 
   test('accueil, explications et mentions sont lisibles', async ({ page }) => {
-    for (const [adresse, texte] of [['/', '26 destinations.'], ['/comment-ca-marche', 'Faut-il créer un compte ou payer ?'], ['/mentions', 'D’où viennent les informations']]) {
+    for (const [adresse, texte] of [['/', '26 destinations.'], ['/comment-ca-marche', 'Faut-il créer un compte ou payer ?'], ['/mentions', 'D’où viennent les informations'], ['/confidentialite', 'Ce qui reste sur ton appareil']]) {
       const reponse = await page.goto(adresse);
       expect(reponse?.status()).toBe(200);
       await expect(page.getByText(texte).first()).toBeVisible();

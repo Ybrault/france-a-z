@@ -5,6 +5,7 @@ import { SuiviRappel } from './appli/BoutonRappel';
 import { enAppli } from './appli/natif';
 import { Accueil } from './ecrans/Accueil';
 import { CommentCaMarche } from './ecrans/CommentCaMarche';
+import { Confidentialite } from './ecrans/Confidentialite';
 import { Introuvable, Mentions } from './ecrans/Mentions';
 import { LimiteErreur } from './ui/LimiteErreur';
 import { PiedDePage } from './ui/PiedDePage';
@@ -35,6 +36,7 @@ export function Routes_() {
       <Route path="/alphabet" element={<Alphabet />} />
       <Route path="/comment-ca-marche" element={<CommentCaMarche />} />
       <Route path="/mentions" element={<Mentions />} />
+      <Route path="/confidentialite" element={<Confidentialite />} />
       <Route path="*" element={<Introuvable />} />
     </Routes>
       </Suspense>

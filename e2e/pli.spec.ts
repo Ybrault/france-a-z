@@ -4,7 +4,7 @@ import { simulerReseau } from './reseau';
 /** iPhone Duo à demi ouvert, dans l'appli : deux pages de part et d'autre du pli. Rien à lire ni à toucher sur le pli. */
 const DEBUT = 472;
 const FIN = 513;
-const ECRANS = ['/', '/depart', '/tirage', '/tirage#b', '/alphabet', '/fiche/44001', '/comment-ca-marche', '/mentions'];
+const ECRANS = ['/', '/depart', '/tirage', '/tirage#b', '/alphabet', '/fiche/44001', '/comment-ca-marche', '/mentions', '/confidentialite'];
 
 test.use({ reducedMotion: 'reduce' });
 
