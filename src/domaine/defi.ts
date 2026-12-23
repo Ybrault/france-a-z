@@ -29,8 +29,9 @@ export type Defi = Donnees & {
 };
 
 export const POP_MIN_DEFAUT = 1000;
+export const DISTANCE_MIN_DEFAUT = 50;
 export const POP_MAX_GRANDE_VILLE = 100000;
-export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: POP_MIN_DEFAUT, popMax: null };
+export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: POP_MIN_DEFAUT, popMax: null, minKm: DISTANCE_MIN_DEFAUT };
 export const RAYON_PAR_DUREE = { weekend: 150, semaine: 500, libre: 300 } as const;
 const VIERGE: Donnees = { depart: null, lettres: {} };
 
@@ -42,7 +43,7 @@ const TRANSPORTS = ['voiture', 'train', 'avion'];
 const DUREES = ['weekend', 'semaine', 'libre'];
 const popValide = (v: unknown) => v === undefined || v === null || (estNombre(v) && v >= 0);
 const reglagesValides = (r: unknown) =>
-  estObjet(r) && rayonValide(r.rayonKm) && DUREES.includes(r.duree as string) && Array.isArray(r.transports) && r.transports.every((t) => TRANSPORTS.includes(t as string)) && popValide(r.popMin) && popValide(r.popMax);
+  estObjet(r) && rayonValide(r.rayonKm) && DUREES.includes(r.duree as string) && Array.isArray(r.transports) && r.transports.every((t) => TRANSPORTS.includes(t as string)) && popValide(r.popMin) && popValide(r.popMax) && (r.minKm === undefined || (estNombre(r.minKm) && r.minKm >= 0));
 const communeValide = (c: unknown) =>
   estObjet(c) && typeof c.code === 'string' && typeof c.nom === 'string' && typeof c.dep === 'string' && estNombre(c.lat) && estNombre(c.lon) && estNombre(c.pop);
 
@@ -73,7 +74,8 @@ export function creerDefi(): StoreApi<Defi> {
         reglagesProposes: () => {
           const tirees = LETTRES.filter((l) => get().lettres[l]?.commune);
           const derniere = tirees.at(-1);
-          return derniere ? get().lettres[derniere]!.reglages : REGLAGES_DEFAUT;
+          // Un défi commencé avant ce réglage le reçoit pour les lettres suivantes.
+          return derniere ? { minKm: DISTANCE_MIN_DEFAUT, ...get().lettres[derniere]!.reglages } : REGLAGES_DEFAUT;
         },
         enregistrerTirage: (l, commune, reglages, rayonEffectifKm) => {
           if (get().lettres[l]?.commune) return; // déjà tirée : seules les relances changent la commune

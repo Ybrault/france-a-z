@@ -30,7 +30,7 @@ function afficher() {
 beforeEach(() => {
   defi.getState().reinitialiser();
   defi.getState().definirDepart(nantes);
-  communesA = [a('44001', 'Abbaretz', 20), a('44002', 'Aigrefeuille-sur-Maine', 30), a('44003', 'Ancenis', 40), a('44004', 'Arthon-en-Retz', 45), a('75000', 'Antony', 340)];
+  communesA = [a('44001', 'Abbaretz', 60), a('44002', 'Aigrefeuille-sur-Maine', 80), a('44003', 'Ancenis', 100), a('44004', 'Arthon-en-Retz', 120), a('75000', 'Antony', 340)];
 });
 
 const tirer = () => screen.findByRole('button', { name: /Tirer ma commune/ });
@@ -77,7 +77,7 @@ it('tirer affiche une commune de la lettre, sa distance et son département', as
 });
 
 it('signale le rayon élargi', async () => {
-  communesA = [a('44001', 'Abbaretz', 20), a('44002', 'Aigrefeuille-sur-Maine', 200), a('44003', 'Ancenis', 210)];
+  communesA = [a('44001', 'Abbaretz', 60), a('44002', 'Aigrefeuille-sur-Maine', 200), a('44003', 'Ancenis', 210)];
   afficher();
   expect(await screen.findByText(/rayon élargi à 225 km pour cette lettre/i)).toBeInTheDocument();
   await userEvent.click(await tirer());
@@ -109,7 +109,7 @@ it('deux appuis rapprochés : un seul tirage', async () => {
 });
 
 it('une seule commune admissible : pas de relance', async () => {
-  communesA = [a('44001', 'Abbaretz', 20)];
+  communesA = [a('44001', 'Abbaretz', 60)];
   afficher();
   await userEvent.click(await tirer());
   await screen.findByRole('status');
@@ -155,7 +155,7 @@ it('après le tirage, affiche la carte détaillée de la commune', async () => {
 });
 
 it('taille de la commune : minimum par défaut à 1 000 habitants, réglable', async () => {
-  communesA = [a('44001', 'Abbaretz', 20), a('44002', 'Aigrefeuille-sur-Maine', 30), a('44003', 'Ancenis', 40), { ...a('44005', 'Anetz', 25), pop: 96 }];
+  communesA = [a('44001', 'Abbaretz', 60), a('44002', 'Aigrefeuille-sur-Maine', 80), a('44003', 'Ancenis', 100), { ...a('44005', 'Anetz', 70), pop: 96 }];
   afficher();
   expect(screen.getByText('1 000 hab. et plus')).toBeInTheDocument();
   expect(await screen.findByText(/3 communes en A/)).toBeInTheDocument();
@@ -166,7 +166,7 @@ it('taille de la commune : minimum par défaut à 1 000 habitants, réglable', a
 });
 
 it('éviter les grandes villes écarte celles de plus de 100 000 habitants', async () => {
-  communesA = [a('44001', 'Abbaretz', 20), a('44002', 'Aigrefeuille-sur-Maine', 30), a('44003', 'Ancenis', 40), { ...a('49007', 'Angers', 45), pop: 157000 }];
+  communesA = [a('44001', 'Abbaretz', 60), a('44002', 'Aigrefeuille-sur-Maine', 80), a('44003', 'Ancenis', 100), { ...a('49007', 'Angers', 90), pop: 157000 }];
   afficher();
   expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('checkbox', { name: /Éviter les grandes villes/ }));
@@ -189,4 +189,23 @@ it('après le tirage, le focus va sur le nom de la commune', async () => {
   await userEvent.click(await tirer());
   const statut = await screen.findByRole('status');
   await waitFor(() => expect(within(statut).getByRole('heading')).toHaveFocus());
+});
+
+it('distance minimale : 50 km par défaut, réglable jusqu’à zéro', async () => {
+  communesA = [...communesA, a('44009', 'Aigrefeuille', 15)];
+  afficher();
+  const curseur = screen.getByLabelText('Distance minimale');
+  expect(curseur).toHaveAttribute('aria-valuetext', '50 km');
+  expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
+  expect(screen.getByText(/entre 50 et 150 km/)).toBeInTheDocument();
+  fireEvent.change(curseur, { target: { value: '0' } });
+  expect(curseur).toHaveAttribute('aria-valuetext', 'Aucune');
+  expect(await screen.findByText(/5 communes en A/)).toBeInTheDocument();
+});
+
+it('rayon plus petit que la distance minimale : le site prévient qu’il la baisse', async () => {
+  communesA = [a('1', 'Abbaretz', 17), a('2', 'Ancenis', 18), a('3', 'Anetz', 19)];
+  afficher();
+  fireEvent.change(screen.getByLabelText('Rayon'), { target: { value: '1' } });
+  expect(await screen.findByText(/Distance minimale baissée à 10 km/)).toBeInTheDocument();
 });

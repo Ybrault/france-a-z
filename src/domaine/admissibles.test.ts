@@ -117,3 +117,42 @@ it('rayon nul ou invalide : se termine quand même', () => {
   const r = communesAdmissibles({ communes: [], gares: [], aeroports: [], depart: { lat: 47, lon: -1.5 }, reglages: { rayonKm: 0, duree: 'weekend', transports: ['voiture'] }, exclues: [] });
   expect(r.communes).toEqual([]);
 });
+
+describe('distance minimale', () => {
+  const jeu = [10, 30, 60, 80, 120, 140].map((km) => aKm(`k${km}`, km));
+  const tire = (communes: Commune[], rayonKm: number | null, minKm?: number, exclues: string[] = []) =>
+    communesAdmissibles({ ...base, communes, exclues, reglages: { ...r(rayonKm, 'voiture'), minKm } });
+
+  it('écarte les communes trop proches du départ', () => {
+    const a = tire(jeu, 150, 50);
+    expect(codes(a.communes)).toEqual(['k60', 'k80', 'k120', 'k140']);
+    expect(a).toMatchObject({ minEffectifKm: 50, elargi: false });
+  });
+
+  it('absente ou nulle : rien n’est écarté', () => {
+    expect(tire(jeu, 150).communes).toHaveLength(6);
+    expect(tire(jeu, 150, 0).communes).toHaveLength(6);
+  });
+
+  it('rayon plus petit que le minimum : le minimum descend à la moitié du rayon', () => {
+    const a = tire([aKm('p5', 5), aKm('p20', 20), aKm('p25', 25), aKm('p28', 28)], 30, 50);
+    expect(a.minEffectifKm).toBe(15);
+    expect(codes(a.communes)).toEqual(['p20', 'p25', 'p28']);
+  });
+
+  it('pas assez de communes : le rayon s’élargit avant de toucher au minimum', () => {
+    const a = tire([aKm('pres', 10), aKm('l1', 140), aKm('l2', 200), aKm('l3', 210)], 150, 50);
+    expect(codes(a.communes)).toEqual(['l1', 'l2', 'l3']);
+    expect(a).toMatchObject({ minEffectifKm: 50, elargi: true });
+  });
+
+  it('lettre rare : le minimum saute si toute la France ne suffit pas', () => {
+    const a = tire([aKm('pres', 10), aKm('loin', 200)], 150, 50);
+    expect(codes(a.communes)).toEqual(['pres', 'loin']);
+    expect(a).toMatchObject({ minEffectifKm: 0, rayonEffectifKm: null });
+  });
+
+  it('une relance ne ramène pas les communes proches', () => {
+    expect(codes(tire(jeu, 150, 50, ['k60', 'k80']).communes)).toEqual(['k120', 'k140']);
+  });
+});

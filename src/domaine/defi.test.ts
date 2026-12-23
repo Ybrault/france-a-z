@@ -7,7 +7,7 @@ const reglages: Reglages = { rayonKm: 80, duree: 'semaine', transports: ['train'
 it('défi vierge : lettre courante A, réglages par défaut', () => {
   const d = creerDefi().getState();
   expect(d.lettreCourante()).toBe('A');
-  expect(d.reglagesProposes()).toEqual({ rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: 1000, popMax: null });
+  expect(d.reglagesProposes()).toEqual({ rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: 1000, popMax: null, minKm: 50 });
   expect(d.depart).toBeNull();
 });
 
@@ -49,7 +49,7 @@ it('propose les réglages de la dernière lettre tirée', () => {
   const s = creerDefi();
   s.getState().enregistrerTirage('A', c('a1'), reglages, 80);
   s.getState().marquerFaite('A');
-  expect(s.getState().reglagesProposes()).toEqual(reglages);
+  expect(s.getState().reglagesProposes()).toEqual({ ...reglages, minKm: 50 });
 });
 
 it('persiste et relit l’état', () => {
@@ -95,4 +95,15 @@ it.each([
   expect(creerDefi().getState().lettres.A).toBeUndefined();
   localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ state: { depart: null, lettres: { A: saine } }, version: 1 }));
   expect(creerDefi().getState().lettres.A?.commune?.nom).toBe('Abbaretz');
+});
+
+it('un défi commencé avant la distance minimale la reçoit pour les lettres suivantes', () => {
+  const d = creerDefi();
+  d.getState().reinitialiser();
+  const commune = { code: '44001', nom: 'Abbaretz', lat: 47.5, lon: -1.5, pop: 2000, dep: '44' };
+  d.getState().enregistrerTirage('A', commune, reglages, 80);
+  expect(d.getState().reglagesProposes()).toEqual({ ...reglages, minKm: 50 });
+  d.getState().reinitialiser();
+  d.getState().enregistrerTirage('A', commune, { ...reglages, minKm: 0 }, 80);
+  expect(d.getState().reglagesProposes().minKm).toBe(0);
 });

@@ -8,7 +8,7 @@ export const MINIMUM_COMMUNES = 3;
 export const RAYON_MAX_KM = 1000;
 const FACTEUR_PALIER = 1.5;
 
-export type Admissibles = { communes: Commune[]; rayonEffectifKm: number | null; elargi: boolean };
+export type Admissibles = { communes: Commune[]; rayonEffectifKm: number | null; minEffectifKm: number; elargi: boolean };
 
 /** Renvoie un test « ce point est-il à `km` au plus d'un des `points` ? », indexé par grille. */
 function procheDe(points: Point[], km: number): (p: Point) => boolean {
@@ -36,6 +36,8 @@ function procheDe(points: Point[], km: number): (p: Point) => boolean {
 /**
  * Communes tirables pour une lettre : dans le rayon, de la taille voulue, joignables par l'un des transports cochés.
  * Si moins de 3 communes, le rayon est élargi par paliers (×1,5, puis toute la France).
+ * Trop près du départ : écartée aussi. Ce minimum passe à la moitié du rayon s'il le dépasse,
+ * et ne disparaît que si toute la France ne donne pas 3 communes.
  * Les communes écartées sont retirées à la fin : une relance ne déclenche pas d'élargissement.
  */
 export function communesAdmissibles(p: {
@@ -64,10 +66,16 @@ export function communesAdmissibles(p: {
 
   // Un rayon nul ou invalide ne s'élargirait jamais (0 × 1,5 = 0) : on repart du plus petit palier.
   let rayon = rayonKm !== null && !(rayonKm > 0) ? 10 : rayonKm;
-  const dansRayon = () => (rayon === null ? joignables : joignables.filter((j) => j.km <= (rayon as number)));
+  let min = Math.max(0, p.reglages.minKm ?? 0);
+  if (rayon !== null && min >= rayon) min = Math.round(rayon / 2);
+  const dansRayon = () => joignables.filter((j) => j.km >= min && (rayon === null || j.km <= rayon));
   let retenues = dansRayon();
   while (retenues.length < MINIMUM_COMMUNES && rayon !== null) {
     rayon = rayon * FACTEUR_PALIER > RAYON_MAX_KM ? null : Math.round(rayon * FACTEUR_PALIER);
+    retenues = dansRayon();
+  }
+  if (retenues.length < MINIMUM_COMMUNES && min > 0) {
+    min = 0;
     retenues = dansRayon();
   }
 
@@ -75,6 +83,7 @@ export function communesAdmissibles(p: {
   return {
     communes: retenues.filter((j) => !exclues.has(j.commune.code)).map((j) => j.commune),
     rayonEffectifKm: rayon,
+    minEffectifKm: min,
     elargi: rayon !== rayonKm,
   };
 }

@@ -11,6 +11,8 @@ export type Reglages = {
   popMin?: number;
   /** Nombre d'habitants maximum (absent ou null : aucun maximum). */
   popMax?: number | null;
+  /** Distance minimale depuis le départ, en km (absente ou 0 : aucune). */
+  minKm?: number;
 };
 
 export const LETTRES = [

@@ -18,12 +18,19 @@ import { useEcran } from '../ui/ecran';
 
 const nombre = (n: number) => n.toLocaleString('fr-FR');
 const RAYONS: (number | null)[] = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, null];
+const DISTANCES_MIN = [0, 10, 20, 30, 50, 75, 100, 150, 200, 300];
 const POPULATIONS = [0, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
 const libellePop = (n: number) => (n === 0 ? 'Aucun minimum' : `${nombre(n)} hab. et plus`);
 const DUREES: [Duree, string][] = [['weekend', 'Weekend'], ['semaine', 'Semaine'], ['libre', 'Libre']];
 const TRANSPORTS: [Transport, string][] = [['voiture', 'Voiture'], ['train', 'Train'], ['avion', 'Avion']];
 const nomDepartement = (code: string) => departements.find((d) => d.code === code)?.nom ?? code;
 const libelleRayon = (km: number | null) => (km === null ? 'Toute la France' : `${nombre(km)} km`);
+const libelleMin = (km: number) => (km === 0 ? 'Aucune' : `${nombre(km)} km`);
+/** « entre 50 et 150 km », « à plus de 50 km », « dans ce rayon »… */
+const libelleZone = (min: number, rayon: number | null) => {
+  if (rayon === null) return min > 0 ? `à plus de ${nombre(min)} km` : 'dans toute la France';
+  return min > 0 ? `entre ${nombre(min)} et ${nombre(rayon)} km` : 'dans ce rayon';
+};
 
 const CarteLocale = lazy(() => import('../carte/CarteLocale'));
 
@@ -162,6 +169,17 @@ export function Tirage() {
               />
             </div>
 
+            <div className="reglages__champ">
+              <label htmlFor="distance-min">Distance minimale</label>
+              <output htmlFor="distance-min" className="reglages__valeur reglages__valeur--petite">{libelleMin(reglages.minKm ?? 0)}</output>
+              <input
+                id="distance-min" type="range" min={0} max={DISTANCES_MIN.length - 1} step={1}
+                value={Math.max(0, DISTANCES_MIN.indexOf(reglages.minKm ?? 0))}
+                aria-valuetext={libelleMin(reglages.minKm ?? 0)}
+                onChange={(e) => setReglages({ ...reglages, minKm: DISTANCES_MIN[Number(e.target.value)] })}
+              />
+            </div>
+
             <fieldset className="reglages__groupe">
               <legend>Durée</legend>
               {DUREES.map(([valeur, libelle]) => (
@@ -212,7 +230,10 @@ export function Tirage() {
                   <strong><Compteur valeur={admissibles.communes.length} /> commune{admissibles.communes.length > 1 ? 's' : ''} en {lettre}</strong>
                   {elargi
                     ? ` : rayon élargi à ${libelleRayon(admissibles.rayonEffectifKm).toLowerCase()} pour cette lettre.`
-                    : reglages.rayonKm === null ? ' dans toute la France.' : ' dans ce rayon.'}
+                    : ` ${libelleZone(admissibles.minEffectifKm, reglages.rayonKm)}.`}
+                  {admissibles.minEffectifKm < (reglages.minKm ?? 0) && (admissibles.minEffectifKm === 0
+                    ? ' Distance minimale ignorée : pas assez de communes plus loin.'
+                    : ` Distance minimale baissée à ${nombre(admissibles.minEffectifKm)} km pour tenir dans ton rayon.`)}
                 </>
               )}
             </p>
