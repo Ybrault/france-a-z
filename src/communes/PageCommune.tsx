@@ -26,7 +26,7 @@ export function PageCommune({ commune, fiche, acces, proches }: { commune: Commu
           {fiche.image && <img src={fiche.image.url} alt={`Vue de ${commune.nom}`} className="fiche__image" fetchPriority="high" />}
           <div className="fiche__titre">
             <a href={`/communes#${lettre}`} className="fiche__retour">Communes en {lettre}</a>
-            <h1>Que faire {aLaCommune(commune.nom)} ?</h1>
+            <h1>Que faire {aLaCommune(commune.nom)}&nbsp;?</h1>
             <p className="fiche__infos">{nomDepartement(commune.dep)} ({commune.dep}) · {nombre(commune.pop)} habitants</p>
           </div>
         </header>
@@ -41,7 +41,7 @@ export function PageCommune({ commune, fiche, acces, proches }: { commune: Commu
             </section>
           )}
           <aside className="appel">
-            <h2>Et si le hasard choisissait ta prochaine destination ?</h2>
+            <h2>Et si le hasard choisissait ta prochaine destination&nbsp;?</h2>
             <p>Une lettre, une commune tirée au sort près de chez toi. C’est gratuit et sans compte.</p>
             <a className="bouton" href="/depart">Tirer ma commune en A</a>
           </aside>
