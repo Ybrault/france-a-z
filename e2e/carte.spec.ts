@@ -23,3 +23,19 @@ test('carte détaillée : la commune tirée est au centre de la carte', async ({
     expect(Math.abs(punaise.y + punaise.height + 14 - (carte.y + carte.height / 2))).toBeLessThan(4);
   }).toPass({ timeout: 5000 });
 });
+
+for (const [largeur, hauteur] of [[951, 669], [1024, 768], [1280, 720], [1440, 900], [1880, 920]] as const) {
+  test(`réglages du tirage à ${largeur} × ${hauteur} : carte entière et bouton visibles sans défiler`, async ({ page }) => {
+    await simulerReseau(page);
+    await page.addInitScript(() => {
+      localStorage.setItem('faz.defi', JSON.stringify({ version: 1, state: { depart: { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' }, lettres: {} } }));
+    });
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto('/tirage');
+    await expect(page.getByRole('button', { name: /Tirer ma commune/ })).toBeInViewport({ ratio: 1 });
+    await expect.poll(async () => {
+      const b = (await page.locator('.tirage__carte .carte__fond').boundingBox())!;
+      return b.y >= 0 && b.y + b.height <= hauteur;
+    }).toBe(true);
+  });
+}
