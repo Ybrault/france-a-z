@@ -21,6 +21,7 @@
     "donnees:carte": "tsx scripts/construire-carte.ts",
     "donnees:vitrine": "tsx scripts/construire-vitrine.ts",
     "donnees:icones": "tsx scripts/construire-icones.ts",
+    "donnees:partage": "tsx scripts/construire-partage.ts",
     "collecte:osm": "tsx scripts/collecter-osm.ts",
     "collecte:wiki": "tsx scripts/collecter-wiki.ts",
     "donnees:fiches": "tsx scripts/construire-fiches.ts"

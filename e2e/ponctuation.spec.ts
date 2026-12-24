@@ -47,3 +47,24 @@ for (const appli of [false, true]) {
     }
   });
 }
+
+for (const appli of [false, true]) {
+  test(`${appli ? 'appli' : 'site'} : la première question de l’accueil tient sur une ligne`, async ({ page }) => {
+    await simulerReseau(page);
+    await page.addInitScript((appli) => {
+      if (appli) document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('appli'));
+    }, appli);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [350, 360, 375, 384, 390, 393, 402, 420, 440, 487, 668, 768, 950, 1280]) {
+      await page.setViewportSize({ width, height: 850 });
+      const lignes = () => page.locator('.accueil__promesse').evaluate((p) => {
+        const zone = document.createRange();
+        zone.setStart(p.firstChild!, 0);
+        zone.setEnd(p.firstChild!, p.firstChild!.nodeValue!.indexOf('?') + 1);
+        return zone.getClientRects().length;
+      });
+      await expect.poll(lignes, { message: `${width} px` }).toBe(1);
+    }
+  });
+}

@@ -81,8 +81,8 @@ body {
 
 h1, h2, h3 { font-family: var(--police-titre); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
 
-/* Pas de mot seul sur la dernière ligne. La ponctuation isolée est évitée en amont (src/typo). */
-p, li, h1, h2, h3 { text-wrap: pretty; }
+/* Titres équilibrés ; les paragraphes remplissent leurs lignes, sans vide à droite. La ponctuation isolée est évitée en amont (src/typo). */
+h1, h2, h3 { text-wrap: pretty; }
 
 a { color: inherit; }
 

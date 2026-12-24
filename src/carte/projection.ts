@@ -1,5 +1,6 @@
 import { geoConicConformal } from 'd3-geo';
 import type { Point } from '../domaine/types';
+import { DECALAGE_CORSE, estEnCorse } from './corse';
 import parametres from './projection-parametres.json';
 
 export const LARGEUR = 1000;
@@ -15,7 +16,8 @@ const projection = geoConicConformal()
 
 export function projeter(p: Point): [x: number, y: number] {
   const [x, y] = projection([p.lon, p.lat]) ?? [0, 0];
-  return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+  const decalage = estEnCorse(p) ? DECALAGE_CORSE * parametres.echelle : 0;
+  return [Math.round((x + decalage) * 10) / 10, Math.round(y * 10) / 10];
 }
 
 /** Rayon en pixels d'un cercle de `km` autour de `depart` (projection conforme : un cercle reste un cercle). */

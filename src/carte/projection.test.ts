@@ -1,3 +1,4 @@
+import departements from './departements.json';
 import { HAUTEUR, LARGEUR, projeter, rayonEnPixels } from './projection';
 
 const villes = {
@@ -26,4 +27,32 @@ it('rayonEnPixels correspond à la distance projetée, à 2 % près', () => {
   const [x1, y1] = projeter({ lat: villes.paris.lat + 100 / 111.195, lon: villes.paris.lon });
   const attendu = Math.hypot(x1 - x0, y1 - y0);
   expect(Math.abs(rayonEnPixels(villes.paris, 100) - attendu) / attendu).toBeLessThan(0.02);
+});
+
+describe('la Corse', () => {
+  const cadre = (codes: (c: string) => boolean) => {
+    const xy = departements.filter((d) => codes(d.code)).flatMap((d) => [...d.d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]));
+    const [xs, ys] = [xy.map((p) => p[0]!), xy.map((p) => p[1]!)];
+    return { gauche: Math.min(...xs), droite: Math.max(...xs), haut: Math.min(...ys), bas: Math.max(...ys) };
+  };
+  const corse = cadre((c) => /^2[AB]$/.test(c));
+  const continent = cadre((c) => !/^2[AB]$/.test(c));
+
+  it('reste près du continent, sans déséquilibrer la carte à droite', () => {
+    expect(corse.droite - continent.droite).toBeLessThan(35);
+    expect(corse.gauche).toBeGreaterThan(projeter(villes.nice)[0] - 60);
+  });
+
+  it('la carte est centrée dans son cadre', () => {
+    const [gauche, droite] = [Math.min(corse.gauche, continent.gauche), LARGEUR - Math.max(corse.droite, continent.droite)];
+    expect(Math.abs(gauche - droite)).toBeLessThan(2);
+  });
+
+  it.each([['Ajaccio', villes.ajaccio], ['Bastia', { lat: 42.6977, lon: 9.4508 }], ['Bonifacio', { lat: 41.3874, lon: 9.1592 }]])('%s tombe sur le dessin de l’île', (_, ville) => {
+    const [x, y] = projeter(ville);
+    expect(x).toBeGreaterThan(corse.gauche);
+    expect(x).toBeLessThan(corse.droite + 1);
+    expect(y).toBeGreaterThan(corse.haut);
+    expect(y).toBeLessThan(corse.bas);
+  });
 });

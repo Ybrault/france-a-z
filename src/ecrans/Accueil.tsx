@@ -49,8 +49,8 @@ export function Accueil() {
           <em>Découvre la France de A à Z.</em>
         </h1>
         <p className="accueil__promesse">
-          Et si tu découvrais la France autrement ? Une lettre, une commune tirée au sort, une nouvelle escapade. Du A au Z, laisse le hasard
-          choisir ta destination et retrouve le plaisir de l’inattendu.
+          Et si tu découvrais la France autrement ? Une lettre, une commune tirée au sort, une nouvelle escapade. Du&nbsp;A au Z, laisse le hasard
+          choisir ta destination et retrouve le plaisir de&nbsp;l’inattendu.
         </p>
         {commence && courante ? (
           <Link viewTransition className="bouton" to="/tirage">Reprendre à la lettre {courante}</Link>
