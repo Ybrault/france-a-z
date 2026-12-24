@@ -1,4 +1,4 @@
-import { CLE_STOCKAGE, creerDefi } from './defi';
+import { changerTransports, minPropose, REGLAGES_DEFAUT, CLE_STOCKAGE, creerDefi } from './defi';
 import type { Commune, Reglages } from './types';
 
 const c = (code: string): Commune => ({ code, nom: code, lat: 47, lon: 2, pop: 1, dep: '01' });
@@ -49,7 +49,7 @@ it('propose les réglages de la dernière lettre tirée', () => {
   const s = creerDefi();
   s.getState().enregistrerTirage('A', c('a1'), reglages, 80);
   s.getState().marquerFaite('A');
-  expect(s.getState().reglagesProposes()).toEqual({ ...reglages, minKm: 50 });
+  expect(s.getState().reglagesProposes()).toEqual({ ...reglages, minKm: 100 });
 });
 
 it('persiste et relit l’état', () => {
@@ -102,7 +102,7 @@ it('un défi commencé avant la distance minimale la reçoit pour les lettres su
   d.getState().reinitialiser();
   const commune = { code: '44001', nom: 'Abbaretz', lat: 47.5, lon: -1.5, pop: 2000, dep: '44' };
   d.getState().enregistrerTirage('A', commune, reglages, 80);
-  expect(d.getState().reglagesProposes()).toEqual({ ...reglages, minKm: 50 });
+  expect(d.getState().reglagesProposes()).toEqual({ ...reglages, minKm: 100 });
   d.getState().reinitialiser();
   d.getState().enregistrerTirage('A', commune, { ...reglages, minKm: 0 }, 80);
   expect(d.getState().reglagesProposes().minKm, 'distance choisie à la main : gardée, même sans vélo').toBe(0);
@@ -132,4 +132,13 @@ it('une distance choisie sous 50 km en voiture est gardée pour la lettre suivan
   d.getState().reinitialiser();
   d.getState().enregistrerTirage('A', { code: '44001', nom: 'Abbaretz', lat: 47.5, lon: -1.5, pop: 2000, dep: '44' }, { rayonKm: 30, duree: 'weekend', transports: ['voiture'], minKm: 10 }, 30);
   expect(d.getState().reglagesProposes()).toMatchObject({ rayonKm: 30, minKm: 10 });
+});
+
+it.each([
+  [['voiture'], 50], [['moto'], 25], [['train'], 100], [['velo'], 0],
+  [['voiture', 'moto'], 25], [['voiture', 'train'], 50], [['train', 'velo'], 0], [[], 50],
+] as [Reglages['transports'], number][])('distance minimale proposée en %j : %i km', (transports, km) => {
+  expect(minPropose(transports)).toBe(km);
+  expect(changerTransports(REGLAGES_DEFAUT, transports).minKm).toBe(km);
+  expect(changerTransports({ ...REGLAGES_DEFAUT, minKm: 75 }, transports).minKm, 'choisie à la main').toBe(75);
 });

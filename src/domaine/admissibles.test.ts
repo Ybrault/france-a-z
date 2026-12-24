@@ -1,4 +1,4 @@
-import { communesAdmissibles } from './admissibles';
+import { communesAdmissibles, estChezToi } from './admissibles';
 import type { Commune, Point, Reglages } from './types';
 
 const depart: Point = { lat: 47, lon: 2 };
@@ -168,4 +168,15 @@ describe('vélo', () => {
 it('moto : comme la voiture, aucun filtre, même avec le train', () => {
   expect(communesAdmissibles({ ...base, reglages: r(50, 'moto') }).communes).toHaveLength(3);
   expect(communesAdmissibles({ ...base, reglages: r(null, 'train', 'moto') }).communes).toHaveLength(7);
+});
+
+it('commune de départ : reconnue par son nom ou parce qu’on y est', () => {
+  const nantes: Commune = { code: '44109', nom: 'Nantes', lat: 47.2316, lon: -1.5483, pop: 320000, dep: '44' };
+  const a = (libelle: string, km: number) => ({ lat: nantes.lat + km / 111.195, lon: nantes.lon, libelle });
+  expect(estChezToi(nantes, a('Nantes', 5))).toBe(true);
+  expect(estChezToi(nantes, a('Nantes (44)', 5))).toBe(true);
+  expect(estChezToi(nantes, a('12 Rue de la Paix 44000 Nantes', 5))).toBe(true);
+  expect(estChezToi(nantes, a('ma position', 1))).toBe(true);
+  expect(estChezToi(nantes, a('Rezé', 5))).toBe(false);
+  expect(estChezToi(nantes, a('Nantes', 80)), 'homonyme éloigné').toBe(false);
 });

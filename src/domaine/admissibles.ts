@@ -13,6 +13,14 @@ const FACTEUR_PALIER = 1.5;
 /** Voiture ou moto : on va partout, aucun filtre. */
 export const parLaRoute = (t: Transport) => t === 'voiture' || t === 'moto';
 
+/** La commune d'où l'on part : le tirage ne la propose jamais, même sans distance minimale. */
+export function estChezToi(commune: Commune, depart: Point & { libelle: string }): boolean {
+  const km = distanceKm(depart, commune);
+  // « Nantes », « Nantes (44) » ou « 12 rue de la Paix 44000 Nantes » ; la position du téléphone, elle, n'a pas de nom de ville.
+  const lieu = depart.libelle.replace(/ \(\w+\)$/, '').replace(/^.*\b\d{5} /, '');
+  return km < 2 || (km < 20 && lieu.toLowerCase() === commune.nom.toLowerCase());
+}
+
 export type Admissibles = { communes: Commune[]; rayonEffectifKm: number | null; minEffectifKm: number; elargi: boolean };
 
 /** Renvoie un test « ce point est-il à `km` au plus d'un des `points` ? », indexé par grille. */

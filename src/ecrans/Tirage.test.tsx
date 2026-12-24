@@ -248,7 +248,7 @@ it('vélo seul : propose un rayon plus court, sans écraser un rayon choisi à l
   expect(rayon).toHaveAttribute('aria-valuetext', '150 km');
   await userEvent.click(screen.getByRole('checkbox', { name: 'Voiture' }));
   expect(rayon).toHaveAttribute('aria-valuetext', '75 km');
-  expect(screen.getByLabelText('Distance minimale')).toHaveAttribute('aria-valuetext', '20 km');
+  expect(screen.getByLabelText('Distance minimale')).toHaveAttribute('aria-valuetext', 'Aucune');
   await userEvent.click(screen.getByRole('radio', { name: 'Semaine' }));
   expect(rayon).toHaveAttribute('aria-valuetext', '300 km');
   await userEvent.click(screen.getByRole('checkbox', { name: 'Train' }));
@@ -256,4 +256,12 @@ it('vélo seul : propose un rayon plus court, sans écraser un rayon choisi à l
   fireEvent.change(rayon, { target: { value: '5' } });
   await userEvent.click(screen.getByRole('checkbox', { name: 'Train' }));
   expect(rayon).toHaveAttribute('aria-valuetext', '100 km');
+});
+
+it('sans distance minimale, la ville de départ ne sort jamais', async () => {
+  defi.getState().definirDepart({ ...nantes, libelle: 'Ancenis' });
+  communesA = [a('44003', 'Ancenis', 4), a('44001', 'Abbaretz', 30), a('44005', 'Anetz', 40), a('44006', 'Arzal', 45)];
+  afficher();
+  fireEvent.change(screen.getByLabelText('Distance minimale'), { target: { value: '0' } });
+  expect(await screen.findByText(/3 communes en A/)).toBeInTheDocument();
 });

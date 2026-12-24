@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { AnimationTirage } from '../carte/AnimationTirage';
 import { CarteFrance, ECHELLE_VILLE } from '../carte/CarteFrance';
 import departements from '../carte/departements.json';
-import { communesAdmissibles, GARE_VELO_MAX_KM, parLaRoute, VELO_MAX_KM } from '../domaine/admissibles';
+import { communesAdmissibles, estChezToi, GARE_VELO_MAX_KM, parLaRoute, VELO_MAX_KM } from '../domaine/admissibles';
 import { changerTransports, POP_MAX_GRANDE_VILLE, rayonPropose, useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
 import { raisonDuTri } from '../domaine/tri';
@@ -20,7 +20,7 @@ import { useEcran } from '../ui/ecran';
 
 const nombre = (n: number) => n.toLocaleString('fr-FR');
 const RAYONS: (number | null)[] = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, null];
-const DISTANCES_MIN = [0, 10, 20, 30, 50, 75, 100, 150, 200, 300];
+const DISTANCES_MIN = [0, 10, 20, 25, 30, 50, 75, 100, 150, 200, 300];
 const POPULATIONS = [0, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
 const libellePop = (n: number) => (n === 0 ? 'Aucun minimum' : `${nombre(n)} hab. et plus`);
 const DUREES: [Duree, string][] = [['weekend', 'Weekend'], ['semaine', 'Semaine'], ['libre', 'Libre']];
@@ -90,7 +90,8 @@ export function Tirage() {
   const reglagesActifs = etat?.commune ? etat.reglages : reglages;
   const admissibles = useMemo(() => {
     if (!donnees || !depart) return null;
-    const exclues = etat?.commune ? [...etat.ecartees, etat.commune.code] : [];
+    const chezToi = donnees.communes.filter((c) => estChezToi(c, depart)).map((c) => c.code);
+    const exclues = [...chezToi, ...(etat?.commune ? [...etat.ecartees, etat.commune.code] : [])];
     return communesAdmissibles({ ...donnees, depart, reglages: reglagesActifs, exclues });
   }, [donnees, depart, reglagesActifs, etat]);
 

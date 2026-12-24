@@ -29,10 +29,10 @@ export type Defi = Donnees & {
 };
 
 export const POP_MIN_DEFAUT = 1000;
-export const DISTANCE_MIN_DEFAUT = 50;
-const DISTANCE_MIN_VELO = 20;
+/** Distance minimale proposée d'office, en km. Le joueur peut toujours la changer. */
+const MIN_PAR_TRANSPORT: Record<Transport, number> = { voiture: 50, moto: 25, train: 100, velo: 0 };
 export const POP_MAX_GRANDE_VILLE = 100000;
-export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: POP_MIN_DEFAUT, popMax: null, minKm: DISTANCE_MIN_DEFAUT };
+export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: POP_MIN_DEFAUT, popMax: null, minKm: MIN_PAR_TRANSPORT.voiture };
 const RAYON_PAR_DUREE = { weekend: 150, semaine: 500, libre: 300 } as const;
 const RAYON_A_VELO = { weekend: 75, semaine: 300, libre: 150 } as const;
 /** Rayon proposé d'office : plus court quand le vélo est le seul transport. */
@@ -41,7 +41,9 @@ export const rayonPropose = (duree: Duree, transports: Transport[]): number =>
 const VIERGE: Donnees = { depart: null, lettres: {} };
 
 const veloSeul = (transports: Transport[]) => transports.length > 0 && transports.every((t) => t === 'velo');
-export const minPropose = (transports: Transport[]): number => (veloSeul(transports) ? DISTANCE_MIN_VELO : DISTANCE_MIN_DEFAUT);
+/** Plusieurs transports : le plus petit minimum, pour n'en brider aucun. */
+export const minPropose = (transports: Transport[]): number =>
+  transports.length > 0 ? Math.min(...transports.map((t) => MIN_PAR_TRANSPORT[t])) : MIN_PAR_TRANSPORT.voiture;
 /** Rayon et distance minimale proposés suivent les transports, sauf si le joueur en a choisi d'autres. */
 export function changerTransports(r: Reglages, transports: Transport[]): Reglages {
   return {
