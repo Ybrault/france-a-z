@@ -142,3 +142,10 @@ it.each([
   expect(changerTransports(REGLAGES_DEFAUT, transports).minKm).toBe(km);
   expect(changerTransports({ ...REGLAGES_DEFAUT, minKm: 75 }, transports).minKm, 'choisie à la main').toBe(75);
 });
+
+it.each([
+  [['train'], 300], [['train', 'velo'], 300], [['voiture', 'train'], 150], [['voiture'], 150], [['moto'], 150], [['velo'], 75],
+] as [Reglages['transports'], number][])('rayon proposé le weekend en %j : %i km', (transports, km) => {
+  expect(changerTransports(REGLAGES_DEFAUT, transports).rayonKm).toBe(km);
+  expect(changerTransports({ ...REGLAGES_DEFAUT, rayonKm: 200 }, transports).rayonKm, 'choisi à la main').toBe(200);
+});

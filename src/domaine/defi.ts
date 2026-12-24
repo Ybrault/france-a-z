@@ -34,13 +34,16 @@ const MIN_PAR_TRANSPORT: Record<Transport, number> = { voiture: 50, moto: 25, tr
 export const POP_MAX_GRANDE_VILLE = 100000;
 export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: POP_MIN_DEFAUT, popMax: null, minKm: MIN_PAR_TRANSPORT.voiture };
 const RAYON_PAR_DUREE = { weekend: 150, semaine: 500, libre: 300 } as const;
+/** Au moins 100 km en train : 150 km de rayon ne laisseraient presque rien près des côtes. */
+const RAYON_EN_TRAIN = { weekend: 300, semaine: 500, libre: 300 } as const;
 const RAYON_A_VELO = { weekend: 75, semaine: 300, libre: 150 } as const;
-/** Rayon proposé d'office : plus court quand le vélo est le seul transport. */
+/** Rayon proposé d'office : plus court à vélo seul, plus long en train (avec ou sans vélo). */
 export const rayonPropose = (duree: Duree, transports: Transport[]): number =>
-  (veloSeul(transports) ? RAYON_A_VELO : RAYON_PAR_DUREE)[duree];
+  (veloSeul(transports) ? RAYON_A_VELO : enTrain(transports) ? RAYON_EN_TRAIN : RAYON_PAR_DUREE)[duree];
 const VIERGE: Donnees = { depart: null, lettres: {} };
 
 const veloSeul = (transports: Transport[]) => transports.length > 0 && transports.every((t) => t === 'velo');
+const enTrain = (transports: Transport[]) => transports.includes('train') && !transports.some((t) => t === 'voiture' || t === 'moto');
 /** Plusieurs transports : le plus petit minimum, pour n'en brider aucun. */
 export const minPropose = (transports: Transport[]): number =>
   transports.length > 0 ? Math.min(...transports.map((t) => MIN_PAR_TRANSPORT[t])) : MIN_PAR_TRANSPORT.voiture;
