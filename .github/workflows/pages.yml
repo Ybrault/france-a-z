@@ -28,6 +28,10 @@ jobs:
           # Code du compte GoatCounter (variable GOATCOUNTER du dépôt) ; vide : aucune statistique.
           VITE_GOATCOUNTER: ${{ vars.GOATCOUNTER }}
           VITE_BASE: ${{ vars.SITE_DOMAINE && '/' || format('/{0}/', github.event.repository.name) }}
+      # L'ancienne page reste en cache quelques minutes : ses fichiers doivent rester en ligne.
+      - run: npx tsx scripts/garder-anciens.ts "$SITE"
+        env:
+          SITE: ${{ vars.SITE_DOMAINE && format('https://{0}/', vars.SITE_DOMAINE) || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
       - if: ${{ vars.SITE_DOMAINE }}
         run: echo "${{ vars.SITE_DOMAINE }}" > dist/CNAME
       - uses: actions/upload-pages-artifact@v3
