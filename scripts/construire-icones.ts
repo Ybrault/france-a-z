@@ -4,44 +4,37 @@ import { chromium } from '@playwright/test';
 
 const police = readFileSync('node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2').toString('base64');
 
-// `marge` : part du dessin gardée au centre (les icônes « maskable » sont rognées par le système).
-const page_ = (taille: number, marge: number) => `<!doctype html><style>
+/** La France, A dans la Manche et Z en Méditerranée, sans cacher ni la Bretagne ni la Corse. */
+const contour = (JSON.parse(readFileSync('src/carte/departements.json', 'utf8')) as { d: string }[]).map((d) => d.d).join('');
+const lettre = (l: string, x: number, y: number, couleur: string, corps = 370) =>
+  `<text x="${x}" y="${y}" font-family="F" font-weight="850" font-size="${corps}" text-anchor="middle" fill="${couleur}" stroke="#1d2b53" stroke-width="40" stroke-linejoin="round" paint-order="stroke">${l}</text>`;
+const territoire = `<path transform="translate(196 150) scale(.79)" d="${contour}" fill="#fff9ee" stroke="#fff9ee" stroke-width="5" stroke-linejoin="round"/>`;
+const dessinAppli = `${territoire}${lettre('A', 196, 330, '#ffd23f')}${lettre('Z', 690, 1000, '#ff5a6e')}`;
+/** Onglet du navigateur (16 à 32 pixels) : lettres agrandies, sinon illisibles. */
+const dessinOnglet = `${territoire}${lettre('A', 240, 400, '#ffd23f', 490)}${lettre('Z', 665, 990, '#ff5a6e', 490)}`;
+const icone = (taille: number, dessin: string, { echelle = 1, arrondi = 0 } = {}) => `<!doctype html><style>
 @font-face { font-family: F; src: url(data:font/woff2;base64,${police}); font-weight: 100 900; }
-html, body { margin: 0; }
-.i { width: ${taille}px; height: ${taille}px; background: #1d2b53; display: grid; place-items: center; position: relative; overflow: hidden; }
-.a { font: 800 ${taille * 0.74 * marge}px/1 F; color: #fff9ee; transform: translateY(-4%); }
-.p { position: absolute; width: ${taille * 0.2 * marge}px; aspect-ratio: 1; border-radius: 50%; background: #de2f47; box-shadow: 0 0 0 ${taille * 0.035 * marge}px #ffd23f;
-     left: calc(50% + ${taille * 0.19 * marge}px); top: calc(50% - ${taille * 0.36 * marge}px); }
-</style><div class="i"><span class="a">A</span><span class="p"></span></div>`;
+body { margin: 0; } svg { display: block; }
+</style><svg width="${taille}" height="${taille}" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="${arrondi}" fill="#1d2b53"/>
+<g transform="translate(512 512) scale(${echelle}) translate(-512 -512)">${dessin}</g></svg>`;
 
 const navigateur = await chromium.launch();
-for (const [nom, taille, marge] of [['icone-192', 192, 1], ['icone-512', 512, 1], ['icone-masque-512', 512, 0.72], ['apple-touch-icon', 180, 0.9], ['favicon-48', 48, 1]] as const) {
-  const page = await navigateur.newPage({ viewport: { width: taille, height: taille } });
-  await page.setContent(page_(taille, marge));
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: `public/icones/${nom}.png` });
-  await page.close();
-}
-
-// Appli iOS : icône pleine (iOS arrondit lui-même les coins) et écran de lancement, clair et sombre.
-const CATALOGUE = 'ios/App/App/Assets.xcassets';
-const italique = readFileSync('node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2').toString('base64');
-const lancement = (fond: string, encre: string, rouge: string) => `<!doctype html><style>
-@font-face { font-family: F; src: url(data:font/woff2;base64,${police}); font-weight: 100 900; }
-@font-face { font-family: F; font-style: italic; src: url(data:font/woff2;base64,${italique}); font-weight: 100 900; }
-body { margin: 0; width: 2732px; height: 2732px; display: grid; place-items: center; background: ${fond}; color: ${encre}; font: 750 170px F; letter-spacing: -.02em; }
-i { color: ${rouge}; }
-</style><p>Abécé<i>détour</i></p>`;
-for (const [chemin, taille, html] of [
-  ['AppIcon.appiconset/AppIcon-512@2x', 1024, page_(1024, 0.9)],
-  ['Splash.imageset/lancement-clair', 2732, lancement('#fff9ee', '#1d2b53', '#de2f47')],
-  ['Splash.imageset/lancement-sombre', 2732, lancement('#0f1532', '#fff9ee', '#ff7b86')],
+for (const [nom, taille, html] of [
+  // Même dessin sous l'ancien nom : Google et les favoris le demandent encore.
+  ['favicon-48', 48, icone(48, dessinOnglet, { arrondi: 190 })],
+  ['onglet-48', 48, icone(48, dessinOnglet, { arrondi: 190 })],
+  ['onglet-96', 96, icone(96, dessinOnglet, { arrondi: 190 })],
+  ['icone-192', 192, icone(192, dessinAppli, { arrondi: 190 })],
+  ['icone-512', 512, icone(512, dessinAppli, { arrondi: 190 })],
+  // iOS arrondit lui-même ; Android rogne en rond la version « masque ».
+  ['apple-touch-icon', 180, icone(180, dessinAppli)],
+  ['icone-masque-512', 512, icone(512, dessinAppli, { echelle: 0.68 })],
 ] as const) {
   const page = await navigateur.newPage({ viewport: { width: taille, height: taille } });
   await page.setContent(html);
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: `${CATALOGUE}/${chemin}.png` });
+  await page.screenshot({ path: `public/icones/${nom}.png`, omitBackground: true });
   await page.close();
 }
 await navigateur.close();
-console.log('Icônes écrites dans public/icones et dans le projet iOS');
+console.log('Icônes écrites dans public/icones');

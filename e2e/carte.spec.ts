@@ -16,6 +16,7 @@ test('carte détaillée : la commune tirée est au centre de la carte', async ({
   await page.goto('/tirage');
   await expect(page.locator('.carte-locale--prete')).toBeVisible();
   await expect(page.locator('.carte-locale')).not.toContainText(/use |map|toggle/i); // MapLibre parle anglais par défaut
+  await expect(page.locator('.carte-locale [aria-label="Map"]')).toHaveCount(0);
   await expect(async () => {
     const carte = (await page.locator('.carte-locale').boundingBox())!;
     const punaise = (await page.locator('.carte-locale__punaise').boundingBox())!;

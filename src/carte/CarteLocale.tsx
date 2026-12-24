@@ -5,6 +5,7 @@ import './carte-locale.css';
 const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
 const TEXTES = {
+  'Map.Title': 'Carte détaillée de la commune',
   'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + molette pour zoomer sur la carte',
   'CooperativeGesturesHandler.MacHelpText': '⌘ + molette pour zoomer sur la carte',
   'CooperativeGesturesHandler.MobileHelpText': 'Deux doigts pour déplacer la carte',
