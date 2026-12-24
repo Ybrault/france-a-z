@@ -62,7 +62,7 @@ export function PageCommunes({ communes }: { communes: Commune[] }) {
         <a href="/" className="mentions__retour">Accueil</a>
         <p className="surtitre">ABCDétour</p>
         <h1>Communes à découvrir, de A à Z</h1>
-        <p>Lieux à voir, où manger, où dormir : une sélection de {nombre(communes.length)} communes de France, classées par lettre.</p>
+        <p>Lieux à voir, où manger, où dormir : une sélection de {nombre(communes.length)} communes de France, classées par lettre. Le tirage au sort, lui, pioche dans toutes les communes de France métropolitaine.</p>
         <nav className="communes__lettres" aria-label="Aller à une lettre">{presentes.map((l) => <a key={l} href={`#${l}`}>{l}</a>)}</nav>
         {presentes.map((l) => (
           <section key={l} id={l} aria-labelledby={`l-${l}`}>

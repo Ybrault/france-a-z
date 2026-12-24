@@ -6,6 +6,7 @@ import departements from '../carte/departements.json';
 import { communesAdmissibles, GARE_VELO_MAX_KM, parLaRoute, VELO_MAX_KM } from '../domaine/admissibles';
 import { changerTransports, distancePermise, POP_MAX_GRANDE_VILLE, rayonPermis, rayonPropose, useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
+import { raisonDuTri } from '../domaine/tri';
 import { peutRelancer, RELANCES_MAX, tirer } from '../domaine/tirage';
 import { LETTRES, type Commune, type Duree, type Reglages, type Transport } from '../domaine/types';
 import { chargerCommunes, chargerGares, type PointNomme } from '../donnees/charger';
@@ -53,7 +54,7 @@ export function Tirage() {
   const etat = lettre ? d.lettres[lettre] : undefined;
   const [reglages, setReglages] = useState<Reglages>(() => etat?.reglages ?? d.reglagesProposes());
   const [chargement, setChargement] = useState<Chargement | null>(null);
-  const [animation, setAnimation] = useState<{ admissibles: Commune[]; cercleKm: number | null } | null>(null);
+  const [animation, setAnimation] = useState<{ admissibles: Commune[]; total: number; tri: string; cercleKm: number | null } | null>(null);
   // Après chaque tirage, les boutons restent inertes un court instant : un double appui ne consomme pas deux relances.
   const [occupe, setOccupe] = useState(false);
   const liberation = useRef(0);
@@ -103,7 +104,10 @@ export function Tirage() {
     const tiree = tirer(admissibles.communes);
     prechargerFiche(tiree);
     compterEvenement(`Tirage : ${tiree.nom} (${tiree.dep})`);
-    const instantane = { admissibles: admissibles.communes, cercleKm: admissibles.rayonEffectifKm };
+    const instantane = {
+      admissibles: admissibles.communes, cercleKm: admissibles.rayonEffectifKm, total: donnees!.communes.length,
+      tri: raisonDuTri(reglagesActifs, admissibles.minEffectifKm, admissibles.rayonEffectifKm),
+    };
     if (etat?.commune) d.relancer(lettre, tiree, admissibles.rayonEffectifKm);
     else d.enregistrerTirage(lettre, tiree, reglages, admissibles.rayonEffectifKm);
     if (animationsReduites()) liberer();
@@ -266,7 +270,7 @@ export function Tirage() {
 
       {animation && tiree && (
         <AnimationTirage
-          lettre={lettre} depart={depart} resultat={tiree} admissibles={animation.admissibles} cercleKm={animation.cercleKm}
+          lettre={lettre} depart={depart} resultat={tiree} {...animation}
           onFin={() => { liberer(); setAnimation(null); }}
         />
       )}

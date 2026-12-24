@@ -139,6 +139,8 @@ it('avec animations : la séquence se joue, un appui la passe, un seul tirage co
   bouton.click();
   const passer = await screen.findByRole('button', { name: 'Passer l’animation' });
   expect(defi.getState().lettres.A!.relances).toBe(0);
+  // « 5 » puis « 1 000 habitants… » : deux lignes à l'écran, collées dans le texte brut.
+  expect(passer.textContent!.replace(/\s/g, ' ')).toContain('4 communes en lice sur 51 000 habitants ou plus · entre 50 et 150 km');
   // Un appui tombé juste après « Tirer » ne ferme pas le voile.
   await userEvent.click(passer);
   expect(screen.getByRole('button', { name: 'Passer l’animation' })).toHaveFocus();

@@ -19,8 +19,16 @@ it('« à » contracté avec l’article du nom', () => {
 it('ne garde que les communes assez remplies, les plus riches d’abord, dans la limite donnée', () => {
   const communes = [c('01001', 'A'), c('01002', 'B', 46, 90000), c('01003', 'C'), c('01004', 'D')];
   const fiches = new Map<string, FicheCompacte>([['01001', riche()], ['01002', riche()], ['01003', { ...riche(), i: undefined }], ['01004', riche(1)]]);
-  expect(choisir(communes, fiches, 10).map((x) => x.code)).toEqual(['01002', '01001']);
-  expect(choisir(communes, fiches, 1).map((x) => x.code)).toEqual(['01002']);
+  expect(choisir(communes, fiches, 10, 0).map((x) => x.code)).toEqual(['01002', '01001']);
+  expect(choisir(communes, fiches, 1, 0).map((x) => x.code)).toEqual(['01002']);
+});
+
+it('lettres rares : complétées avec les meilleures fiches restantes, jamais sans photo', () => {
+  const communes = [c('01001', 'Angles'), c('01002', 'Agen'), c('54001', 'Xures', 48, 91), c('54002', 'Xeuilley', 48, 959), c('54003', 'Xousse')];
+  const maigre: FicheCompacte = { ...riche(3), p: 'court', m: [], d: [] };
+  const fiches = new Map<string, FicheCompacte>([['01001', riche()], ['01002', riche()], ['54001', maigre], ['54002', maigre], ['54003', { ...maigre, i: undefined }]]);
+  expect(choisir(communes, fiches, 2, 2).map((x) => x.nom)).toEqual(['Angles', 'Agen', 'Xeuilley', 'Xures']);
+  expect(choisir(communes, fiches, 2, 1).map((x) => x.nom)).toEqual(['Angles', 'Agen', 'Xeuilley']);
 });
 
 it('communes voisines : les plus proches, jamais elle-même', () => {

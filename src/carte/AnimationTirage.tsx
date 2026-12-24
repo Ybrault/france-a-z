@@ -14,6 +14,10 @@ const FIN = 6500;
 export type Props = {
   lettre: Lettre;
   admissibles: Commune[];
+  /** Toutes les communes de la lettre, avant les réglages. */
+  total: number;
+  /** Pourquoi il en reste moins, en clair. */
+  tri: string;
   depart: Point;
   cercleKm: number | null;
   resultat: Commune;
@@ -23,7 +27,7 @@ export type Props = {
 const DELAI_PASSER_MS = 500;
 
 /** Séquence du tirage : la caméra cadre le rayon, le radar balaie, les noms défilent, la punaise tombe, plongée sur la commune. */
-export function AnimationTirage({ lettre, admissibles, depart, cercleKm, resultat, onFin }: Props) {
+export function AnimationTirage({ lettre, admissibles, total, tri, depart, cercleKm, resultat, onFin }: Props) {
   const [phase, setPhase] = useState<Phase>('pose');
   const [nom, setNom] = useState({ texte: '', n: 0 });
   const fin = useRef(onFin);
@@ -93,7 +97,10 @@ export function AnimationTirage({ lettre, admissibles, depart, cercleKm, resulta
       <span className="animation__nom" aria-hidden="true">
         {arrete ? <Lettres texte={resultat.nom} /> : <span key={nom.n} className="animation__roule">{nom.texte}</span>}
       </span>
-      <span className="animation__compte" aria-hidden="true">{admissibles.length.toLocaleString('fr-FR')} communes en lice</span>
+      <span className="animation__compte" aria-hidden="true">
+        {admissibles.length.toLocaleString('fr-FR')} {admissibles.length > 1 ? 'communes' : 'commune'} en lice{admissibles.length < total && ` sur ${total.toLocaleString('fr-FR')}`}
+        {admissibles.length < total && tri && <span className="animation__tri">{tri}</span>}
+      </span>
       <span className="animation__passer" aria-hidden="true">Touche pour passer</span>
     </button>
   );

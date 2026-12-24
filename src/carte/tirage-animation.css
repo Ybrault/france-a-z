@@ -61,7 +61,7 @@
 .animation[data-phase='plongee'] .animation__lettre { opacity: 0.25; }
 
 .animation__nom {
-  position: absolute; left: 0; right: 0; bottom: calc(6rem + env(safe-area-inset-bottom)); padding: 0 1.25rem; text-align: center;
+  position: absolute; left: 0; right: 0; bottom: calc(7.4rem + env(safe-area-inset-bottom)); padding: 0 1.25rem; text-align: center;
   font-family: var(--police-titre); font-weight: 600; font-size: clamp(1.8rem, 8vw, 3.4rem); line-height: 1.1; min-height: 1.2em;
   opacity: 0; transition: opacity 250ms ease, color 300ms ease; text-shadow: 0 2px 24px rgb(0 0 0 / 70%);
 }
@@ -75,6 +75,10 @@
 .animation__compte, .animation__passer {
   position: absolute; left: 0; right: 0; text-align: center; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
 }
-.animation__compte { bottom: calc(4rem + env(safe-area-inset-bottom)); color: var(--or-clair); opacity: 0; transition: opacity 400ms ease; }
+.animation__tri {
+  display: block; margin-top: 0.35rem; padding: 0 1.25rem; color: #fff; font-size: 0.85rem; line-height: 1.35;
+  letter-spacing: 0.01em; text-transform: none; text-wrap: balance;
+}
+.animation__compte { bottom: calc(3.1rem + env(safe-area-inset-bottom)); color: var(--or-clair); opacity: 0; transition: opacity 400ms ease; }
 .animation[data-phase='cercle'] .animation__compte, .animation[data-phase='defile'] .animation__compte { opacity: 0.9; }
 .animation__passer { bottom: calc(1.25rem + env(safe-area-inset-bottom)); opacity: 0.4; }
