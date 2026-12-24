@@ -56,15 +56,18 @@ for (const appli of [false, true]) {
     }, appli);
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [350, 360, 375, 384, 390, 393, 402, 420, 440, 487, 668, 768, 950, 1280]) {
+    // Le second nombre : bande réservée à droite (heure et batterie), comme sur l'iPhone Duo fermé.
+    const ecrans = [...[350, 360, 375, 384, 390, 393, 402, 420, 440, 487, 668, 768, 950, 1280].map((l) => [l, 0]), [440, 82], [458, 82], [466, 90], [487, 100], [668, 82]];
+    for (const [width, bande] of ecrans) {
       await page.setViewportSize({ width, height: 850 });
+      await page.evaluate((b) => document.documentElement.style.setProperty('--bord-droit', `${b}px`), bande);
       const lignes = () => page.locator('.accueil__promesse').evaluate((p) => {
         const zone = document.createRange();
         zone.setStart(p.firstChild!, 0);
         zone.setEnd(p.firstChild!, p.firstChild!.nodeValue!.indexOf('?') + 1);
         return zone.getClientRects().length;
       });
-      await expect.poll(lignes, { message: `${width} px` }).toBe(1);
+      await expect.poll(lignes, { message: `${width} px, bande de ${bande} px` }).toBe(1);
     }
   });
 }
