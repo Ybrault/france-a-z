@@ -15,6 +15,7 @@ test('carte détaillée : la commune tirée est au centre de la carte', async ({
   });
   await page.goto('/tirage');
   await expect(page.locator('.carte-locale--prete')).toBeVisible();
+  await expect(page.locator('.carte-locale')).not.toContainText(/use |map|toggle/i); // MapLibre parle anglais par défaut
   await expect(async () => {
     const carte = (await page.locator('.carte-locale').boundingBox())!;
     const punaise = (await page.locator('.carte-locale__punaise').boundingBox())!;
@@ -39,3 +40,20 @@ for (const [largeur, hauteur] of [[951, 669], [1024, 768], [1280, 720], [1440, 9
     }).toBe(true);
   });
 }
+
+test('punaise tout au nord : sa tête n’est pas coupée par le cadre de la carte', async ({ page }) => {
+  await simulerReseau(page);
+  await page.addInitScript(() => {
+    const commune = { code: '59183', nom: 'Dunkerque', lat: 51.035, lon: 2.377, pop: 86000, dep: '59' };
+    const reglages = { rayonKm: 600, duree: 'libre', transports: ['voiture'], minKm: 0 };
+    const D = { commune, ecartees: [], relances: 0, reglages, rayonEffectifKm: 600, faite: true };
+    localStorage.setItem('faz.defi', JSON.stringify({ version: 1, state: { depart: { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' }, lettres: { D } } }));
+  });
+  await page.goto('/alphabet');
+  const carte = page.locator('.alphabet__carte .carte');
+  const tete = (await carte.locator('.carte__punaise-corps').first().boundingBox())!;
+  const cadre = (await carte.boundingBox())!;
+  // Elle dépasse bien du cadre : la carte doit donc laisser voir ce qui déborde.
+  expect(tete.y).toBeLessThan(cadre.y);
+  await expect(carte).toHaveCSS('overflow', 'visible');
+});

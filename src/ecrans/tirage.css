@@ -11,7 +11,7 @@
   text-shadow: 0 2px 0 var(--creme); animation: lettre-pose 800ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards; transform-origin: left top;
 }
 @keyframes lettre-pose { from { opacity: 0; transform: translateY(20px) scale(0.7) rotate(-10deg); } to { opacity: 1; transform: none; } }
-.tirage__panneau { animation: apparait 700ms 120ms cubic-bezier(0.2, 1, 0.3, 1) both; }
+.tirage__panneau { animation: apparait 700ms 120ms cubic-bezier(0.2, 1, 0.3, 1) backwards; }
 .reglages__valeur { transition: transform 200ms cubic-bezier(0.2, 1.6, 0.4, 1); }
 .reglages__champ:active .reglages__valeur { transform: scale(1.12); }
 .pastille span { transition: background 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.2, 1.6, 0.4, 1); }
@@ -20,9 +20,9 @@
 @keyframes coche { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .tirage .carte__points path { animation: scintille-doux 1.8s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 250ms); }
 @keyframes scintille-doux { from { opacity: 0.3; } to { opacity: 0.75; } }
-.resultat__actions > * { animation: apparait 600ms cubic-bezier(0.2, 1, 0.3, 1) both; animation-delay: 700ms; }
+.resultat__actions > * { animation: apparait 600ms cubic-bezier(0.2, 1, 0.3, 1) backwards; animation-delay: 700ms; }
 .resultat__actions > *:nth-child(2) { animation-delay: 820ms; }
-.resultat__infos { animation: apparait 600ms 450ms cubic-bezier(0.2, 1, 0.3, 1) both; }
+.resultat__infos { animation: apparait 600ms 450ms cubic-bezier(0.2, 1, 0.3, 1) backwards; }
 
 .tirage__panneau { background: var(--papier); border-radius: 22px; padding: 1.25rem; box-shadow: var(--ombre); }
 
@@ -52,7 +52,7 @@
 .note { margin: 0; font-size: 0.95rem; color: var(--encre-douce); min-height: 1.5em; }
 .note strong { color: var(--encre); }
 
-.resultat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; animation: arrivee 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.resultat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; animation: arrivee 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes arrivee { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .resultat__nom { container-type: inline-size; font-size: clamp(2.2rem, 9vw, 3.6rem); overflow-wrap: anywhere; text-wrap: balance; }
 .resultat__infos { margin: 0; color: var(--encre-douce); }

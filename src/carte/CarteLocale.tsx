@@ -4,6 +4,13 @@ import './carte-locale.css';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
+const TEXTES = {
+  'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + molette pour zoomer sur la carte',
+  'CooperativeGesturesHandler.MacHelpText': '⌘ + molette pour zoomer sur la carte',
+  'CooperativeGesturesHandler.MobileHelpText': 'Deux doigts pour déplacer la carte',
+  'AttributionControl.ToggleAttribution': 'Afficher les sources de la carte',
+};
+
 /**
  * Carte détaillée de la commune (rues, relief, communes voisines), chargée à la demande.
  * Arrive en survol : part d'une vue large et descend sur la commune. Si le fond de carte ne répond pas, rien ne s'affiche.
@@ -28,6 +35,7 @@ export default function CarteLocale({ centre, libelle }: { centre: Point; libell
           pitch: reduit ? 0 : 20,
           attributionControl: { compact: true },
           cooperativeGestures: true,
+          locale: TEXTES,
         });
         carte = c;
         // Fond de carte injoignable : on reste sur la carte de France, sans bruit dans la console.

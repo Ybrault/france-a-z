@@ -8,7 +8,7 @@
 .alphabet__carte .carte { max-height: 50dvh; }
 
 .alphabet__grille { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.6rem; }
-.alphabet__grille li { animation: apparait 500ms cubic-bezier(0.2, 1, 0.3, 1) both; animation-delay: calc(var(--i) * 22ms); }
+.alphabet__grille li { animation: apparait 500ms cubic-bezier(0.2, 1, 0.3, 1) backwards; animation-delay: calc(var(--i) * 22ms); }
 .case {
   display: grid; align-content: center; justify-items: center; gap: 0.1rem; aspect-ratio: 1; padding: 0.4rem; border-radius: 18px; text-decoration: none; text-align: center;
   background: var(--papier); box-shadow: var(--ombre); transition: transform 180ms cubic-bezier(0.2, 1.6, 0.4, 1);

@@ -1,4 +1,6 @@
 .carte { display: block; width: 100%; height: auto; overflow: hidden; touch-action: manipulation; }
+/* Sans caméra, rien à couper : la tête d'une punaise posée tout au nord (Dunkerque) dépasse du cadre. */
+.accueil__carte .carte, .alphabet__carte .carte { overflow: visible; }
 .carte__plan { transform-origin: 0 0; transition: transform var(--duree-camera, 900ms) cubic-bezier(0.65, 0, 0.2, 1); will-change: transform; }
 
 .carte__departement {
