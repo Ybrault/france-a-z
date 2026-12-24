@@ -194,39 +194,34 @@ it('après le tirage, le focus va sur le nom de la commune', async () => {
   await waitFor(() => expect(within(statut).getByRole('heading')).toHaveFocus());
 });
 
-it('distance minimale : jamais moins de 50 km sans vélo, réglable jusqu’à zéro à vélo', async () => {
+it('distance minimale : 50 km d’office, réglable jusqu’à zéro quel que soit le transport', async () => {
   communesA = [...communesA, a('44009', 'Aigrefeuille', 15)];
   afficher();
   const curseur = screen.getByLabelText('Distance minimale');
-  fireEvent.change(curseur, { target: { value: '0' } });
   expect(curseur).toHaveAttribute('aria-valuetext', '50 km');
   expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
   expect(screen.getByText(/entre 50 et 150 km/)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
-  expect(curseur).toHaveAttribute('aria-valuetext', '50 km');
+  fireEvent.change(curseur, { target: { value: '1' } });
+  expect(curseur).toHaveAttribute('aria-valuetext', '10 km');
+  expect(await screen.findByText(/5 communes en A/)).toBeInTheDocument();
   fireEvent.change(curseur, { target: { value: '0' } });
   expect(curseur).toHaveAttribute('aria-valuetext', 'Aucune');
-  expect(await screen.findByText(/5 communes en A/)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
-  expect(curseur).toHaveAttribute('aria-valuetext', '50 km');
+  // Changer de transport ne touche pas à une distance choisie à la main.
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Moto' }));
+  expect(curseur).toHaveAttribute('aria-valuetext', 'Aucune');
 });
 
-it('rayon : à partir de 75 km sans vélo, 10 km à vélo', async () => {
+it('rayon : dès 10 km, même en voiture', async () => {
   afficher();
   const rayon = screen.getByLabelText('Rayon');
-  fireEvent.change(rayon, { target: { value: '0' } });
-  expect(rayon).toHaveAttribute('aria-valuetext', '75 km');
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
+  expect(rayon).toHaveAttribute('aria-valuetext', '150 km');
   fireEvent.change(rayon, { target: { value: '0' } });
   expect(rayon).toHaveAttribute('aria-valuetext', '10 km');
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
-  expect(rayon).toHaveAttribute('aria-valuetext', '75 km');
 });
 
-it('à vélo, rayon plus petit que la distance minimale : le site prévient qu’il la baisse', async () => {
+it('rayon plus petit que la distance minimale : le site prévient qu’il la baisse', async () => {
   communesA = [a('1', 'Abbaretz', 17), a('2', 'Ancenis', 18), a('3', 'Anetz', 19)];
   afficher();
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Vélo' }));
   fireEvent.change(screen.getByLabelText('Rayon'), { target: { value: '1' } });
   expect(await screen.findByText(/Distance minimale baissée à 10 km/)).toBeInTheDocument();
 });

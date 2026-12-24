@@ -4,7 +4,7 @@ import { AnimationTirage } from '../carte/AnimationTirage';
 import { CarteFrance, ECHELLE_VILLE } from '../carte/CarteFrance';
 import departements from '../carte/departements.json';
 import { communesAdmissibles, GARE_VELO_MAX_KM, parLaRoute, VELO_MAX_KM } from '../domaine/admissibles';
-import { changerTransports, distancePermise, POP_MAX_GRANDE_VILLE, rayonPermis, rayonPropose, useDefi } from '../domaine/defi';
+import { changerTransports, POP_MAX_GRANDE_VILLE, rayonPropose, useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
 import { raisonDuTri } from '../domaine/tri';
 import { peutRelancer, RELANCES_MAX, tirer } from '../domaine/tirage';
@@ -114,8 +114,6 @@ export function Tirage() {
     else setAnimation(instantane);
   }
 
-  const rayons = RAYONS.filter((km) => rayonPermis(km, reglages.transports));
-  const distancesMin = DISTANCES_MIN.filter((km) => distancePermise(km, reglages.transports));
   // Train et vélo sans voiture : c'est la gare d'arrivée qui compte, on dit laquelle et à quelle distance.
   const gare = etat?.commune && donnees && trainEtVelo(etat.reglages.transports) ? plusProche(etat.commune, donnees.gares) : null;
   const rang = LETTRES.indexOf(lettre) + 1;
@@ -180,10 +178,10 @@ export function Tirage() {
               <label htmlFor="rayon">Rayon</label>
               <output htmlFor="rayon" className="reglages__valeur">{libelleRayon(reglages.rayonKm)}</output>
               <input
-                id="rayon" type="range" min={0} max={rayons.length - 1} step={1}
-                value={Math.max(0, rayons.indexOf(reglages.rayonKm))}
+                id="rayon" type="range" min={0} max={RAYONS.length - 1} step={1}
+                value={Math.max(0, RAYONS.indexOf(reglages.rayonKm))}
                 aria-valuetext={libelleRayon(reglages.rayonKm)}
-                onChange={(e) => setReglages({ ...reglages, rayonKm: rayons[Number(e.target.value)] })}
+                onChange={(e) => setReglages({ ...reglages, rayonKm: RAYONS[Number(e.target.value)] })}
               />
             </div>
 
@@ -191,10 +189,10 @@ export function Tirage() {
               <label htmlFor="distance-min">Distance minimale</label>
               <output htmlFor="distance-min" className="reglages__valeur reglages__valeur--petite">{libelleMin(reglages.minKm ?? 0)}</output>
               <input
-                id="distance-min" type="range" min={0} max={distancesMin.length - 1} step={1}
-                value={Math.max(0, distancesMin.indexOf(reglages.minKm ?? 0))}
+                id="distance-min" type="range" min={0} max={DISTANCES_MIN.length - 1} step={1}
+                value={Math.max(0, DISTANCES_MIN.indexOf(reglages.minKm ?? 0))}
                 aria-valuetext={libelleMin(reglages.minKm ?? 0)}
-                onChange={(e) => setReglages({ ...reglages, minKm: distancesMin[Number(e.target.value)] })}
+                onChange={(e) => setReglages({ ...reglages, minKm: DISTANCES_MIN[Number(e.target.value)] })}
               />
             </div>
 

@@ -105,7 +105,7 @@ it('un défi commencé avant la distance minimale la reçoit pour les lettres su
   expect(d.getState().reglagesProposes()).toEqual({ ...reglages, minKm: 50 });
   d.getState().reinitialiser();
   d.getState().enregistrerTirage('A', commune, { ...reglages, minKm: 0 }, 80);
-  expect(d.getState().reglagesProposes().minKm, 'moins de 50 km réservé au vélo').toBe(50);
+  expect(d.getState().reglagesProposes().minKm, 'distance choisie à la main : gardée, même sans vélo').toBe(0);
   d.getState().reinitialiser();
   d.getState().enregistrerTirage('A', commune, { ...reglages, transports: ['train', 'velo'], minKm: 0 }, 80);
   expect(d.getState().reglagesProposes().minKm).toBe(0);
@@ -125,4 +125,11 @@ it('l’avion a été retiré : les lettres tirées avec lui sont gardées', () 
   const { lettres } = creerDefi().getState();
   expect(lettres.A).toMatchObject({ faite: true, reglages: { transports: ['train'] } });
   expect(lettres.B?.reglages.transports).toEqual(['voiture']);
+});
+
+it('une distance choisie sous 50 km en voiture est gardée pour la lettre suivante', () => {
+  const d = creerDefi();
+  d.getState().reinitialiser();
+  d.getState().enregistrerTirage('A', { code: '44001', nom: 'Abbaretz', lat: 47.5, lon: -1.5, pop: 2000, dep: '44' }, { rayonKm: 30, duree: 'weekend', transports: ['voiture'], minKm: 10 }, 30);
+  expect(d.getState().reglagesProposes()).toMatchObject({ rayonKm: 30, minKm: 10 });
 });

@@ -31,7 +31,6 @@ export type Defi = Donnees & {
 export const POP_MIN_DEFAUT = 1000;
 export const DISTANCE_MIN_DEFAUT = 50;
 const DISTANCE_MIN_VELO = 20;
-const RAYON_MIN_SANS_VELO = 75;
 export const POP_MAX_GRANDE_VILLE = 100000;
 export const REGLAGES_DEFAUT: Reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], popMin: POP_MIN_DEFAUT, popMax: null, minKm: DISTANCE_MIN_DEFAUT };
 const RAYON_PAR_DUREE = { weekend: 150, semaine: 500, libre: 300 } as const;
@@ -43,20 +42,13 @@ const VIERGE: Donnees = { depart: null, lettres: {} };
 
 const veloSeul = (transports: Transport[]) => transports.length > 0 && transports.every((t) => t === 'velo');
 export const minPropose = (transports: Transport[]): number => (veloSeul(transports) ? DISTANCE_MIN_VELO : DISTANCE_MIN_DEFAUT);
-/** Moins de 50 km du départ : seulement à vélo. */
-export const distancePermise = (minKm: number, transports: Transport[]) => transports.includes('velo') || minKm >= DISTANCE_MIN_DEFAUT;
-export const rayonPermis = (rayonKm: number | null, transports: Transport[]) => transports.includes('velo') || rayonKm === null || rayonKm >= RAYON_MIN_SANS_VELO;
-const ajuster = (r: Reglages): Reglages => {
-  const minKm = r.minKm ?? minPropose(r.transports);
-  return { ...r, minKm: distancePermise(minKm, r.transports) ? minKm : DISTANCE_MIN_DEFAUT, rayonKm: rayonPermis(r.rayonKm, r.transports) ? r.rayonKm : RAYON_MIN_SANS_VELO };
-};
 /** Rayon et distance minimale proposés suivent les transports, sauf si le joueur en a choisi d'autres. */
 export function changerTransports(r: Reglages, transports: Transport[]): Reglages {
-  return ajuster({
+  return {
     ...r, transports,
     rayonKm: r.rayonKm === rayonPropose(r.duree, r.transports) ? rayonPropose(r.duree, transports) : r.rayonKm,
     minKm: r.minKm === minPropose(r.transports) ? minPropose(transports) : r.minKm,
-  });
+  };
 }
 
 const estObjet = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -106,7 +98,9 @@ export function creerDefi(): StoreApi<Defi> {
           const tirees = LETTRES.filter((l) => get().lettres[l]?.commune);
           const derniere = tirees.at(-1);
           // Un défi commencé avant ce réglage le reçoit pour les lettres suivantes.
-          return derniere ? ajuster(get().lettres[derniere]!.reglages) : REGLAGES_DEFAUT;
+          if (!derniere) return REGLAGES_DEFAUT;
+          const { reglages } = get().lettres[derniere]!;
+          return { ...reglages, minKm: reglages.minKm ?? minPropose(reglages.transports) };
         },
         enregistrerTirage: (l, commune, reglages, rayonEffectifKm) => {
           if (get().lettres[l]?.commune) return; // déjà tirée : seules les relances changent la commune
