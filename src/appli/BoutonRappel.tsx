@@ -39,7 +39,7 @@ export function BoutonRappel() {
       <button type="button" role="switch" aria-checked={actif} className="bouton bouton--discret" onClick={() => void basculer()}>
         {actif ? 'Rappel du jeudi activé' : 'Me rappeler chaque jeudi soir'}
       </button>
-      {refuse && <p role="alert" className="note">Les notifications sont coupées. Active-les dans Réglages, Notifications, Abécédétour.</p>}
+      {refuse && <p role="alert" className="note">Les notifications sont coupées. Active-les dans Réglages, Notifications, ABCDétour.</p>}
     </div>
   );
 }

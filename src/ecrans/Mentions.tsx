@@ -18,7 +18,7 @@ export function Mentions() {
   return (
     <main className="mentions">
       <Link viewTransition to="/" className="mentions__retour">Accueil</Link>
-      <p className="surtitre">Abécédétour</p>
+      <p className="surtitre">ABCDétour</p>
       <h1>Mentions et sources</h1>
 
       <section aria-labelledby="m-sources">
@@ -56,7 +56,7 @@ export function Mentions() {
 
       <section aria-labelledby="m-site">
         <h2 id="m-site">Le site</h2>
-        <p>Abécédétour est un site personnel, non commercial. Hébergement : GitHub Pages, GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+        <p>ABCDétour est un site personnel, non commercial. Hébergement : GitHub Pages, GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
         <p>
           Le code est public : <a href="https://github.com/Ybrault/france-a-z" target="_blank" rel="noreferrer noopener">dépôt sur GitHub</a>. Une erreur dans une
           fiche ? Signale-la en y ouvrant un ticket.

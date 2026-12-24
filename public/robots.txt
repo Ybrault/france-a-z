@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://abecedetour.fr/sitemap.xml
+Sitemap: https://abcdetour.fr/sitemap.xml

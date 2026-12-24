@@ -43,7 +43,7 @@ export function Accueil() {
   return (
     <main className="accueil">
       <div className="accueil__texte cascade">
-        <p className="marque" translate="no">Abécé<b>détour</b></p>
+        <p className="marque" translate="no">ABC<b>Détour</b></p>
         <h1>
           <span className="accueil__ligne"><b>26</b> lettres.</span> <span className="accueil__ligne"><b>26</b> destinations.</span>{' '}
           <em>Découvre la France de A à Z.</em>

@@ -29,8 +29,8 @@ p { margin: 0; white-space: nowrap; } b, i.d { color: #de2f47; } svg { position:
 .m { font-size: 42px; font-weight: 750; } .h { font-size: 74px; font-weight: 700; line-height: 1.12; letter-spacing: -.02em; }
 .a { margin-top: 22px; font-size: 38px; font-style: italic; font-weight: 500; } .c { margin-top: 26px; font: 400 27px/1.5 I; color: #55608a; }
 .u { display: inline-block; margin-top: 34px; padding: 16px 34px; border-radius: 99px; background: #ffd23f; font-size: 32px; font-weight: 750; }
-</style><div class="t"><p class="m">Abécé<i class="d">détour</i></p><p class="h" style="margin-top:30px"><b>26</b> lettres.</p><p class="h"><b>26</b> destinations.</p>
-<p class="a">Découvre la France de A à Z.</p><p class="c">Une lettre, une commune tirée au sort.</p><p class="u">abecedetour.fr</p></div>
+</style><div class="t"><p class="m">ABC<i class="d">Détour</i></p><p class="h" style="margin-top:30px"><b>26</b> lettres.</p><p class="h"><b>26</b> destinations.</p>
+<p class="a">Découvre la France de A à Z.</p><p class="c">Une lettre, une commune tirée au sort.</p><p class="u">abcdetour.fr</p></div>
 <svg width="606" height="606" viewBox="0 -60 1000 1060">${departements.map((d, i) => `<path d="${d.d}" fill="${TEINTES[(i * 3) % 5]}" stroke="#1d2b53" stroke-opacity=".35" stroke-width="1.2"/>`).join('')}${poses.sort((a, b) => a.y - b.y).map(punaise).join('')}</svg></html>`;
 
 const navigateur = await chromium.launch();

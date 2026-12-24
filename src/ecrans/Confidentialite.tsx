@@ -10,9 +10,9 @@ export function Confidentialite() {
   return (
     <main className="mentions">
       <Link viewTransition to="/" className="mentions__retour">Accueil</Link>
-      <p className="surtitre">Abécédétour</p>
+      <p className="surtitre">ABCDétour</p>
       <h1>Confidentialité et aide</h1>
-      <p>Pour le site abecedetour.fr et l’application Abécédétour. Mise à jour : 23 décembre 2026.</p>
+      <p>Pour le site abcdetour.fr et l’application ABCDétour. Mise à jour : 24 décembre 2026.</p>
 
       <section aria-labelledby="c-garde">
         <h2 id="c-garde">Ce qui reste sur ton appareil</h2>

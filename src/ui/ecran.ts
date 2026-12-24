@@ -9,7 +9,7 @@ let premierAffichage = true;
  */
 export function useEcran(titre: string, focus = true) {
   useEffect(() => {
-    document.title = `${titre} · Abécédétour`;
+    document.title = `${titre} · ABCDétour`;
   }, [titre]);
   useEffect(() => {
     if (premierAffichage) {

@@ -8,7 +8,7 @@ export function CommentCaMarche() {
   return (
     <main className="mentions">
       <Link viewTransition to="/" className="mentions__retour">Accueil</Link>
-      <p className="surtitre">Abécédétour</p>
+      <p className="surtitre">ABCDétour</p>
       <h1>Comment ça marche</h1>
       <p>Une idée de week-end ou de vacances tirée au sort, une lettre après l’autre, partout en France.</p>
       {QUESTIONS.map(({ q, r }) => (

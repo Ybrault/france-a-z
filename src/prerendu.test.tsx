@@ -11,7 +11,7 @@ it('l’accueil est lisible sans JavaScript, avec une seule fois chaque balise i
   expect(d.querySelector('template')).toBeNull();
   expect(d.title).toContain('France de A à Z');
   for (const s of ['title', 'meta[name=description]', 'link[rel=canonical]', 'meta[property="og:title"]', 'meta[property="og:image"]']) expect(d.querySelectorAll(s), s).toHaveLength(1);
-  expect(d.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe('https://abecedetour.fr/');
+  expect(d.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe('https://abcdetour.fr/');
 });
 
 it('données structurées valides sur l’accueil et les questions', () => {
@@ -23,7 +23,7 @@ it('données structurées valides sur l’accueil et les questions', () => {
 it('les écrans personnels ne sont ni référencés ni dans le plan du site', () => {
   expect(lire(page('/alphabet')).querySelector('meta[name=robots]')?.getAttribute('content')).toBe('noindex');
   expect(planDuSite()).not.toContain('/alphabet');
-  expect(planDuSite()).toContain('<loc>https://abecedetour.fr/comment-ca-marche</loc>');
+  expect(planDuSite()).toContain('<loc>https://abcdetour.fr/comment-ca-marche</loc>');
 });
 
 const l = (nom: string, type: string) => ({ nom, type, lat: 46.4, lon: -1.4 });
@@ -37,14 +37,14 @@ it('page publique d’une commune : complète sans JavaScript, référencée, re
   const pages = pagesCommunes([angles], fiches, [{ lat: 46.5, lon: -1.4, nom: 'Gare de Luçon' }]);
   expect(pages.map((p) => p.chemin)).toEqual(['/communes', '/commune/angles-85004']);
   const d = lire(rendre(readFileSync('commune.html', 'utf8'), pages[1]));
-  expect(d.title).toBe('Que faire à Angles (Vendée) ? · Abécédétour');
+  expect(d.title).toBe('Que faire à Angles (Vendée) ? · ABCDétour');
   expect(d.querySelector('h1')?.textContent).toBe('Que faire à Angles ?');
   expect(d.body.textContent).not.toContain('Bientôt ici');
   for (const t of ['Tour <de> Moricq', 'Chez Paul', 'Hôtel du Marais', 'Gare de Luçon', '3 115 habitants']) expect(d.body.textContent!.replace(/[\u202f\u00a0]/g, ' ')).toContain(t);
   expect(d.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('https://upload.wikimedia.org/angles.jpg');
   expect(d.querySelector('meta[name=robots]')).toBeNull();
   expect(lire(rendre(readFileSync('commune.html', 'utf8'), pages[0])).querySelector('a[href="/commune/angles-85004"]')).not.toBeNull();
-  expect(planDuSite(pages)).toContain('https://abecedetour.fr/commune/angles-85004');
+  expect(planDuSite(pages)).toContain('https://abcdetour.fr/commune/angles-85004');
 });
 
 it('aucune commune assez remplie : aucune page créée', () => {

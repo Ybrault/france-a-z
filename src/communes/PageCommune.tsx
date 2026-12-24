@@ -9,7 +9,7 @@ import { adresse, aLaCommune } from './public';
 function Pied() {
   return (
     <footer className="pied">
-      <a href="/">Abécédétour</a>
+      <a href="/">ABCDétour</a>
       <a href="/communes">Communes de A à Z</a>
       <a href="/comment-ca-marche">Comment ça marche</a>
       <a href="/mentions">Mentions et sources</a>
@@ -60,7 +60,7 @@ export function PageCommunes({ communes }: { communes: Commune[] }) {
     <>
       <main className="mentions communes">
         <a href="/" className="mentions__retour">Accueil</a>
-        <p className="surtitre">Abécédétour</p>
+        <p className="surtitre">ABCDétour</p>
         <h1>Communes à découvrir, de A à Z</h1>
         <p>Lieux à voir, où manger, où dormir : une sélection de {nombre(communes.length)} communes de France, classées par lettre.</p>
         <nav className="communes__lettres" aria-label="Aller à une lettre">{presentes.map((l) => <a key={l} href={`#${l}`}>{l}</a>)}</nav>

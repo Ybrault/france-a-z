@@ -1,6 +1,6 @@
 {
-  "name": "Abécédétour",
-  "short_name": "Abécédétour",
+  "name": "ABCDétour",
+  "short_name": "ABCDétour",
   "description": "Découvre la France de A à Z : une commune tirée au sort pour chaque lettre.",
   "lang": "fr",
   "start_url": ".",

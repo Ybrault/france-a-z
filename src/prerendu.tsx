@@ -20,27 +20,27 @@ import { PiedDePage } from './ui/PiedDePage';
  */
 export type PageStatique = { chemin: string; fichier: string; titre: string; description: string; ecran?: ReactElement; donnees?: object; image?: string; autonome?: boolean; planDuSite: boolean };
 
-const SITE = 'https://abecedetour.fr';
+const SITE = 'https://abcdetour.fr';
 const ACCROCHE = 'Découvre la France de A à Z : une commune tirée au sort pour chaque lettre. Lieux à voir, où manger, où dormir : une idée de week-end gratuite et sans compte.';
 
 export const PAGES: PageStatique[] = [
   {
-    chemin: '/', fichier: 'index.html', titre: 'Abécédétour · visiter la France de A à Z au hasard', description: ACCROCHE, ecran: <Accueil />, planDuSite: true,
+    chemin: '/', fichier: 'index.html', titre: 'ABCDétour · visiter la France de A à Z au hasard', description: ACCROCHE, ecran: <Accueil />, planDuSite: true,
     donnees: {
-      '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Abécédétour', alternateName: ['Abecedetour', 'La France de A à Z'], url: `${SITE}/`, description: ACCROCHE,
+      '@context': 'https://schema.org', '@type': 'WebApplication', name: 'ABCDétour', alternateName: ['abcdetour', 'Abécédétour', 'La France de A à Z'], url: `${SITE}/`, description: ACCROCHE,
       applicationCategory: 'TravelApplication', operatingSystem: 'Tout navigateur web', inLanguage: 'fr', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
     },
   },
   {
-    chemin: '/comment-ca-marche', fichier: 'comment-ca-marche.html', titre: 'Comment ça marche · Abécédétour', ecran: <CommentCaMarche />, planDuSite: true,
-    description: 'Tirage au sort d’une commune par lettre, rayon, transport, relances : tout savoir sur Abécédétour pour visiter la France de A à Z.',
+    chemin: '/comment-ca-marche', fichier: 'comment-ca-marche.html', titre: 'Comment ça marche · ABCDétour', ecran: <CommentCaMarche />, planDuSite: true,
+    description: 'Tirage au sort d’une commune par lettre, rayon, transport, relances : tout savoir sur ABCDétour pour visiter la France de A à Z.',
     donnees: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: QUESTIONS.map(({ q, r }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
   },
-  { chemin: '/mentions', fichier: 'mentions.html', titre: 'Mentions et sources · Abécédétour', description: 'Sources des données, vie privée et informations sur Abécédétour.', ecran: <Mentions />, planDuSite: true },
-  { chemin: '/confidentialite', fichier: 'confidentialite.html', titre: 'Confidentialité et aide · Abécédétour', description: 'Données gardées sur ton appareil, autorisations, services contactés et assistance pour le site et l’application Abécédétour.', ecran: <Confidentialite />, planDuSite: true },
-  { chemin: '/depart', fichier: 'depart.html', titre: 'D’où pars-tu ? · Abécédétour', description: 'Choisis ton point de départ et tire au sort ta première commune en A.', planDuSite: true },
-  { chemin: '/tirage', fichier: 'tirage.html', titre: 'Tirage · Abécédétour', description: ACCROCHE, planDuSite: false },
-  { chemin: '/alphabet', fichier: 'alphabet.html', titre: 'Mon alphabet · Abécédétour', description: ACCROCHE, planDuSite: false },
+  { chemin: '/mentions', fichier: 'mentions.html', titre: 'Mentions et sources · ABCDétour', description: 'Sources des données, vie privée et informations sur ABCDétour.', ecran: <Mentions />, planDuSite: true },
+  { chemin: '/confidentialite', fichier: 'confidentialite.html', titre: 'Confidentialité et aide · ABCDétour', description: 'Données gardées sur ton appareil, autorisations, services contactés et assistance pour le site et l’application ABCDétour.', ecran: <Confidentialite />, planDuSite: true },
+  { chemin: '/depart', fichier: 'depart.html', titre: 'D’où pars-tu ? · ABCDétour', description: 'Choisis ton point de départ et tire au sort ta première commune en A.', planDuSite: true },
+  { chemin: '/tirage', fichier: 'tirage.html', titre: 'Tirage · ABCDétour', description: ACCROCHE, planDuSite: false },
+  { chemin: '/alphabet', fichier: 'alphabet.html', titre: 'Mon alphabet · ABCDétour', description: ACCROCHE, planDuSite: false },
 ];
 
 const echapper = (t: string) => t.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -77,7 +77,7 @@ export function pagesCommunes(communes: Commune[], fichiers: FichierFiches[], ga
   const retenues = choisir(communes, fiches, max);
   if (retenues.length === 0) return [];
   const liste: PageStatique = {
-    chemin: '/communes', fichier: 'communes.html', titre: 'Que visiter en France ? Communes de A à Z · Abécédétour', autonome: true, planDuSite: true, ecran: <PageCommunes communes={retenues} />,
+    chemin: '/communes', fichier: 'communes.html', titre: 'Que visiter en France ? Communes de A à Z · ABCDétour', autonome: true, planDuSite: true, ecran: <PageCommunes communes={retenues} />,
     description: 'Des communes de France classées de A à Z, avec les lieux à voir, où manger et où dormir. Trouve ta prochaine idée de week-end.',
   };
   return [liste, ...retenues.map((c): PageStatique => {
@@ -86,7 +86,7 @@ export function pagesCommunes(communes: Commune[], fichiers: FichierFiches[], ga
     const aVoir = fiche.aFaire.slice(0, 3).map((a) => a.titre).join(', ');
     return {
       chemin: adresse(c), fichier: `commune/${slug(c)}.html`, autonome: true, planDuSite: true, image: fiche.image?.url,
-      titre: `Que faire ${aLaCommune(c.nom)} (${departement}) ? · Abécédétour`,
+      titre: `Que faire ${aLaCommune(c.nom)} (${departement}) ? · ABCDétour`,
       description: `${c.nom}, ${departement} : ${aVoir}… Lieux à voir, où manger, où dormir et comment venir.`,
       ecran: <PageCommune commune={c} fiche={fiche} acces={{ gare: plusProche(c, gares) }} proches={voisines(c, retenues, 5)} />,
       donnees: {

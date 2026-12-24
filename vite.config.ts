@@ -18,7 +18,7 @@ export const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   `img-src 'self' data: blob: https://*.wikimedia.org${STATS}`,
-  `connect-src 'self'${APPLI ? ' https://abecedetour.fr' : ''} https://api-adresse.data.gouv.fr https://query.wikidata.org https://fr.wikipedia.org https://overpass-api.de https://tiles.openfreemap.org`,
+  `connect-src 'self'${APPLI ? ' https://abcdetour.fr' : ''} https://api-adresse.data.gouv.fr https://query.wikidata.org https://fr.wikipedia.org https://overpass-api.de https://tiles.openfreemap.org`,
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

@@ -4,7 +4,7 @@ import type { Commune, Lettre } from '../domaine/types';
 export const enAppli = () => import.meta.env.VITE_APPLI === 'oui';
 
 /** Les fiches pèsent trop lourd pour être embarquées : l'appli les lit sur le site, puis garde celles des communes tirées. */
-export const baseFiches = () => (enAppli() ? 'https://abecedetour.fr/' : import.meta.env.BASE_URL);
+export const baseFiches = () => (enAppli() ? 'https://abcdetour.fr/' : import.meta.env.BASE_URL);
 
 const THEME_NUIT = 'sombre';
 
@@ -42,7 +42,7 @@ export const textePartage = (lettre: Lettre, commune: Pick<Commune, 'nom'>, depa
 export async function partager(texte: string): Promise<void> {
   const { Share } = await import('@capacitor/share');
   // Fermer la feuille de partage sans choisir est signalé comme une erreur : rien à dire.
-  await Share.share({ text: texte, url: 'https://abecedetour.fr' }).catch(() => undefined);
+  await Share.share({ text: texte, url: 'https://abcdetour.fr' }).catch(() => undefined);
 }
 
 /** Position : l'autorisation est demandée au nom de l'appli, pas d'une page web. */

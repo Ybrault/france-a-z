@@ -1,4 +1,4 @@
-# Abécédétour
+# ABCDétour
 
 La France de A à Z, une commune tirée au sort par lettre.
 

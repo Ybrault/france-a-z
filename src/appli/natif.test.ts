@@ -27,7 +27,7 @@ describe('sur le site', () => {
 describe('dans l’appli', () => {
   it('lit les fiches sur le site en ligne', () => {
     vi.stubEnv('VITE_APPLI', 'oui');
-    expect(baseFiches()).toBe('https://abecedetour.fr/');
+    expect(baseFiches()).toBe('https://abcdetour.fr/');
   });
 
   it('fait sentir l’impact', async () => {
@@ -46,6 +46,6 @@ describe('dans l’appli', () => {
   it('partage la commune, jamais le point de départ, et accepte l’abandon', async () => {
     share.mockRejectedValue(new Error('Share canceled'));
     await expect(partager(textePartage('A', { nom: 'Auray' }, 'Morbihan'))).resolves.toBeUndefined();
-    expect(share).toHaveBeenCalledWith({ text: 'Ma lettre A : Auray (Morbihan). Et toi, où le hasard t’emmène ?', url: 'https://abecedetour.fr' });
+    expect(share).toHaveBeenCalledWith({ text: 'Ma lettre A : Auray (Morbihan). Et toi, où le hasard t’emmène ?', url: 'https://abcdetour.fr' });
   });
 });
