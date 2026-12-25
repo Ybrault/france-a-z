@@ -56,6 +56,7 @@ html[data-pli='livre'] .alphabet__entete { padding-right: 0; }
 html[data-pli='livre'] .depart > * { grid-column: 1; }
 html[data-pli='livre'] .depart__carte { grid-column: 2; grid-row: 1 / span 8; align-self: start; position: sticky; top: 3.5rem; opacity: 1; }
 html[data-pli='livre'] :is(.mentions, .fiche.page) { max-width: none; margin: 0; width: calc(var(--pli-debut) - var(--bord-gauche)); }
+html[data-pli='livre'] .badge-app-store { margin-left: calc((var(--pli-debut) - var(--bord-gauche) - 152px) / 2); }
 html[data-pli='livre'] .pied { width: calc(var(--pli-debut) - var(--bord-gauche)); }
 /* Le bouton du tirage reste sous le pouce pendant qu'on règle, sans défiler jusqu'en bas. */
 html[data-pli] .reglages__action { position: sticky; bottom: min(calc(1rem + env(safe-area-inset-bottom)), 2rem); z-index: 1; }

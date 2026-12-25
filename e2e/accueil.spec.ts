@@ -103,17 +103,19 @@ test('site : la vignette ne cache jamais la carte, quelle que soit la fenêtre',
 });
 
 for (const [largeur, hauteur] of [[320, 568], [390, 844], [768, 1024], [951, 669], [1280, 720], [1440, 900]] as const) {
-  test(`site à ${largeur} × ${hauteur} : le badge App Store est entier, à la bonne taille, sans toucher le bouton`, async ({ page }) => {
+  test(`site à ${largeur} × ${hauteur} : le badge App Store est entier et centré, juste au-dessus du pied de page`, async ({ page }) => {
     await ouvrir(page, largeur, hauteur, 0, 0, false, false);
     const lien = page.getByRole('link', { name: 'Télécharger ABCDétour dans l’App Store' });
     await expect(lien).toHaveAttribute('href', 'https://apps.apple.com/fr/app/id6851370643');
-    if (largeur >= 900) await expect(lien, 'visible sans défiler').toBeInViewport({ ratio: 1 });
     await lien.scrollIntoViewIfNeeded();
     const image = lien.locator('img');
-    expect(await image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), 'image chargée').toBe(true);
-    const [b, bouton] = [(await image.boundingBox())!, (await page.locator('.accueil .bouton').boundingBox())!];
+    await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { message: 'image chargée' }).toBe(true);
+    const [b, contenu, pied] = [(await image.boundingBox())!, (await page.locator('main').boundingBox())!, (await page.locator('.pied').boundingBox())!];
     expect(b.height).toBeGreaterThanOrEqual(40);
     expect(b.width / b.height, 'badge non déformé').toBeCloseTo(126.5 / 40, 1);
-    expect(b.y - (bouton.y + bouton.height), 'espace libre demandé par Apple').toBeGreaterThanOrEqual(12);
+    const ecran = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(Math.abs(b.x + b.width / 2 - ecran / 2), 'centré').toBeLessThanOrEqual(1);
+    expect(b.y - (contenu.y + contenu.height), 'sous le contenu').toBeGreaterThanOrEqual(12);
+    expect(pied.y - (b.y + b.height), 'au-dessus du pied de page').toBeGreaterThanOrEqual(0);
   });
 }

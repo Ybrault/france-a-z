@@ -4,7 +4,10 @@ import departements from '../carte/departements.json';
 import { distanceKm } from '../domaine/geo';
 import type { Commune, Point } from '../domaine/types';
 import type { PointNomme } from '../donnees/charger';
+import type { Office } from '../donnees/offices';
 import type { EnBref, Fiche, Lieu } from '../fiche/types';
+import { Itineraire } from '../ui/Itineraire';
+import { Offices } from './Offices';
 
 export const nombre = (n: number) => n.toLocaleString('fr-FR');
 export const nomDepartement = (code: string) => departements.find((d) => d.code === code)?.nom ?? code;
@@ -67,7 +70,7 @@ function BlocEnBref({ infos }: { infos: EnBref }) {
 }
 
 /** Contenu d'une fiche, sans état : partagé par la fiche du jeu et les pages publiques des communes. */
-export function RubriquesFiche({ fiche, commune, acces, partenaires = true }: { fiche: Fiche; commune: Commune; acces: Acces | null; partenaires?: boolean }) {
+export function RubriquesFiche({ fiche, commune, acces, offices = [], partenaires = true }: { fiche: Fiche; commune: Commune; acces: Acces | null; offices?: Office[]; partenaires?: boolean }) {
   const sansOsm = fiche.manquantes.includes('OpenStreetMap');
   return (
     <>
@@ -120,12 +123,18 @@ export function RubriquesFiche({ fiche, commune, acces, partenaires = true }: { 
         </Rubrique>
       )}
 
+      {offices.length > 0 && (
+        <Rubrique titre={offices.length > 1 ? 'Offices de tourisme' : offices[0].km ? 'Office de tourisme le plus proche' : 'Office de tourisme'}>
+          <Offices offices={offices} />
+        </Rubrique>
+      )}
+
       <Rubrique titre="S’y rendre">
         <ul className="liste-simple">
           {acces?.gare && <li><strong>Gare la plus proche</strong> · {acces.gare.nom}, à {nombre(Math.round(acces.gare.km))} km</li>}
         </ul>
         <div className="fiche__liens">
-          <a className="bouton bouton--discret" target="_blank" rel="noreferrer noopener" href={`https://www.google.com/maps/dir/?api=1&destination=${commune.lat},${commune.lon}`}>Itinéraire</a>
+          <Itineraire vers={commune} />
           <a className="bouton bouton--discret" target="_blank" rel="noreferrer noopener" href="https://www.sncf-connect.com/">Billets de train</a>
         </div>
       </Rubrique>
@@ -142,6 +151,7 @@ export function RubriquesFiche({ fiche, commune, acces, partenaires = true }: { 
           {fiche.sources.length === 0 ? 'aucune source disponible pour cette commune.' : fiche.sources.map((s, i) => (
             <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noreferrer noopener">{s.libelle}</a></span>
           ))}
+          {offices.length > 0 && <>, <a href="https://www.datatourisme.fr/" target="_blank" rel="noreferrer noopener">DATAtourisme (Licence Ouverte)</a></>}
           {fiche.image && <>. Photo : <a href={fiche.image.page} target="_blank" rel="noreferrer noopener">Wikimedia Commons</a></>}
         </p>
         <p>Vérifiée le {dateLongue(fiche.verifieeLe)}. Les horaires et l’ouverture des adresses sont à confirmer avant de partir.</p>

@@ -22,6 +22,7 @@ const complete: Fiche = {
 let reponse: Promise<Fiche>;
 vi.mock('../fiche/source', () => ({ sourceFiches: { obtenir: () => reponse } }));
 vi.mock('../donnees/charger', () => ({
+  chargerOffices: vi.fn(async () => [{ nom: 'Office d’Angles', lat: 46.4, lon: -1.4, adresse: '1 place du Champ de Foire', cp: '85750', ville: 'Angles', tel: '02 51 97 56 12', mail: 'accueil@office.fr', site: 'https://office.fr/' }]),
   chargerGares: vi.fn(async () => [{ lat: 46.42, lon: -1.4, nom: 'Gare proche' }, { lat: 48, lon: 2, nom: 'Gare lointaine' }]),
 }));
 
@@ -99,7 +100,17 @@ it('s’y rendre : gare la plus proche, sans aéroport, liens d’itinéraire', 
   const trajet = await screen.findByRole('region', { name: 'S’y rendre' });
   expect(await within(trajet).findByText(/Gare proche/)).toBeInTheDocument();
   expect(within(trajet).queryByText(/Aéroport/)).toBeNull();
-  expect(within(trajet).getByRole('link', { name: /Itinéraire/ })).toHaveAttribute('href', expect.stringContaining('46.4078'));
+  expect(within(trajet).getByText('Itinéraire')).toBeInTheDocument();
+  expect(within(trajet).getByText('Google Maps')).toHaveAttribute('href', expect.stringContaining('46.4078'));
+});
+
+it('office de tourisme : adresse, téléphone, e-mail et site utilisables d’un toucher', async () => {
+  afficher();
+  const bloc = await screen.findByRole('region', { name: 'Office de tourisme' });
+  expect(bloc).toHaveTextContent('1 place du Champ de Foire · 85750 Angles');
+  expect(within(bloc).getByRole('link', { name: '02 51 97 56 12' })).toHaveAttribute('href', 'tel:0251975612');
+  expect(within(bloc).getByRole('link', { name: 'accueil@office.fr' })).toHaveAttribute('href', 'mailto:accueil@office.fr');
+  expect(within(bloc).getByRole('link', { name: 'Site internet' })).toHaveAttribute('href', 'https://office.fr/');
 });
 
 it('emplacement partenaires présent', async () => {

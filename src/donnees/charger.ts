@@ -1,4 +1,5 @@
 import type { Commune, Lettre, Point, TupleCommune } from '../domaine/types';
+import { cheminOffices, officesDe, type FichierOffices, type Office } from './offices';
 
 const cache = new Map<string, Promise<unknown>>();
 
@@ -29,6 +30,8 @@ export function chargerCommunes(lettre: Lettre): Promise<Commune[]> {
 }
 
 export const chargerGares = (): Promise<PointNomme[]> => charger('gares.json', versPoints);
+
+export const chargerOffices = (c: Commune): Promise<Office[]> => charger(cheminOffices(c), (brut) => brut as FichierOffices).then((f) => officesDe(c.code, f));
 
 export function viderCache(): void {
   cache.clear();

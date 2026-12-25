@@ -43,6 +43,18 @@
 .en-bref dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .fiche__liens { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
 .fiche__liens .bouton { flex: 1 1 10rem; min-height: 2.9rem; font-size: 0.98rem; }
+.itineraire { flex: 1 1 10rem; }
+.itineraire .bouton { width: 100%; list-style: none; cursor: pointer; }
+.itineraire .bouton::-webkit-details-marker { display: none; }
+.itineraire .bouton::after { content: ''; width: 0.5rem; height: 0.5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 160ms ease; }
+.itineraire[open] { flex-basis: 100%; }
+.itineraire[open] .bouton::after { transform: translateY(2px) rotate(225deg); }
+.itineraire ul { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.6rem; }
+.itineraire li a { display: grid; place-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; border-radius: 0.9rem; background: var(--creme-fonce); color: var(--encre); font-weight: 600; text-align: center; text-decoration: none; }
+/* Roole Map n'existe que sur téléphone. */
+@media (hover: hover) and (pointer: fine) { .itineraire__telephone { display: none; } }
+.offices__contacts { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.offices__contacts a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; text-underline-offset: 4px; }
 .fiche__sources { font-size: 0.85rem; color: var(--encre-douce); padding: 0.5rem 0.25rem; display: grid; gap: 0.35rem; }
 .fiche__sources p { margin: 0; }
 .fiche__action {

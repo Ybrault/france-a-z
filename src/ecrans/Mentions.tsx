@@ -10,6 +10,7 @@ const SOURCES: { nom: string; url: string; usage: string }[] = [
   { nom: 'Wikipédia', url: 'https://fr.wikipedia.org/', usage: 'présentation des communes (CC BY-SA 4.0)' },
   { nom: 'Wikidata', url: 'https://www.wikidata.org/', usage: 'personnalités, tournages, jumelages et chiffres clés (CC0)' },
   { nom: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', usage: 'lieux à voir, restaurants, hébergements (© les contributeurs d’OpenStreetMap, ODbL)' },
+  { nom: 'DATAtourisme', url: 'https://www.datatourisme.fr/', usage: 'coordonnées des offices de tourisme (Licence Ouverte 2.0)' },
   { nom: 'OpenFreeMap', url: 'https://openfreemap.org/', usage: 'fond de carte détaillé (OpenMapTiles, données OpenStreetMap)' },
 ];
 

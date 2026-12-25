@@ -1,25 +1,28 @@
 import { distanceKm } from '../domaine/geo';
 import { lettreDeCommune } from '../domaine/lettre';
 import { LETTRES, type Commune } from '../domaine/types';
+import type { Office } from '../donnees/offices';
 import type { Fiche } from '../fiche/types';
 import { nombre, nomDepartement, RubriquesFiche, type Acces } from '../ecrans/Rubriques';
-import { APP_STORE } from '../ui/BadgeAppStore';
+import { BadgeAppStore } from '../ui/BadgeAppStore';
 import { adresse, aLaCommune } from './public';
 
 /** Pages publiques : du HTML seul, sans l'application. Les liens sont donc de vrais liens. */
 function Pied() {
   return (
+    <>
+    <BadgeAppStore />
     <footer className="pied">
       <a href="/">ABCDétour</a>
       <a href="/communes">Communes de A à Z</a>
       <a href="/comment-ca-marche">Comment ça marche</a>
       <a href="/mentions">Mentions et sources</a>
-      <a href={APP_STORE}>App iPhone</a>
     </footer>
+    </>
   );
 }
 
-export function PageCommune({ commune, fiche, acces, proches }: { commune: Commune; fiche: Fiche; acces: Acces | null; proches: Commune[] }) {
+export function PageCommune({ commune, fiche, acces, offices, proches }: { commune: Commune; fiche: Fiche; acces: Acces | null; offices?: Office[]; proches: Commune[] }) {
   const lettre = lettreDeCommune(commune.nom);
   return (
     <>
@@ -33,7 +36,7 @@ export function PageCommune({ commune, fiche, acces, proches }: { commune: Commu
           </div>
         </header>
         <div className="fiche__corps">
-          <RubriquesFiche fiche={fiche} commune={commune} acces={acces} partenaires={false} />
+          <RubriquesFiche fiche={fiche} commune={commune} acces={acces} offices={offices} partenaires={false} />
           {proches.length > 0 && (
             <section className="rubrique" aria-labelledby="r-proches">
               <h2 id="r-proches">À découvrir aussi</h2>

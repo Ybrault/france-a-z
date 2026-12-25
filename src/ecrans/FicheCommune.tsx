@@ -5,8 +5,9 @@ import { Sommaire } from '../appli/Sommaire';
 import { useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
 import { LETTRES } from '../domaine/types';
-import { chargerGares } from '../donnees/charger';
+import { chargerGares, chargerOffices } from '../donnees/charger';
 import { sourceFiches } from '../fiche/source';
+import type { Office } from '../donnees/offices';
 import type { Fiche } from '../fiche/types';
 import { compterEvenement } from '../ui/compteur';
 import { Lettres } from '../ui/Lettres';
@@ -30,6 +31,7 @@ export function FicheCommune() {
   const [essai, setEssai] = useState(0);
   const [imageCassee, setImageCassee] = useState<string | null>(null);
   const [trajet, setTrajet] = useState<(Acces & { code: string }) | null>(null);
+  const [accueil, setAccueil] = useState<{ code: string; offices: Office[] } | null>(null);
 
   useEffect(() => {
     if (!commune) return;
@@ -38,6 +40,7 @@ export function FicheCommune() {
     chargerGares()
       .then((gares) => actif && setTrajet({ code: commune.code, gare: plusProche(commune, gares) }))
       .catch(() => undefined);
+    chargerOffices(commune).then((offices) => actif && setAccueil({ code: commune.code, offices })).catch(() => undefined);
     return () => {
       actif = false;
     };
@@ -95,7 +98,7 @@ export function FicheCommune() {
               </p>
             )}
 
-            <RubriquesFiche fiche={fiche} commune={commune} acces={acces} />
+            <RubriquesFiche fiche={fiche} commune={commune} acces={acces} offices={accueil?.code === commune.code ? accueil.offices : []} />
           </div>
         )}
       </div>

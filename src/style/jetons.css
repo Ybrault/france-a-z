@@ -157,6 +157,10 @@ body { padding-left: var(--bord-gauche); padding-right: var(--bord-droit); }
 .marque { margin: 0; font-family: var(--police-titre); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.01em; line-height: 1; color: var(--encre); }
 .marque b { color: var(--punaise); font-style: italic; font-weight: 700; }
 
+/* Au-dessus du pied de page. Apple demande un espace libre d'au moins un quart de la hauteur du badge. */
+.badge-app-store { display: block; width: fit-content; margin: 1.5rem auto 0; line-height: 0; border-radius: 10px; }
+.badge-app-store img { height: 3rem; width: auto; }
+
 .pied { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; justify-content: center; align-items: center; padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); font-size: 0.9rem; color: var(--encre-douce); }
 .pied span { font-family: var(--police-titre); font-weight: 700; }
 .pied a { color: inherit; min-height: 2.75rem; display: inline-flex; align-items: center; text-underline-offset: 4px; }

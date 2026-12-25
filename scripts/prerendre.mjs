@@ -9,7 +9,8 @@ const tous = async (dossier) => Promise.all((await lister(dossier)).map(json));
 const points = async (fichier) => (await json(fichier)).map(([lat, lon, nom]) => ({ lat, lon, nom: nom ?? '' }));
 
 const communes = (await tous('communes')).flat().map(([code, nom, lat, lon, pop, dep]) => ({ code, nom, lat, lon, pop, dep }));
-const publiques = pagesCommunes(communes, await tous('fiches'), await points('gares.json'));
+const offices = new Map(await Promise.all((await lister('offices')).map(async (f) => [f.slice(8, -5), await json(f)])));
+const publiques = pagesCommunes(communes, await tous('fiches'), await points('gares.json'), offices);
 
 const [application, autonome] = await Promise.all(['dist/index.html', 'dist/commune.html'].map((f) => readFile(f, 'utf8')));
 await rm('dist/commune.html'); // simple modèle, produit par ce build
