@@ -58,7 +58,8 @@ html[data-pli='livre'] .depart__carte { grid-column: 2; grid-row: 1 / span 8; al
 html[data-pli='livre'] :is(.mentions, .fiche.page) { max-width: none; margin: 0; width: calc(var(--pli-debut) - var(--bord-gauche)); }
 html[data-pli='livre'] .pied { width: calc(var(--pli-debut) - var(--bord-gauche)); }
 /* Le bouton du tirage reste sous le pouce pendant qu'on règle, sans défiler jusqu'en bas. */
-html[data-pli] .reglages > .bouton { position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 1; }
+html[data-pli] .reglages__action { position: sticky; bottom: min(calc(1rem + env(safe-area-inset-bottom)), 2rem); z-index: 1; }
+html[data-pli] .reglages__action::before { display: block; }
 html[data-pli='livre'] .tirage__panneau { padding: 1.5rem; }
 html[data-pli='livre'] .reglages__valeur { font-size: 1.25rem; }
 html[data-pli='livre'] .reglages__champ label { letter-spacing: 0.06em; }

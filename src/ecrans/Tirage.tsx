@@ -260,9 +260,11 @@ export function Tirage() {
               )}
             </p>
 
-            <button type="submit" className="bouton" disabled={occupe || !admissibles || admissibles.communes.length === 0}>
-              Tirer ma commune en {lettre}
-            </button>
+            <div className="reglages__action">
+              <button type="submit" className="bouton" disabled={occupe || !admissibles || admissibles.communes.length === 0}>
+                Tirer ma commune en {lettre}
+              </button>
+            </div>
           </form>
         )}
       </section>

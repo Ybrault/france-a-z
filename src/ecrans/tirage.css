@@ -59,6 +59,11 @@
 .resultat__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
 .resultat__actions .bouton { flex: 1 1 12rem; }
 .reglages .bouton { width: 100%; }
+/* Bouton fixé en bas : les réglages qui défilent derrière lui s'effacent au lieu de dépasser dessous. */
+.reglages__action::before {
+  content: ''; display: none; position: absolute; z-index: -1; inset: -1.1rem -0.5rem -2rem; border-radius: 0 0 22px 22px;
+  background: linear-gradient(transparent, var(--papier) 1.1rem);
+}
 
 @media (min-width: 900px) {
   .tirage { grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 1fr); grid-template-rows: auto 1fr; column-gap: 2.5rem; align-items: center; }
@@ -77,5 +82,6 @@
 
 /* Écran large mais bas (petit portable, iPhone Duo à plat) : le bouton de tirage reste visible sans défiler. */
 @media (min-width: 900px) and (max-height: 850px) {
-  .reglages > .bouton { position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 1; }
+  .reglages__action { position: sticky; bottom: min(calc(1rem + env(safe-area-inset-bottom)), 2rem); z-index: 1; }
+  .reglages__action::before { display: block; }
 }

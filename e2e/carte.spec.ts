@@ -58,3 +58,15 @@ test('punaise tout au nord : sa tête n’est pas coupée par le cadre de la car
   expect(tete.y).toBeLessThan(cadre.y);
   await expect(carte).toHaveCSS('overflow', 'visible');
 });
+
+test('iPhone Duo ouvert : aucun réglage ne dépasse sous le bouton de tirage', async ({ page }) => {
+  await page.setViewportSize({ width: 951, height: 669 });
+  await page.addInitScript(() => localStorage.setItem('faz.defi', JSON.stringify({ state: { depart: { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' }, lettres: {} }, version: 1 })));
+  await page.goto('/tirage');
+  const bouton = page.getByRole('button', { name: /Tirer ma commune/ });
+  await expect(bouton).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => bouton.evaluate((b) => {
+    const r = b.getBoundingClientRect();
+    return [0.1, 0.5, 0.9].every((x) => document.elementFromPoint(r.left + r.width * x, (r.bottom + innerHeight) / 2)?.closest('.reglages__action'));
+  })).toBe(true);
+});
