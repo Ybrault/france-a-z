@@ -12,6 +12,9 @@
    Largeur utile = écran moins les bandes réservées (heure et batterie à droite sur l'iPhone Duo fermé). */
 .accueil__promesse { margin: 0; font-size: clamp(1rem, calc((100vw - var(--bord-gauche) - var(--bord-droit) - 2.5rem) / 19.5), 1.12rem); max-width: 46ch; color: var(--encre-douce); }
 .accueil .bouton { width: 100%; max-width: 24rem; }
+/* Apple demande un espace libre d'au moins un quart de la hauteur du badge. */
+.badge-app-store { display: block; padding: 0.35rem 0; line-height: 0; border-radius: 10px; }
+.badge-app-store img { height: 3rem; width: auto; }
 
 .accueil__etapes { margin: 0.75rem 0 0; padding: 0; list-style: none; counter-reset: etape; display: grid; gap: 1.1rem; }
 .accueil__etapes li { counter-increment: etape; position: relative; padding-left: 3.4rem; display: grid; gap: 0.15rem; min-height: 2.6rem; }
@@ -87,7 +90,9 @@
   html:not([data-pli]) .accueil__comme { display: none; }
   html:not([data-pli]) .accueil__vitrine ul { grid-column: 2; margin: 0; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0 1rem; justify-content: space-between; }
   html:not([data-pli]) .accueil .bouton { order: 2; max-width: none; margin-top: 1rem; position: sticky; bottom: calc(max(1rem, var(--bord-bas)) + 0.25rem); z-index: 2; flex: none; }
-  html:not([data-pli]) .accueil__promesse { order: 3; margin-top: 3.5rem; }
+  html:not([data-pli]) .accueil .badge-app-store { order: 3; margin-top: 1.25rem; align-self: center; }
+  html:not([data-pli]) .accueil__promesse { order: 3; margin-top: 2.25rem; }
+  html.appli:not([data-pli]) .accueil__promesse { margin-top: 3.5rem; }
   html:not([data-pli]) .accueil__etapes { order: 4; margin-top: 2rem; }
 }
 

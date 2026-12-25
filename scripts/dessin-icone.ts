@@ -63,3 +63,7 @@ export const dessinSimple = `<g transform="translate(512 512) scale(1.17) transl
 /** Une seule couleur, pour les icônes que le téléphone teinte lui-même. */
 export const dessinMono = (couleur: string) => `${masque('creux', `<rect width="1024" height="1024" fill="#fff"/><g transform="${ROUTE}">${route('#fff', '#000')}${abc('#000')}<g>${punaise(1.1, '#000', '#000')}</g></g>`)}
 <g mask="url(#creux)"><g transform="${ROUTE}">${route(couleur, couleur, 100, 0)}</g></g><g transform="${ROUTE}">${masque('trou', `<rect width="1024" height="1024" fill="#fff"/><circle cx="776" cy="284" r="44" fill="#000"/>`)}<g mask="url(#trou)"><g transform="translate(776 480) scale(1.1)"><path d="M0 0C-24 -60 -92 -104 -92 -178A92 92 0 0 1 92 -178C92 -104 24 -60 0 0Z" fill="${couleur}"/></g></g></g>`;
+
+/** Style « teinté » ou « transparent » d'iOS : dessin clair sur fond noir, que le téléphone colore et rend translucide. */
+export const dessinTeinte = `<path transform="${CARTE}" d="${contour}" fill="#4a4a4a" stroke="#4a4a4a" stroke-width="4" stroke-linejoin="round"/>
+<g transform="${ROUTE}">${route('#000', '#000', 100, 26)}</g>${dessinMono('#fff')}`;

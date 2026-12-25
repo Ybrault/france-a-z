@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/prerendu.tsx --outDir node_modules/.prerendu --logLevel warn && NODE_ENV=production node scripts/prerendre.mjs",
-    "build:appli": "tsc -b && VITE_APPLI=oui VITE_BASE=/ VITE_GOATCOUNTER= vite build --outDir dist-appli && rm -rf dist-appli/donnees/fiches dist-appli/robots.txt",
+    "build:appli": "tsc -b && VITE_APPLI=oui VITE_BASE=/ VITE_GOATCOUNTER= vite build --outDir dist-appli && rm -rf dist-appli/badges dist-appli/donnees/fiches dist-appli/robots.txt",
     "ios": "npm run build:appli && cap sync ios",
     "preview": "vite preview",
     "test": "vitest run",

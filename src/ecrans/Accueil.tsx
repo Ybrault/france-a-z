@@ -4,6 +4,7 @@ import { useDefi } from '../domaine/defi';
 import { sansArticle } from '../domaine/lettre';
 import { LETTRES } from '../domaine/types';
 import vitrine from '../donnees/vitrine.json';
+import { BadgeAppStore } from '../ui/BadgeAppStore';
 import { animationsReduites } from '../ui/mouvement';
 import './accueil.css';
 import { useEcran } from '../ui/ecran';
@@ -59,6 +60,7 @@ export function Accueil() {
         ) : (
           <Link viewTransition className="bouton" to={depart ? '/tirage' : '/depart'}>Commencer mon alphabet</Link>
         )}
+        <BadgeAppStore />
       </div>
 
       {/* Démonstration du principe : une lettre, des communes qui commencent par elle. Décorative pour les lecteurs d'écran. */}

@@ -3,6 +3,7 @@ import { lettreDeCommune } from '../domaine/lettre';
 import { LETTRES, type Commune } from '../domaine/types';
 import type { Fiche } from '../fiche/types';
 import { nombre, nomDepartement, RubriquesFiche, type Acces } from '../ecrans/Rubriques';
+import { APP_STORE } from '../ui/BadgeAppStore';
 import { adresse, aLaCommune } from './public';
 
 /** Pages publiques : du HTML seul, sans l'application. Les liens sont donc de vrais liens. */
@@ -13,6 +14,7 @@ function Pied() {
       <a href="/communes">Communes de A à Z</a>
       <a href="/comment-ca-marche">Comment ça marche</a>
       <a href="/mentions">Mentions et sources</a>
+      <a href={APP_STORE}>App iPhone</a>
     </footer>
   );
 }
