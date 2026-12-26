@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { AnimationTirage } from '../carte/AnimationTirage';
 import { CarteFrance, ECHELLE_VILLE } from '../carte/CarteFrance';
 import departements from '../carte/departements.json';
@@ -42,9 +42,21 @@ function Compteur({ valeur }: { valeur: number }) {
   return <>{nombre(useCompteur(valeur))}</>;
 }
 
+/** Le départ se change d'ici : c'est l'écran où l'on revient à chaque lettre. Les réglages en cours suivent l'aller-retour. */
+function LigneDepart({ libelle, etat }: { libelle: string; etat?: ReglagesEnCours }) {
+  return (
+    <Link viewTransition to="/depart" state={etat} className="ligne-depart">
+      <span className="ligne-depart__etiquette">Départ</span>{' '}
+      <span className="ligne-depart__lieu">{libelle}</span>{' '}
+      <span className="ligne-depart__changer">Changer</span>
+    </Link>
+  );
+}
+
 const PAUSE_APRES_TIRAGE_MS = 600;
 
 type Donnees = { communes: Commune[]; gares: PointNomme[] };
+type ReglagesEnCours = { lettre: string; reglages: Reglages };
 type Chargement = { lettre: string; donnees?: Donnees; erreur?: true };
 
 export function Tirage() {
@@ -52,7 +64,11 @@ export function Tirage() {
   const lettre = d.lettreCourante();
   useEcran(lettre ? `Lettre ${lettre}` : 'Tirage');
   const etat = lettre ? d.lettres[lettre] : undefined;
-  const [reglages, setReglages] = useState<Reglages>(() => etat?.reglages ?? d.reglagesProposes());
+  const enCours = useLocation().state as ReglagesEnCours | null;
+  const [reglages, setReglages] = useState<Reglages>(() => {
+    if (etat) return etat.reglages;
+    return enCours?.lettre === lettre && enCours?.reglages ? enCours.reglages : d.reglagesProposes();
+  });
   const [chargement, setChargement] = useState<Chargement | null>(null);
   const [animation, setAnimation] = useState<{ admissibles: Commune[]; total: number; tri: string; cercleKm: number | null } | null>(null);
   // Après chaque tirage, les boutons restent inertes un court instant : un double appui ne consomme pas deux relances.
@@ -172,9 +188,11 @@ export function Tirage() {
                 </button>
               )}
             </div>
+            <LigneDepart libelle={depart.libelle} />
           </div>
         ) : (
           <form className="reglages" onSubmit={(e) => { e.preventDefault(); lancer(); }}>
+            <LigneDepart libelle={depart.libelle} etat={{ lettre, reglages }} />
             <div className="reglages__champ">
               <label htmlFor="rayon">Rayon</label>
               <output htmlFor="rayon" className="reglages__valeur">{libelleRayon(reglages.rayonKm)}</output>

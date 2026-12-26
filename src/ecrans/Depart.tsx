@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { enAppli, position } from '../appli/natif';
 import { CarteFrance } from '../carte/CarteFrance';
 import { useDefi } from '../domaine/defi';
@@ -12,6 +12,8 @@ export function Depart() {
   const definirDepart = useDefi((d) => d.definirDepart);
   const actuel = useDefi((d) => d.depart);
   const aller = useNavigate();
+  // Réglages en cours sur l'écran de tirage : rendus tels quels au retour.
+  const { state: enCours } = useLocation();
   const id = useId();
   const [saisie, setSaisie] = useState('');
   const [resultats, setResultats] = useState<{ pour: string; lieux: Lieu[] } | null>(null);
@@ -43,7 +45,7 @@ export function Depart() {
 
   function choisir(lieu: Lieu) {
     definirDepart(lieu);
-    aller('/tirage', { viewTransition: true });
+    aller('/tirage', { viewTransition: true, state: enCours });
   }
 
   function localiser() {
@@ -75,11 +77,18 @@ export function Depart() {
       <h1>D’où pars-tu ?</h1>
       <p className="depart__intro">Les distances sont calculées à vol d’oiseau depuis ce point. Tu pourras le changer plus tard.</p>
 
+      {actuel && (
+        <div className="depart__actuel">
+          <p>Départ actuel : <strong>{actuel.libelle}</strong></p>
+          <Link viewTransition to="/tirage" state={enCours}>Garder ce départ</Link>
+        </div>
+      )}
+
       <div className="depart__recherche">
         <label htmlFor={id} className="visuellement-cache">Ville ou adresse de départ</label>
         <input
           id={id} role="combobox" type="search" autoComplete="off" autoFocus={!enAppli()} enterKeyHint="search"
-          placeholder={actuel ? actuel.libelle : 'Nantes, 12 rue de la Paix…'}
+          placeholder="Nantes, 12 rue de la Paix…"
           aria-expanded={lieux.length > 0} aria-controls={`${id}-liste`} aria-autocomplete="list"
           aria-activedescendant={actif >= 0 ? `${id}-${actif}` : undefined}
           value={saisie}

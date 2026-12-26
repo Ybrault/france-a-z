@@ -265,3 +265,20 @@ it('sans distance minimale, la ville de départ ne sort jamais', async () => {
   fireEvent.change(screen.getByLabelText('Distance minimale'), { target: { value: '0' } });
   expect(await screen.findByText(/3 communes en A/)).toBeInTheDocument();
 });
+
+describe('changer de point de départ', () => {
+  it('possible depuis les réglages', async () => {
+    defi.getState().definirDepart({ ...nantes, libelle: 'ma position' });
+    afficher();
+    const lien = screen.getByRole('link', { name: 'Départ ma position Changer' });
+    await userEvent.click(lien);
+    expect(screen.getByRole('heading', { name: 'Écran départ' })).toBeInTheDocument();
+  });
+
+  it('possible aussi une fois la commune tirée', async () => {
+    afficher();
+    await userEvent.click(await tirer());
+    await screen.findByRole('status');
+    expect(screen.getByRole('link', { name: 'Départ Nantes Changer' })).toHaveAttribute('href', '/depart');
+  });
+});

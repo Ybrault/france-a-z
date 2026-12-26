@@ -12,3 +12,6 @@
 .depart__liste li[aria-selected='true'], .depart__liste li:hover { background: var(--creme-fonce); }
 .depart__alerte { margin: 0; padding: 0.9rem 1.1rem; border-radius: var(--rayon); background: var(--alerte-fond); color: var(--alerte-texte); }
 .depart__carte { opacity: 0.55; margin-top: 0.5rem; }
+.depart__actuel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
+.depart__actuel p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.depart__actuel a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-underline-offset: 4px; }

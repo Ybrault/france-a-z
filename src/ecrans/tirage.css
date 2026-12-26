@@ -90,3 +90,12 @@
   .reglages__action { position: sticky; bottom: min(calc(1rem + env(safe-area-inset-bottom)), 2rem); z-index: 1; }
   .reglages__action::before { display: block; }
 }
+
+/* Point de départ : toute la ligne se touche, une longue adresse se coupe avant « Changer ». */
+.ligne-depart { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; min-height: 2.9rem; color: var(--encre); text-decoration: none; }
+.ligne-depart__etiquette { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--encre-douce); }
+.ligne-depart__lieu { display: block; font-weight: 600; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ligne-depart__lieu::first-letter { text-transform: uppercase; }
+.ligne-depart__changer { padding: 0.45rem 0.9rem; border-radius: 999px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--encre) 32%, transparent); font-size: 0.9rem; font-weight: 600; }
+.ligne-depart:hover .ligne-depart__changer { background: var(--creme-fonce); }
+.resultat .ligne-depart { margin-top: 0.25rem; }

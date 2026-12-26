@@ -88,3 +88,22 @@ it('Entrée pendant une recherche en cours : ne valide pas une suggestion périm
   expect(defi.getState().depart).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Écran tirage' })).toBeNull();
 });
+
+it('départ déjà choisi : il est rappelé hors du champ, qui reste vide, et on peut le garder ou en changer', async () => {
+  defi.getState().definirDepart({ libelle: 'ma position', lat: 48.85, lon: 2.35 });
+  afficher();
+  const champ = screen.getByRole('combobox');
+  expect(champ).toHaveValue('');
+  expect(champ).not.toHaveAttribute('placeholder', 'ma position');
+  expect(screen.getByText(/Départ actuel/)).toHaveTextContent('ma position');
+  expect(screen.getByRole('link', { name: 'Garder ce départ' })).toHaveAttribute('href', '/tirage');
+  await userEvent.type(champ, 'Nant');
+  await userEvent.click(await screen.findByRole('option', { name: 'Nantes' }));
+  expect(defi.getState().depart?.libelle).toBe('Nantes');
+});
+
+it('premier choix : aucun départ actuel affiché', () => {
+  afficher();
+  expect(screen.queryByText(/Départ actuel/)).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Garder ce départ' })).toBeNull();
+});
