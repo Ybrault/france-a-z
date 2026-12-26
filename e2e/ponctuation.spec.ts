@@ -8,7 +8,7 @@ const PAGES = ['/', '/depart', '/tirage', '/alphabet', '/fiche/44001', '/comment
 test.use({ reducedMotion: 'reduce' });
 
 for (const appli of [false, true]) {
-  test(`${appli ? 'appli' : 'site'} : aucune ligne ne commence par « ? », « : », « ! » ou « » »`, async ({ page }) => {
+  test(`${appli ? 'appli' : 'site'} : aucune ligne ne commence par « ? », « : », « ! », « » » ou une unité`, async ({ page }) => {
     await simulerReseau(page);
     await page.addInitScript((appli) => {
       if (appli) document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('appli'));
@@ -32,9 +32,17 @@ for (const appli of [false, true]) {
             zone.setEnd(n, i + 1);
             return zone.getClientRects()[0];
           };
+          let precedent: Node | null = null;
           for (let n = textes.nextNode(); n; n = textes.nextNode()) {
             const t = n.nodeValue!;
             if (n.parentElement!.closest('script, style, svg')) continue;
+            // Un nombre et son unité ne se séparent pas, même écrits dans deux nœuds de texte (« 666 / km »).
+            const fin = precedent?.nodeValue ?? '';
+            if (precedent && /\d$/.test(fin) && /^[ \u00a0]km(?!\p{L})/u.test(t)) {
+              const [nombre, unite] = [rang(precedent, fin.length - 1), rang(n, 1)];
+              if (nombre && unite && unite.top > nombre.bottom - 2) liste.push(`${fin}${t.slice(0, 6)}`);
+            }
+            precedent = n;
             for (const m of t.matchAll(/(\S)[ \u00a0\u202f]([?!:;»·])/g)) {
               const [avant, signe] = [rang(n, m.index), rang(n, m.index + 2)];
               if (avant && signe && signe.top > avant.bottom - 2) liste.push(t.slice(Math.max(0, m.index - 25), m.index + 4));

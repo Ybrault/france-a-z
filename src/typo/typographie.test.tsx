@@ -22,3 +22,8 @@ it('s’applique à tout texte affiché, même coupé par une variable, sans cha
   const { container } = render(<p title="Où ?">Que faire à {nom} ? <b>« {nom} »</b></p>);
   expect(container.innerHTML.replaceAll('&nbsp;', '~')).toBe('<p title="Où ?">Que faire à Angles~? <b>«~Angles~»</b></p>');
 });
+
+it('un nombre calculé reste sur la même ligne que son unité', () => {
+  const { container } = render(<p>240 habitants · {666} km de Paris, <b>{12}</b> min</p>);
+  expect(container.textContent!.replaceAll('\u00a0', '~')).toBe('240 habitants~· 666~km de Paris, 12~min');
+});
