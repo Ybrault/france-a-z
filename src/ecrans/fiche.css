@@ -1,6 +1,6 @@
 .fiche { max-width: 46rem; margin: 0 auto; padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
-.fiche.page { display: grid; gap: 1rem; padding-top: 3rem; }
-.fiche__entete { position: relative; padding: max(1rem, env(safe-area-inset-top)) 1.25rem 1.25rem; overflow: hidden; }
+.fiche.page { display: grid; gap: 1rem; padding-top: var(--sous-barre); }
+.fiche__entete { position: relative; padding: var(--sous-barre) 1.25rem 1.25rem; overflow: hidden; }
 @media (max-width: 899px) {
   .fiche__entete { margin-left: calc(-1 * var(--bord-gauche)); margin-right: calc(-1 * var(--bord-droit)); padding-left: calc(1.25rem + var(--bord-gauche)); padding-right: calc(1.25rem + var(--bord-droit)); }
 }
@@ -9,7 +9,7 @@
 @keyframes zoom-lent { from { transform: scale(1.12); } to { transform: scale(1); } }
 .fiche__entete--image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 15%) 0%, rgb(0 0 0 / 72%) 100%); }
 .fiche__titre { position: relative; z-index: 1; display: grid; gap: 0.35rem; width: 100%; }
-.fiche__retour { font-size: 0.9rem; font-weight: 600; min-height: 2.75rem; display: inline-flex; align-items: center; justify-self: start; text-underline-offset: 4px; }
+.fiche--publique .fiche__entete { padding-top: max(1rem, env(safe-area-inset-top)); }
 .fiche__lettre { margin: 0 0 -0.12em; padding: 0.05em 0.2em 0.12em 0.02em; justify-self: start; font-family: var(--police-titre); font-weight: 700; font-style: italic; font-size: 4.5rem; line-height: 0.8; color: var(--accent-2); }
 .fiche h1 { container-type: inline-size; font-size: clamp(2.6rem, 11vw, 4.5rem); }
 .fiche__infos { margin: 0; opacity: 0.9; }

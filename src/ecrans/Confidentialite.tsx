@@ -9,8 +9,6 @@ export function Confidentialite() {
   useEcran('Confidentialité et aide');
   return (
     <main className="mentions">
-      <Link viewTransition to="/" className="mentions__retour">Accueil</Link>
-      <p className="surtitre">ABCDétour</p>
       <h1>Confidentialité et aide</h1>
       <p>Pour le site abcdetour.fr et l’application ABCDétour. Mise à jour : 24 décembre 2026.</p>
 
@@ -23,7 +21,7 @@ export function Confidentialite() {
         <h2 id="c-autorisations">Les autorisations</h2>
         <ul>
           <li>Position : demandée seulement si tu appuies sur « Utiliser ma position ». Elle fixe ton point de départ et ne quitte pas ton appareil. Tu peux saisir une ville à la place.</li>
-          <li>Notifications, dans l’application : seulement si tu actives le rappel du jeudi soir, dans le menu. Il est programmé sur ton appareil, sans passer par un serveur.</li>
+          <li>Notifications, dans l’application : seulement si tu actives le rappel du jeudi, dans le menu. Il est programmé sur ton appareil, sans passer par un serveur.</li>
         </ul>
       </section>
 

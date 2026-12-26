@@ -42,7 +42,6 @@ export function Alphabet() {
   return (
     <main className="alphabet">
       <header className="alphabet__entete cascade">
-        <Link viewTransition to="/" className="alphabet__retour">Accueil</Link>
         <p className="surtitre">{termine ? 'Bravo' : 'Mon alphabet'}</p>
         <h1>{termine ? 'Alphabet terminé : 26 lettres, 26 communes' : 'Ton tour de France, lettre par lettre'}</h1>
         <p className="alphabet__compte">{faites} lettre{faites > 1 ? 's' : ''} sur 26</p>

@@ -1,0 +1,26 @@
+/* Bouton rond du haut de l'écran : retour à gauche, menu à droite, même taille et même hauteur. */
+.rond {
+  width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--papier); color: var(--encre); box-shadow: var(--ombre); transition: transform 140ms var(--sortie-vive);
+}
+.rond:active { transform: scale(0.94); }
+.navigation__retour { position: fixed; z-index: 6; top: var(--haut-barre); left: calc(0.75rem + var(--bord-gauche)); }
+.navigation__retour svg { width: 1.5rem; height: 1.5rem; }
+.navigation__marque { position: absolute; z-index: 5; top: var(--haut-barre); left: 50%; translate: -50% 0; height: 2.75rem; padding: 0 0.5rem; display: flex; align-items: center; text-decoration: none; transition: opacity 140ms ease; }
+.navigation__marque:active { opacity: 0.6; }
+/* Petit écran : la barre défile avec la page, comme le menu. */
+@media (max-width: 899px) { .navigation__retour { position: absolute; } }
+html.appli .navigation__retour { position: absolute; }
+/* Fiche sur deux pages : la couverture ne défile pas, le retour non plus. */
+@media (min-width: 900px) { html.appli:has(.fiche) .navigation__retour { position: fixed; } }
+html[data-pli='table']:has(.fiche) .navigation__retour { position: fixed; }
+/* Appareil à demi ouvert : le centre de l'écran, c'est le pli ou la carte. */
+html[data-pli] .navigation__marque { display: none; }
+
+/* Pages publiques des communes : même geste, avec la destination écrite puisqu'on y arrive depuis un moteur de recherche. */
+.lien-retour {
+  justify-self: start; min-height: 2.75rem; padding: 0 1.1rem 0 0.7rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.35rem;
+  background: var(--papier); color: var(--encre); box-shadow: var(--ombre); font-size: 0.95rem; font-weight: 600; text-decoration: none; transition: transform 140ms var(--sortie-vive);
+}
+.lien-retour::before { content: ''; width: 0.55rem; height: 0.55rem; margin: 0 0.1rem 0 0.35rem; border: solid currentColor; border-width: 0 0 2.4px 2.4px; border-radius: 1px; rotate: 45deg; }
+.lien-retour:active { transform: scale(0.97); }

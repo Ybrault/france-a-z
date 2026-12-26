@@ -30,7 +30,7 @@ export function PageCommune({ commune, fiche, acces, offices, proches }: { commu
         <header className={`fiche__entete${fiche.image ? ' fiche__entete--image' : ''}`}>
           {fiche.image && <img src={fiche.image.url} alt={`Vue de ${commune.nom}`} className="fiche__image" fetchPriority="high" />}
           <div className="fiche__titre">
-            <a href={`/communes#${lettre}`} className="fiche__retour">Communes en {lettre}</a>
+            <a href={`/communes#${lettre}`} className="lien-retour">Communes en {lettre}</a>
             <h1>Que faire {aLaCommune(commune.nom)}&nbsp;?</h1>
             <p className="fiche__infos">{nomDepartement(commune.dep)} ({commune.dep}) · {nombre(commune.pop)} habitants</p>
           </div>
@@ -64,7 +64,7 @@ export function PageCommunes({ communes }: { communes: Commune[] }) {
   return (
     <>
       <main className="mentions communes">
-        <a href="/" className="mentions__retour">Accueil</a>
+        <a href="/" className="lien-retour">Accueil</a>
         <p className="surtitre">ABCDétour</p>
         <h1>Communes à découvrir, de A à Z</h1>
         <p>Lieux à voir, où manger, où dormir : une sélection de {nombre(communes.length)} communes de France, classées par lettre. Le tirage au sort, lui, pioche dans toutes les communes de France métropolitaine.</p>

@@ -15,9 +15,8 @@ html.appli .menu { position: absolute; }
     position: sticky; top: 0; height: 100dvh; display: flex; align-items: flex-end; margin: 0;
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); padding-left: calc(1.25rem + var(--bord-gauche));
   }
-  /* Le retour en haut de la page, le nom et le sommaire en bas, sous le pouce. */
-  html.appli:not([data-pli='table']) .fiche__titre { height: 100%; grid-template-rows: 1fr; align-content: end; overflow-y: auto; scrollbar-width: none; }
-  html.appli:not([data-pli='table']) .fiche__retour { align-self: start; }
+  /* Le nom et le sommaire en bas, sous le pouce. */
+  html.appli:not([data-pli='table']) .fiche__titre { height: 100%; align-content: safe end; overflow-y: auto; scrollbar-width: none; }
   html.appli:not([data-pli='table']) .fiche__entete--avec-action { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
   html.appli:not([data-pli='table']) .fiche__corps { padding: max(4.5rem, env(safe-area-inset-top)) 1.5rem 2rem; min-height: 100dvh; }
   html.appli:not([data-pli='table']) .fiche__action { right: auto; width: var(--page-1); padding-right: 1.25rem; background: none; }
@@ -84,8 +83,8 @@ html[data-pli='table'] .tirage__entete { position: absolute; z-index: 2; left: c
 html[data-pli='table'] .tirage__carte { position: sticky; top: 0; z-index: 1; height: var(--pli-debut); background: var(--creme); }
 html[data-pli='table'] .tirage__carte .carte { height: var(--pli-debut); max-height: none; }
 html[data-pli='table'] .tirage__lettre { top: calc(max(1rem, env(safe-area-inset-top)) + 3.5rem); font-size: 6rem; }
-/* Posés sur la carte, le retour et la progression gardent un fond pour rester lisibles. */
-html[data-pli='table'] :is(.tirage__retour, .tirage__entete .surtitre) { margin: 0; padding: 0 0.9rem; min-height: 2.75rem; display: inline-flex; align-items: center; border-radius: 999px; background: var(--papier); box-shadow: var(--ombre); }
+/* Posée sur la carte, la progression garde un fond pour rester lisible. */
+html[data-pli='table'] .tirage__entete .surtitre { margin: 0; padding: 0 0.9rem; min-height: 2.75rem; display: inline-flex; align-items: center; border-radius: 999px; background: var(--papier); box-shadow: var(--ombre); }
 html[data-pli='table'] .tirage__panneau { margin-top: calc(var(--pli-fin) - var(--pli-debut)); }
 html[data-pli='table'] .fiche:not(.page) { max-width: none; }
 html[data-pli='table'] .fiche__entete { position: sticky; top: 0; z-index: 2; height: var(--pli-debut); display: flex; align-items: flex-end; background: var(--creme); }

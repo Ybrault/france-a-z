@@ -1,13 +1,8 @@
 /* Même place que l'ancien bouton de thème : en haut à droite de chaque écran. */
-.menu { position: fixed; top: max(0.6rem, env(safe-area-inset-top)); right: calc(0.75rem + var(--bord-droit)); z-index: 6; }
+.menu { position: fixed; top: var(--haut-barre); right: calc(0.75rem + var(--bord-droit)); z-index: 6; }
 /* Petit écran : il défile avec la page, sinon il recouvre les réglages. */
 @media (max-width: 899px) { .menu { position: absolute; } }
 
-.menu__bouton {
-  width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
-  background: var(--papier); color: var(--encre); box-shadow: var(--ombre); transition: transform 140ms var(--sortie-vive);
-}
-.menu__bouton:active { transform: scale(0.94); }
 .menu__traits { position: relative; width: 1.15rem; height: 0.8rem; }
 .menu__traits i { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; border-radius: 2px; background: currentColor; transition: transform 200ms var(--sortie-vive), opacity 120ms ease; }
 .menu__traits i:nth-child(1) { transform: translateY(-0.34rem); }
@@ -46,6 +41,13 @@
   background: none; color: inherit; font-size: 1rem; font-weight: 600; text-align: left; text-decoration: none; border-top: 1px solid color-mix(in srgb, var(--encre) 12%, transparent);
 }
 .menu__ligne svg { width: 1.25rem; height: 1.25rem; flex: none; }
+/* Rappel : la ligne porte deux commandes. Le « i » est petit à l'œil, 44 px au doigt. */
+.menu__ligne label { cursor: pointer; }
+.menu__info { position: relative; flex: none; width: 1.35rem; height: 1.35rem; padding: 0; margin-left: -0.15rem; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--encre) 12%, transparent); color: var(--encre); font: italic 700 0.9rem/1.35rem var(--police-titre); }
+.menu__info::before { content: ''; position: absolute; inset: -0.7rem; }
+.menu__info[aria-expanded='true'] { background: var(--encre); color: var(--papier); }
+.menu__bascule { margin-left: auto; min-height: 2.75rem; padding: 0; border: 0; background: none; display: flex; align-items: center; }
+
 /* Liens : un chevron, pour ne pas les prendre pour des réglages. */
 .menu__liens .menu__ligne { min-height: 2.9rem; }
 .menu__liens .menu__ligne + .menu__ligne { border-top: 0; }
@@ -56,9 +58,9 @@
   content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
   transition: transform 200ms var(--sortie-vive);
 }
-.menu__ligne[aria-checked='true'] .menu__interrupteur { background: var(--or); }
-.menu__ligne[aria-checked='true'] .menu__interrupteur::after { transform: translateX(1.2rem); }
-.menu__ligne:active .menu__interrupteur::after { scale: 0.92; }
+[aria-checked='true'] .menu__interrupteur { background: var(--or); }
+[aria-checked='true'] .menu__interrupteur::after { transform: translateX(1.2rem); }
+:is(.menu__ligne, .menu__bascule):active .menu__interrupteur::after { scale: 0.92; }
 @media (hover: hover) and (pointer: fine) {
   .menu__liens .menu__ligne:hover { text-decoration: underline; text-underline-offset: 4px; }
   .menu__action:hover { background: color-mix(in srgb, var(--encre) 14%, transparent); }

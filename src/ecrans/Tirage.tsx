@@ -45,7 +45,7 @@ function Compteur({ valeur }: { valeur: number }) {
 /** Le départ se change d'ici : c'est l'écran où l'on revient à chaque lettre. */
 function LigneDepart({ libelle }: { libelle: string }) {
   return (
-    <Link viewTransition to="/depart" className="ligne-depart">
+    <Link viewTransition to="/depart" state={{ depuis: '/tirage' }} className="ligne-depart">
       <span className="ligne-depart__etiquette">Départ</span>{' '}
       <span className="ligne-depart__lieu">{libelle}</span>{' '}
       <span className="ligne-depart__changer">Changer</span>
@@ -143,7 +143,6 @@ export function Tirage() {
   return (
     <main className="tirage">
       <header className="tirage__entete" inert={animation !== null}>
-        <Link viewTransition to="/alphabet" className="tirage__retour">Mon alphabet</Link>
         <span className="surtitre">Lettre {rang} sur 26</span>
       </header>
 

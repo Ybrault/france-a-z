@@ -70,7 +70,7 @@
    --reste : tout ce qui n'est ni la carte ni la vignette (barre du haut, titre, bouton et espaces). */
 :root { --bord-haut: env(safe-area-inset-top, 0px); --bord-bas: env(safe-area-inset-bottom, 0px); }
 @media (max-width: 639px) {
-  html:not([data-pli]) .menu { top: calc(var(--bord-haut) + 0.25rem); }
+  html:not([data-pli]) { --haut-barre: calc(var(--bord-haut) + 0.25rem); }
   html:not([data-pli]) .accueil { --reste: 16.5rem; display: flex; flex-direction: column; gap: 0; padding-top: calc(var(--bord-haut) + 0.25rem); padding-bottom: 1.5rem; }
   html:not([data-pli]) .accueil__texte { display: contents; }
   html:not([data-pli]) .accueil .marque { min-height: 2.75rem; display: flex; align-items: center; }

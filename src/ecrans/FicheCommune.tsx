@@ -68,7 +68,6 @@ export function FicheCommune() {
       <header className={`fiche__entete${image ? ' fiche__entete--image' : ''}${aFaire ? ' fiche__entete--avec-action' : ''}`}>
         {image && <img src={image.url} alt="" className="fiche__image" onError={() => setImageCassee(image.url)} />}
         <div className="fiche__titre">
-          <Link viewTransition to="/alphabet" className="fiche__retour">Mon alphabet</Link>
           <p className="fiche__lettre" aria-hidden="true">{lettre}</p>
           <h1><Lettres texte={commune.nom} /></h1>
           <p className="fiche__infos">
@@ -114,7 +113,7 @@ export function FicheCommune() {
 
       {aFaire && (
         <div className="fiche__action">
-          <button type="button" className="bouton" onClick={() => { marquerFaite(lettre); compterEvenement(`Lettre faite : ${lettre}`); aller('/alphabet', { viewTransition: true }); }}>
+          <button type="button" className="bouton" onClick={() => { marquerFaite(lettre); compterEvenement(`Lettre faite : ${lettre}`); aller('/alphabet', { viewTransition: true, replace: true }); }}>
             J’ai fait la lettre {lettre}
           </button>
         </div>

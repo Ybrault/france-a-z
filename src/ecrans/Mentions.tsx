@@ -18,8 +18,6 @@ export function Mentions() {
   useEcran('Mentions et sources');
   return (
     <main className="mentions">
-      <Link viewTransition to="/" className="mentions__retour">Accueil</Link>
-      <p className="surtitre">ABCDétour</p>
       <h1>Mentions et sources</h1>
 
       <section aria-labelledby="m-sources">

@@ -13,7 +13,7 @@ const ouvrir = async () => {
   render(<MemoryRouter><Menu /></MemoryRouter>);
   await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
 };
-const rappel = () => screen.getByRole('switch', { name: 'Rappel du jeudi soir' });
+const rappel = () => screen.getByRole('switch', { name: 'Rappel du jeudi' });
 
 beforeEach(() => {
   vi.stubEnv('VITE_APPLI', 'oui');
@@ -65,4 +65,15 @@ it('pas de rappel sur le site, ni une fois l’alphabet terminé', async () => {
   vi.stubEnv('VITE_APPLI', '');
   await userEvent.click(screen.getByRole('switch', { name: 'Mode sombre' }));
   expect(screen.queryByRole('switch', { name: /Rappel/ })).toBeNull();
+});
+
+it('le « i » explique le rappel et le choix du jeudi, sans l’activer', async () => {
+  await ouvrir();
+  const info = screen.getByRole('button', { name: 'À quoi sert le rappel ?' });
+  expect(screen.getByText(/Pourquoi le jeudi/)).not.toBeVisible();
+  await userEvent.click(info);
+  expect(screen.getByText(/Pourquoi le jeudi/)).toBeVisible();
+  expect(info).toHaveAttribute('aria-expanded', 'true');
+  expect(notif.requestPermissions).not.toHaveBeenCalled();
+  expect(rappel()).toHaveAttribute('aria-checked', 'false');
 });

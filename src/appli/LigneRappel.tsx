@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useDefi } from '../domaine/defi';
 import { activerRappel, couperRappel, rappelActif, rappelAutorise } from './rappel';
 
@@ -8,6 +8,8 @@ export function LigneRappel({ ouvert }: { ouvert: boolean }) {
   const commune = useDefi((d) => (lettre ? d.lettres[lettre]?.commune ?? null : null));
   const [actif, setActif] = useState(rappelActif);
   const [refuse, setRefuse] = useState(false);
+  const [aide, setAide] = useState(false);
+  const id = useId();
 
   useEffect(() => {
     // Notifications coupées dans les réglages du téléphone : l'interrupteur ne doit pas prétendre le contraire.
@@ -34,13 +36,19 @@ export function LigneRappel({ ouvert }: { ouvert: boolean }) {
   if (!lettre) return null; // alphabet terminé : plus rien à rappeler
   return (
     <>
-      <button type="button" role="switch" aria-checked={actif} className="menu__ligne" onClick={() => void basculer()}>
+      <div className="menu__ligne">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.5h4" />
         </svg>
-        <span>Rappel du jeudi soir</span>
-        <span className="menu__interrupteur" aria-hidden="true" />
-      </button>
+        <label htmlFor={id}>Rappel du jeudi</label>
+        <button type="button" className="menu__info" aria-label="À quoi sert le rappel ?" aria-expanded={aide} aria-controls={`${id}-aide`} onClick={() => setAide(!aide)}>i</button>
+        <button type="button" role="switch" id={id} aria-checked={actif} className="menu__bascule" onClick={() => void basculer()}>
+          <span className="menu__interrupteur" aria-hidden="true" />
+        </button>
+      </div>
+      <p id={`${id}-aide`} className="menu__note" hidden={!aide}>
+        Chaque jeudi à 18 h 30, une notification te rappelle ta destination du moment. Pourquoi le jeudi ? Le week-end approche, et il reste une soirée pour tout préparer.
+      </p>
       {refuse && <p role="alert" className="menu__note">Les notifications sont coupées. Active-les dans les réglages de ton téléphone, rubrique Notifications.</p>}
     </>
   );

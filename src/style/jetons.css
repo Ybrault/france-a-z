@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Zones prises par l'appareil (encoche, horloge). Sur l'iPhone Duo elles sont à droite, et d'un seul côté : ne jamais supposer la symétrie.
    Le contenu s'arrête avant ; seuls les fonds et les photos vont jusqu'au bord. */
-:root { --bord-gauche: env(safe-area-inset-left, 0px); --bord-droit: env(safe-area-inset-right, 0px); }
+:root { --bord-gauche: env(safe-area-inset-left, 0px); --bord-droit: env(safe-area-inset-right, 0px); --haut-barre: max(0.6rem, env(safe-area-inset-top, 0px)); --sous-barre: calc(var(--haut-barre) + 3.5rem); }
 body { padding-left: var(--bord-gauche); padding-right: var(--bord-droit); }
 
 .page { max-width: var(--largeur-max); margin: 0 auto; padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); }

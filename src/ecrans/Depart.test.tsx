@@ -96,7 +96,7 @@ it('départ déjà choisi : il est rappelé hors du champ, qui reste vide, et on
   expect(champ).toHaveValue('');
   expect(champ).not.toHaveAttribute('placeholder', 'ma position');
   expect(screen.getByText(/Départ actuel/)).toHaveTextContent('ma position');
-  expect(screen.getByRole('link', { name: 'Garder ce départ' })).toHaveAttribute('href', '/tirage');
+  expect(screen.getByRole('button', { name: 'Garder ce départ' })).toBeInTheDocument();
   await userEvent.type(champ, 'Nant');
   await userEvent.click(await screen.findByRole('option', { name: 'Nantes' }));
   expect(defi.getState().depart?.libelle).toBe('Nantes');
@@ -105,15 +105,23 @@ it('départ déjà choisi : il est rappelé hors du champ, qui reste vide, et on
 it('premier choix : aucun départ actuel affiché', () => {
   afficher();
   expect(screen.queryByText(/Départ actuel/)).toBeNull();
-  expect(screen.queryByRole('link', { name: 'Garder ce départ' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Garder ce départ' })).toBeNull();
 });
 
-it('« Étape 1 » seulement au tout début ; retour à l’accueil toujours possible', () => {
+it('« Étape 1 » seulement au tout début', () => {
   const { unmount } = afficher();
   expect(screen.getByText('Étape 1')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
   unmount();
   defi.getState().definirDepart({ libelle: 'Nantes', lat: 47.2184, lon: -1.5536 });
   afficher();
   expect(screen.queryByText('Étape 1')).toBeNull();
+});
+
+it('« Garder ce départ » mène au tirage sans rien changer', async () => {
+  const nantes = { libelle: 'Nantes', lat: 47.2184, lon: -1.5536 };
+  defi.getState().definirDepart(nantes);
+  afficher();
+  await userEvent.click(screen.getByRole('button', { name: 'Garder ce départ' }));
+  expect(screen.getByRole('heading', { name: 'Écran tirage' })).toBeInTheDocument();
+  expect(defi.getState().depart).toEqual(nantes);
 });

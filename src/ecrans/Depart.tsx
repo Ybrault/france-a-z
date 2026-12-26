@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { enAppli, position } from '../appli/natif';
 import { CarteFrance } from '../carte/CarteFrance';
 import { useDefi } from '../domaine/defi';
@@ -13,6 +13,7 @@ export function Depart() {
   const actuel = useDefi((d) => d.depart);
   const commence = useDefi((d) => Object.keys(d.lettres).length > 0);
   const aller = useNavigate();
+  const depuis = (useLocation().state as { depuis?: string } | null)?.depuis;
   const id = useId();
   const [saisie, setSaisie] = useState('');
   const [resultats, setResultats] = useState<{ pour: string; lieux: Lieu[] } | null>(null);
@@ -42,9 +43,15 @@ export function Depart() {
   const aJour = resultats?.pour === saisie.trim();
   const rienTrouve = saisie.trim().length >= 3 && resultats?.pour === saisie.trim() && lieux.length === 0;
 
+  /** Vers le tirage, sans laisser cet écran derrière soi : « retour » ne doit pas y ramener. */
+  function continuer() {
+    if (depuis === '/tirage') aller(-1);
+    else aller('/tirage', { viewTransition: true, replace: true });
+  }
+
   function choisir(lieu: Lieu) {
     definirDepart(lieu);
-    aller('/tirage', { viewTransition: true });
+    continuer();
   }
 
   function localiser() {
@@ -72,7 +79,6 @@ export function Depart() {
 
   return (
     <main className="page depart cascade">
-      <Link viewTransition to="/" className="depart__retour">Accueil</Link>
       <p className="surtitre">{commence || actuel ? 'Point de départ' : 'Étape 1'}</p>
       <h1>D’où pars-tu ?</h1>
       <p className="depart__intro">Les distances sont calculées à vol d’oiseau depuis ce point. Il est gardé d’une lettre à l’autre, et se change dans le menu.</p>
@@ -80,7 +86,7 @@ export function Depart() {
       {actuel && (
         <div className="depart__actuel">
           <p>Départ actuel <strong>{actuel.libelle}</strong></p>
-          <Link viewTransition to="/tirage" className="bouton">Garder ce départ</Link>
+          <button type="button" className="bouton" onClick={continuer}>Garder ce départ</button>
         </div>
       )}
 

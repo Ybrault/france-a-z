@@ -34,7 +34,7 @@ test('après « Utiliser ma position », on change de départ depuis l’accueil
   await page.getByRole('button', { name: 'Tirer ma commune en A' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Ta commune en A' })).toContainText('km de Nantes');
   await page.getByRole('link', { name: 'Départ Nantes Changer' }).click();
-  await page.getByRole('link', { name: 'Garder ce départ' }).click();
+  await page.getByRole('button', { name: 'Garder ce départ' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Ta commune en A' })).toContainText('km de Nantes');
 
   // Du menu : effacer le départ ramène à la saisie, sans toucher aux lettres.
@@ -58,7 +58,7 @@ for (const largeur of [null, 320, 375]) {
     }, LONGUE);
     for (const chemin of ['/tirage', '/depart']) {
       await page.goto(chemin);
-      const lien = page.getByRole('link', { name: chemin === '/tirage' ? /^Départ .* Changer$/ : 'Garder ce départ' });
+      const lien = chemin === '/tirage' ? page.getByRole('link', { name: /^Départ .* Changer$/ }) : page.getByRole('button', { name: 'Garder ce départ' });
       await expect(lien).toBeVisible();
       const { haut, droite, page: large } = await lien.evaluate((e) => {
         const c = e.getBoundingClientRect();

@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LigneRappel } from '../appli/LigneRappel';
 import { enAppli } from '../appli/natif';
 import { useDefi } from '../domaine/defi';
+import './navigation.css';
 import './menu.css';
 
 type Theme = 'clair' | 'sombre';
@@ -33,6 +34,7 @@ export function Menu() {
   const commence = useDefi((d) => Object.keys(d.lettres).length > 0);
   const oublierDepart = useDefi((d) => d.oublierDepart);
   const aller = useNavigate();
+  const { pathname } = useLocation();
   const id = useId();
   const cadre = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
@@ -63,7 +65,7 @@ export function Menu() {
 
   return (
     <div className="menu" ref={cadre}>
-      <button type="button" className="menu__bouton" ref={bouton} aria-label="Menu" aria-expanded={ouvert} aria-controls={id} onClick={() => setOuvert(!ouvert)}>
+      <button type="button" className="rond menu__bouton" ref={bouton} aria-label="Menu" aria-expanded={ouvert} aria-controls={id} onClick={() => setOuvert(!ouvert)}>
         <span className="menu__traits" aria-hidden="true"><i /><i /><i /></span>
       </button>
       <div id={id} className="menu__panneau" data-ouvert={ouvert || undefined}>
@@ -71,9 +73,9 @@ export function Menu() {
           <p className="menu__etiquette">Point de départ</p>
           <p className="menu__lieu">{depart ? depart.libelle : 'Pas encore choisi'}</p>
           <div className="menu__actions">
-            <Link viewTransition to="/depart" className="menu__action" onClick={() => setOuvert(false)}>{depart ? 'Changer' : 'Choisir'}</Link>
+            <Link viewTransition to="/depart" state={{ depuis: pathname }} className="menu__action" onClick={() => setOuvert(false)}>{depart ? 'Changer' : 'Choisir'}</Link>
             {depart && (
-              <button type="button" className="menu__action" onClick={() => { setOuvert(false); oublierDepart(); aller('/depart', { viewTransition: true }); }}>
+              <button type="button" className="menu__action" onClick={() => { setOuvert(false); oublierDepart(); aller('/depart', { viewTransition: true, replace: true }); }}>
                 Réinitialiser
               </button>
             )}
@@ -88,6 +90,7 @@ export function Menu() {
           <span className="menu__interrupteur" aria-hidden="true" />
         </button>
         <nav className="menu__liens" aria-label="Menu">
+          <Link viewTransition to="/" className="menu__ligne" onClick={() => setOuvert(false)}>Accueil</Link>
           {commence && <Link viewTransition to="/alphabet" className="menu__ligne" onClick={() => setOuvert(false)}>Mon alphabet</Link>}
           <Link viewTransition to="/comment-ca-marche" className="menu__ligne" onClick={() => setOuvert(false)}>Comment ça marche</Link>
         </nav>

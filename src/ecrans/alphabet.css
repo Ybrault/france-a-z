@@ -1,6 +1,5 @@
-.alphabet { max-width: 64rem; margin: 0 auto; padding: max(1rem, env(safe-area-inset-top)) 1.25rem 3rem; display: grid; gap: 1.5rem; }
-.alphabet__entete { display: grid; gap: 0.6rem; padding-right: 3.25rem; }
-.alphabet__retour { font-size: 0.9rem; font-weight: 600; min-height: 2.75rem; display: inline-flex; align-items: center; justify-self: start; text-underline-offset: 4px; }
+.alphabet { max-width: 64rem; margin: 0 auto; padding: var(--sous-barre) 1.25rem 3rem; display: grid; gap: 1.5rem; }
+.alphabet__entete { display: grid; gap: 0.6rem; }
 .alphabet h1 { font-size: clamp(1.9rem, 7.5vw, 3rem); text-wrap: balance; }
 .alphabet__compte { margin: 0; font-weight: 600; }
 .alphabet__jauge { height: 0.7rem; border-radius: 99px; background: var(--creme-fonce); overflow: hidden; }

@@ -11,6 +11,7 @@ import { LimiteErreur } from './ui/LimiteErreur';
 import { PiedDePage } from './ui/PiedDePage';
 import { Audience } from './ui/stats';
 import { Menu } from './ui/Menu';
+import { Navigation } from './ui/Navigation';
 import { RetourEnHaut } from './ui/RetourEnHaut';
 
 // Seul l'accueil est dans le chargement initial : chaque autre écran arrive à la demande.
@@ -22,6 +23,7 @@ const Tirage = lazy(() => import('./ecrans/Tirage').then((m) => ({ default: m.Ti
 export function Routes_() {
   return (
     <>
+      <Navigation />
       <Menu />
       <RetourEnHaut />
       <Audience />
