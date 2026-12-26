@@ -8,18 +8,21 @@ html.appli .menu { position: absolute; }
 @media (min-width: 900px) {
   /* Fiche : la couverture reste à gauche avec son sommaire, les chapitres défilent à droite. */
   html.appli:not([data-pli='table']) .fiche:not(.page) {
-    max-width: none; padding-bottom: 0; margin-left: calc(-1 * var(--bord-gauche));
+    max-width: none; margin-left: calc(-1 * var(--bord-gauche));
     display: grid; grid-template-columns: var(--page-1) minmax(0, 1fr); column-gap: var(--gouttiere); align-items: start;
   }
   html.appli:not([data-pli='table']) .fiche__entete {
-    position: sticky; top: 0; height: 100dvh; display: flex; align-items: flex-end; margin: 0;
+    position: fixed; top: 0; left: 0; width: var(--page-1); height: 100dvh; display: flex; align-items: flex-end; margin: 0;
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); padding-left: calc(1.25rem + var(--bord-gauche));
   }
   /* Le nom et le sommaire en bas, sous le pouce. */
   html.appli:not([data-pli='table']) .fiche__titre { height: 100%; align-content: safe end; overflow-y: auto; scrollbar-width: none; }
   html.appli:not([data-pli='table']) .fiche__entete--avec-action { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
   html.appli:not([data-pli='table']) .fiche__corps { padding: max(4.5rem, env(safe-area-inset-top)) 1.5rem 2rem; min-height: 100dvh; }
-  html.appli:not([data-pli='table']) .fiche__action { right: auto; width: var(--page-1); padding-right: 1.25rem; background: none; }
+  html.appli:not([data-pli='table']) .fiche__action { position: fixed; left: 0; width: var(--page-1); padding-left: calc(1.25rem + var(--bord-gauche)); background: none; }
+  html.appli:not([data-pli='table']) :is(.fiche__corps, .fiche__annuler) { grid-column: 2; }
+  /* La page de gauche ne bouge jamais : le bas de page se range à la suite des chapitres, à droite. */
+  html.appli:not([data-pli='table']):has(.fiche__entete) :is(.pied, .badge-app-store) { width: auto; margin-left: calc(var(--page-1) + var(--gouttiere) - var(--bord-gauche)); }
   html.appli:not([data-pli='table']) .sommaire { display: flex; }
 }
 .sommaire { flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }

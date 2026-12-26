@@ -23,7 +23,10 @@
 .menu__panneau[data-ouvert] { display: block; opacity: 1; transform: none; transition-duration: 200ms; }
 @starting-style { .menu__panneau[data-ouvert] { opacity: 0; transform: scale(0.96) translateY(-4px); } }
 
-.menu__depart { padding: 0.85rem 0.85rem 0.9rem; }
+/* Trois groupes : où aller, réglages, aide. Le filet sépare les groupes, jamais les lignes d'un même groupe. */
+.menu__groupe + .menu__groupe { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid color-mix(in srgb, var(--encre) 12%, transparent); }
+
+.menu__depart { padding: 0.6rem 0.85rem 0.7rem; }
 .menu p { margin: 0; }
 .menu__etiquette { font-size: 0.85rem; color: var(--encre-douce); }
 .menu__lieu { font-family: var(--police-titre); font-size: 1.25rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
@@ -38,7 +41,7 @@
 
 .menu__ligne {
   width: 100%; min-height: 3.25rem; padding: 0 0.85rem; border: 0; display: flex; align-items: center; gap: 0.7rem;
-  background: none; color: inherit; font-size: 1rem; font-weight: 600; text-align: left; text-decoration: none; border-top: 1px solid color-mix(in srgb, var(--encre) 12%, transparent);
+  background: none; color: inherit; font-size: 1rem; font-weight: 600; text-align: left; text-decoration: none; border-radius: 16px;
 }
 .menu__ligne svg { width: 1.25rem; height: 1.25rem; flex: none; }
 /* Rappel : la ligne porte deux commandes. Le « i » est petit à l'œil, 44 px au doigt. */
@@ -49,9 +52,11 @@
 .menu__bascule { margin-left: auto; min-height: 2.75rem; padding: 0; border: 0; background: none; display: flex; align-items: center; }
 
 /* Liens : un chevron, pour ne pas les prendre pour des réglages. */
-.menu__liens .menu__ligne { min-height: 2.9rem; }
-.menu__liens .menu__ligne + .menu__ligne { border-top: 0; }
-.menu__liens .menu__ligne::after { content: ''; margin-left: auto; margin-right: 0.3rem; width: 0.5rem; height: 0.5rem; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; opacity: 0.55; }
+.menu__lien::after { content: ''; flex: none; margin-left: auto; margin-right: 0.3rem; width: 0.5rem; height: 0.5rem; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; opacity: 0.55; }
+.menu__lien[aria-current] { background: color-mix(in srgb, var(--encre) 8%, transparent); }
+.menu__lien[aria-current]::after { display: none; }
+.menu__avancee { margin-left: auto; font-size: 0.9rem; font-weight: 500; color: var(--encre-douce); white-space: nowrap; }
+.menu__lien:has(.menu__avancee)::after { margin-left: 0; }
 .menu .menu__note { padding: 0 0.85rem 0.85rem; font-size: 0.9rem; line-height: 1.4; color: var(--encre-douce); }
 .menu__interrupteur { margin-left: auto; flex: none; position: relative; width: 3rem; height: 1.8rem; border-radius: 99px; background: color-mix(in srgb, var(--encre) 45%, var(--papier)); transition: background 200ms ease; }
 .menu__interrupteur::after {
@@ -62,6 +67,6 @@
 [aria-checked='true'] .menu__interrupteur::after { transform: translateX(1.2rem); }
 :is(.menu__ligne, .menu__bascule):active .menu__interrupteur::after { scale: 0.92; }
 @media (hover: hover) and (pointer: fine) {
-  .menu__liens .menu__ligne:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .menu__lien:hover { background: color-mix(in srgb, var(--encre) 8%, transparent); }
   .menu__action:hover { background: color-mix(in srgb, var(--encre) 14%, transparent); }
 }

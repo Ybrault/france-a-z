@@ -70,7 +70,7 @@ function BlocEnBref({ infos }: { infos: EnBref }) {
 }
 
 /** Contenu d'une fiche, sans état : partagé par la fiche du jeu et les pages publiques des communes. */
-export function RubriquesFiche({ fiche, commune, acces, offices = [], partenaires = true }: { fiche: Fiche; commune: Commune; acces: Acces | null; offices?: Office[]; partenaires?: boolean }) {
+export function RubriquesFiche({ fiche, commune, acces, offices = [] }: { fiche: Fiche; commune: Commune; acces: Acces | null; offices?: Office[] }) {
   const sansOsm = fiche.manquantes.includes('OpenStreetMap');
   return (
     <>
@@ -138,12 +138,6 @@ export function RubriquesFiche({ fiche, commune, acces, offices = [], partenaire
           <a className="bouton bouton--discret" target="_blank" rel="noreferrer noopener" href="https://www.sncf-connect.com/">Billets de train</a>
         </div>
       </Rubrique>
-
-      {partenaires && (
-        <Rubrique titre="Bons plans partenaires">
-        <p className="note">Bientôt ici : les bons plans des commerçants du coin.</p>
-        </Rubrique>
-      )}
 
       <footer className="fiche__sources">
         <p>

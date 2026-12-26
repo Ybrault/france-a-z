@@ -10,8 +10,7 @@ export function Sommaire({ cle }: { cle: string }) {
   const choisi = useRef('');
 
   useEffect(() => {
-    // Les bons plans n'ont pas encore de contenu : inutile d'y mener.
-    const titres = [...document.querySelectorAll<HTMLElement>('.fiche__corps .rubrique h2[id]')].filter((t) => t.textContent !== 'Bons plans partenaires');
+    const titres = [...document.querySelectorAll<HTMLElement>('.fiche__corps .rubrique h2[id]')];
     const suivre = () => {
       if (choisi.current) return setCourant(choisi.current);
       const enBas = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;

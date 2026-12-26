@@ -36,7 +36,7 @@ export function PageCommune({ commune, fiche, acces, offices, proches }: { commu
           </div>
         </header>
         <div className="fiche__corps">
-          <RubriquesFiche fiche={fiche} commune={commune} acces={acces} offices={offices} partenaires={false} />
+          <RubriquesFiche fiche={fiche} commune={commune} acces={acces} offices={offices} />
           {proches.length > 0 && (
             <section className="rubrique" aria-labelledby="r-proches">
               <h2 id="r-proches">À découvrir aussi</h2>

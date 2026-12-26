@@ -89,7 +89,6 @@ test('livre : le sommaire mène au chapitre pendant que la couverture reste en p
   const sommaire = page.getByRole('navigation', { name: 'Chapitres de la fiche' });
   // La position se mesure une fois la fiche arrivée : le sommaire prend sa place sous le nom.
   await expect(sommaire).toBeVisible();
-  await expect(sommaire.getByRole('button', { name: 'Bons plans partenaires' })).toHaveCount(0);
   const titre = page.getByRole('heading', { level: 1 });
   const avant = await titre.boundingBox();
   await sommaire.getByRole('button', { name: 'Où dormir' }).click();

@@ -113,9 +113,10 @@ it('office de tourisme : adresse, téléphone, e-mail et site utilisables d’un
   expect(within(bloc).getByRole('link', { name: 'Site internet' })).toHaveAttribute('href', 'https://office.fr/');
 });
 
-it('emplacement partenaires présent', async () => {
+it('aucune rubrique vide annoncée « bientôt »', async () => {
   afficher();
-  expect(await screen.findByRole('region', { name: 'Bons plans partenaires' })).toBeInTheDocument();
+  await screen.findByRole('region', { name: 'S’y rendre' });
+  expect(screen.queryByText(/bientôt|partenaires/i)).toBeNull();
 });
 
 it('« J’ai fait cette lettre » marque la lettre et mène à l’alphabet', async () => {

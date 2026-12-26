@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { enAppli, partager, textePartage } from '../appli/natif';
+import { textePartage } from '../appli/natif';
 import { Sommaire } from '../appli/Sommaire';
 import { useDefi } from '../domaine/defi';
 import { distanceKm } from '../domaine/geo';
@@ -9,6 +9,7 @@ import { chargerGares, chargerOffices } from '../donnees/charger';
 import { sourceFiches } from '../fiche/source';
 import type { Office } from '../donnees/offices';
 import type { Fiche } from '../fiche/types';
+import { BoutonPartager } from '../ui/BoutonPartager';
 import { compterEvenement } from '../ui/compteur';
 import { Lettres } from '../ui/Lettres';
 import './fiche.css';
@@ -74,11 +75,7 @@ export function FicheCommune() {
             {nomDepartement(commune.dep)} ({commune.dep}) · {nombre(commune.pop)} habitants
             {depart && <> · {nombre(Math.round(distanceKm(depart, commune)))} km de {depart.libelle}</>}
           </p>
-          {enAppli() && (
-            <button type="button" className="bouton bouton--discret fiche__partager" onClick={() => void partager(textePartage(lettre, commune, nomDepartement(commune.dep)))}>
-              Partager
-            </button>
-          )}
+          <BoutonPartager texte={textePartage(lettre, commune, nomDepartement(commune.dep))} />
           {fiche && <Sommaire cle={`${commune.code}-${essai}`} />}
         </div>
       </header>

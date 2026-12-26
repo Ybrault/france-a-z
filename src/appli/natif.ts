@@ -39,10 +39,31 @@ export function secousse(): void {
 export const textePartage = (lettre: Lettre, commune: Pick<Commune, 'nom'>, departement: string) =>
   `Ma lettre ${lettre} : ${commune.nom} (${departement}). Et toi, où le hasard t’emmène ?`;
 
-export async function partager(texte: string): Promise<void> {
+const LIEN_PARTAGE = 'https://abcdetour.fr';
+
+/** Feuille de partage du téléphone. Sur un ordinateur qui n'en a pas, le message est copié : l'appelant doit alors le dire. */
+export async function partager(texte: string): Promise<'ouvert' | 'copie' | 'echec'> {
+  if (!enAppli()) {
+    const contenu = { text: texte, url: LIEN_PARTAGE };
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(contenu);
+        return 'ouvert';
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return 'ouvert'; // refermée sans choisir : rien à dire
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${texte} ${LIEN_PARTAGE}`);
+      return 'copie';
+    } catch {
+      return 'echec';
+    }
+  }
   const { Share } = await import('@capacitor/share');
   // Fermer la feuille de partage sans choisir est signalé comme une erreur : rien à dire.
-  await Share.share({ text: texte, url: 'https://abcdetour.fr' }).catch(() => undefined);
+  await Share.share({ text: texte, url: LIEN_PARTAGE }).catch(() => undefined);
+  return 'ouvert';
 }
 
 /** Position : l'autorisation est demandée au nom de l'appli, pas d'une page web. */

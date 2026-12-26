@@ -5,9 +5,9 @@ import { defi } from '../domaine/defi';
 import { Menu } from './Menu';
 
 const NANTES = { libelle: 'Nantes', lat: 47.2184, lon: -1.5536 };
-const afficher = () =>
+const afficher = (entree = '/alphabet') =>
   render(
-    <MemoryRouter initialEntries={['/alphabet']}>
+    <MemoryRouter initialEntries={[entree]}>
       <Menu />
       <Routes>
         <Route path="/alphabet" element={<h1>Écran alphabet</h1>} />
@@ -86,11 +86,15 @@ it('sans départ : propose de le choisir, rien à réinitialiser', async () => {
 });
 
 it('accès aux écrans : « Mon alphabet » une fois commencé, l’aide toujours', async () => {
-  afficher();
+  afficher('/');
   await userEvent.click(bouton());
-  expect(screen.queryByRole('link', { name: 'Mon alphabet' })).toBeNull();
+  expect(screen.queryByRole('link', { name: /Mon alphabet/ })).toBeNull();
   expect(screen.getByRole('link', { name: 'Comment ça marche' })).toHaveAttribute('href', '/comment-ca-marche');
   act(() => defi.getState().enregistrerTirage('A', { code: '44001', nom: 'Abbaretz', lat: 47.55, lon: -1.53, pop: 2000, dep: '44' }, defi.getState().reglagesProposes(), 150));
-  await userEvent.click(screen.getByRole('link', { name: 'Mon alphabet' }));
+  act(() => defi.getState().marquerFaite('A'));
+  // Du plus au moins utilisé : où aller, puis le départ, puis l'aide.
+  expect(screen.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Mon alphabet 1 sur 26', 'Accueil', 'Choisir', 'Comment ça marche']);
+  expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
+  await userEvent.click(screen.getByRole('link', { name: 'Mon alphabet 1 sur 26' }));
   expect(bouton()).toHaveAttribute('aria-expanded', 'false');
 });
