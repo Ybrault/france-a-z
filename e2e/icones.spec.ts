@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test('icônes : chaque adresse annoncée par la page et par le manifeste répond, à la bonne taille', async ({ page, request }) => {
@@ -12,4 +13,10 @@ test('icônes : chaque adresse annoncée par la page et par le manifeste répond
     expect(reponse.headers()['content-type'], adresse).toContain('image/png');
     expect((await reponse.body()).readUInt32BE(16), adresse).toBe(taille); // largeur inscrite dans le PNG
   }
+});
+
+test('icônes : le jeu et les pages publiques annoncent les mêmes adresses', () => {
+  const liens = (fichier: string) => readFileSync(fichier, 'utf8').match(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g);
+  expect(liens('index.html')).toHaveLength(4);
+  expect(liens('commune.html')).toEqual(liens('index.html'));
 });
