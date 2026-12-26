@@ -18,7 +18,7 @@ export function Sommaire({ cle }: { cle: string }) {
       setCourant((enBas ? titres.at(-1) : passes.at(-1) ?? titres[0])?.id ?? '');
     };
     const image = requestAnimationFrame(() => {
-      setChapitres(titres.map((t) => ({ id: t.id, titre: t.textContent ?? '' })));
+      setChapitres(titres.map((t) => ({ id: t.id, titre: (t.textContent ?? '').replace(' le plus proche', '') })));
       suivre();
     });
     const relacher = () => { choisi.current = ''; };

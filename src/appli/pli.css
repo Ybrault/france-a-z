@@ -17,6 +17,9 @@ html.appli .menu { position: absolute; }
   }
   /* Le nom et le sommaire en bas, sous le pouce. */
   html.appli:not([data-pli='table']) .fiche__titre { height: 100%; align-content: safe end; overflow-y: auto; scrollbar-width: none; }
+  /* La couverture porte aussi les chapitres : le nom se règle sur la page, en largeur et en hauteur, pour que rien ne soit coupé. */
+  html.appli:not([data-pli='table']) .fiche h1 { font-size: clamp(1.9rem, min(4.2vw, 6.2dvh), 3.6rem); }
+  html.appli:not([data-pli='table']) .fiche__lettre { font-size: 3.4rem; }
   html.appli:not([data-pli='table']) .fiche__entete--avec-action { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
   html.appli:not([data-pli='table']) .fiche__corps { padding: max(4.5rem, env(safe-area-inset-top)) 1.5rem 2rem; min-height: 100dvh; }
   html.appli:not([data-pli='table']) .fiche__action { position: fixed; left: 0; width: var(--page-1); padding-left: calc(1.25rem + var(--bord-gauche)); background: none; }

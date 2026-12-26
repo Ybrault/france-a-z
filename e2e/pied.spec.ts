@@ -16,10 +16,10 @@ const TAILLES = [
   { nom: 'iPhone Duo en table', width: 693, height: 985, appli: true, pli: 'table' },
 ];
 
-async function preparer(page: Page, t: (typeof TAILLES)[number], faite: boolean) {
+async function preparer(page: Page, t: (typeof TAILLES)[number], faite: boolean, nom = 'Abbaretz') {
   await page.setViewportSize(t);
   await simulerReseau(page);
-  await page.addInitScript(({ t, faite }) => {
+  await page.addInitScript(({ t, faite, nom }) => {
     document.addEventListener('DOMContentLoaded', () => {
       const h = document.documentElement;
       if (t.appli) h.classList.add('appli');
@@ -28,11 +28,17 @@ async function preparer(page: Page, t: (typeof TAILLES)[number], faite: boolean)
       h.style.setProperty('--pli-debut', '472px');
       h.style.setProperty('--pli-fin', '513px');
     });
-    const commune = { code: '44001', nom: 'Abbaretz', lat: 47.55, lon: -1.53, pop: 2000, dep: '44' };
+    const commune = { code: '44001', nom, lat: 47.55, lon: -1.53, pop: 2000, dep: '44' };
     const reglages = { rayonKm: 150, duree: 'weekend', transports: ['voiture'], minKm: 0 };
     const A = { commune, ecartees: [], relances: 0, reglages, rayonEffectifKm: 150, faite };
     localStorage.setItem('faz.defi', JSON.stringify({ version: 1, state: { depart: { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' }, lettres: { A } } }));
-  }, { t, faite });
+  }, { t, faite, nom });
+}
+
+/** La gare et l'office de tourisme arrivent après la fiche et l'allongent : on ne mesure la fin qu'une fois tout en place. */
+async function ficheComplete(page: Page) {
+  await expect(page.getByText('Gare la plus proche')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Office de tourisme/ })).toBeVisible();
 }
 
 const enBas = (page: Page) =>
@@ -58,7 +64,7 @@ for (const t of TAILLES) {
     for (const chemin of ['/', '/depart', '/tirage', '/alphabet', '/comment-ca-marche', '/fiche/44001']) {
       await page.goto(chemin);
       await expect(page.locator('main h1, main h2').first()).toBeVisible();
-      if (chemin.startsWith('/fiche')) await expect(page.locator('.fiche__sources')).toBeVisible();
+      if (chemin.startsWith('/fiche')) await ficheComplete(page);
       expect(await enBas(page), chemin).toEqual([]);
     }
     // Pendant la lecture, l'action reste sous le pouce ; en fin de fiche, elle ne couvre rien.
@@ -78,8 +84,21 @@ for (const t of TAILLES) {
   test(`${t.nom} : lettre cochée, l’annulation est lisible en fin de fiche`, async ({ page }) => {
     await preparer(page, t, true);
     await page.goto('/fiche/44001');
-    await expect(page.locator('.fiche__sources')).toBeVisible();
+    await ficheComplete(page);
     expect(await enBas(page)).toEqual([]);
     await expect(page.getByRole('button', { name: 'Je ne l’ai pas encore faite' })).toBeInViewport({ ratio: 1 });
   });
+}
+
+// Couverture à gauche : nom, partage, chapitres et action tiennent sans rien couper, même avec un nom à rallonge.
+for (const t of TAILLES.filter((x) => x.appli && x.width > 900)) {
+  for (const nom of ['La Chapelle-des-Marais', 'Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson']) {
+    test(`${t.nom} : couverture entière avec ${nom}`, async ({ page }) => {
+      await preparer(page, t, false, nom);
+      await page.goto('/fiche/44001');
+      await expect(page.getByRole('navigation', { name: 'Chapitres de la fiche' })).toBeVisible();
+      const cache = await page.locator('.fiche__titre').evaluate((e) => e.scrollHeight - e.clientHeight);
+      expect(cache, 'hauteur coupée').toBeLessThanOrEqual(1);
+    });
+  }
 }
