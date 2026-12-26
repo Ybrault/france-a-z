@@ -44,13 +44,16 @@ export function Menu() {
       setOuvert(false);
       bouton.current?.focus();
     };
-    // Un appui à côté ou le focus clavier qui sort du menu le referment.
+    // Tabulation qui sort du menu. Pas `focusin` : un écran qui finit de charger prend le focus, et refermerait le menu.
+    const tabulation = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' && !cadre.current?.contains(document.activeElement)) setOuvert(false);
+    };
     document.addEventListener('pointerdown', dehors);
-    document.addEventListener('focusin', dehors);
+    document.addEventListener('keyup', tabulation);
     document.addEventListener('keydown', echap);
     return () => {
       document.removeEventListener('pointerdown', dehors);
-      document.removeEventListener('focusin', dehors);
+      document.removeEventListener('keyup', tabulation);
       document.removeEventListener('keydown', echap);
     };
   }, [ouvert]);

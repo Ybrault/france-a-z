@@ -18,11 +18,15 @@ for (const [largeur, theme] of [[320, 'clair'], [402, 'sombre'], [1280, 'clair']
     }, { libelle: LONGUE, theme });
     for (const chemin of ['/', '/depart', '/tirage', '/alphabet', '/fiche/44001', '/comment-ca-marche']) {
       await page.goto(chemin);
+      // L'écran arrive à la demande et peut prendre le focus : on attend qu'il soit là.
+      await expect(page.locator('main h1')).toBeVisible();
       const menu = page.getByRole('button', { name: 'Menu' });
       await expect(page.locator('.menu__panneau')).toBeHidden();
       await menu.click();
       const panneau = page.locator('.menu__panneau');
       await expect(panneau).toBeVisible();
+      // Le panneau s'agrandit en s'ouvrant : on mesure une fois en place.
+      await expect(panneau).toHaveCSS('transform', 'none');
       const defauts = await panneau.evaluate((e) => {
         const liste: string[] = [];
         const p = e.getBoundingClientRect();
@@ -48,3 +52,34 @@ for (const [largeur, theme] of [[320, 'clair'], [402, 'sombre'], [1280, 'clair']
     }
   });
 }
+
+test('le menu ouvert pendant le chargement de l’écran ne se referme pas tout seul', async ({ page }) => {
+  await simulerReseau(page);
+  let laisserPasser = () => {};
+  const attente = new Promise<void>((r) => { laisserPasser = r; });
+  await page.route(/assets\/Depart-.*\.js/, async (route) => { await attente; await route.continue(); });
+  await page.goto('/depart', { waitUntil: 'commit' });
+  const panneau = page.locator('.menu__panneau');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(panneau).toBeVisible();
+  laisserPasser();
+  await expect(page.getByRole('combobox')).toBeVisible();
+  await page.waitForTimeout(400);
+  await expect(panneau).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panneau).toBeHidden();
+});
+
+test('le menu se referme quand le clavier en sort', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari ne parcourt pas les liens avec Tab par défaut');
+  await simulerReseau(page);
+  await page.goto('/comment-ca-marche');
+  const panneau = page.locator('.menu__panneau');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.keyboard.press('Tab');
+  await expect(panneau.getByRole('link', { name: 'Choisir' })).toBeFocused();
+  await expect(panneau).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(panneau).toBeHidden();
+});
