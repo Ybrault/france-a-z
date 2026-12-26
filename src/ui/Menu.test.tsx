@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { defi } from '../domaine/defi';
@@ -83,4 +83,14 @@ it('sans départ : propose de le choisir, rien à réinitialiser', async () => {
   await userEvent.click(bouton());
   expect(screen.getByRole('link', { name: 'Choisir' })).toHaveAttribute('href', '/depart');
   expect(screen.queryByRole('button', { name: 'Réinitialiser' })).toBeNull();
+});
+
+it('accès aux écrans : « Mon alphabet » une fois commencé, l’aide toujours', async () => {
+  afficher();
+  await userEvent.click(bouton());
+  expect(screen.queryByRole('link', { name: 'Mon alphabet' })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Comment ça marche' })).toHaveAttribute('href', '/comment-ca-marche');
+  act(() => defi.getState().enregistrerTirage('A', { code: '44001', nom: 'Abbaretz', lat: 47.55, lon: -1.53, pop: 2000, dep: '44' }, defi.getState().reglagesProposes(), 150));
+  await userEvent.click(screen.getByRole('link', { name: 'Mon alphabet' }));
+  expect(bouton()).toHaveAttribute('aria-expanded', 'false');
 });

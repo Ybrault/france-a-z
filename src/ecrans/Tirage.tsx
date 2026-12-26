@@ -23,7 +23,7 @@ const RAYONS: (number | null)[] = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 
 const DISTANCES_MIN = [0, 10, 20, 25, 30, 50, 75, 100, 150, 200, 300];
 const POPULATIONS = [0, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
 const libellePop = (n: number) => (n === 0 ? 'Aucun minimum' : `${nombre(n)} hab. et plus`);
-const DUREES: [Duree, string][] = [['weekend', 'Weekend'], ['semaine', 'Semaine'], ['libre', 'Libre']];
+const DUREES: [Duree, string][] = [['weekend', 'Week-end'], ['semaine', 'Semaine'], ['libre', 'Libre']];
 const TRANSPORTS: [Transport, string][] = [['voiture', 'Voiture'], ['moto', 'Moto'], ['train', 'Train'], ['velo', 'Vélo']];
 const nomDepartement = (code: string) => departements.find((d) => d.code === code)?.nom ?? code;
 const libelleRayon = (km: number | null) => (km === null ? 'Toute la France' : `${nombre(km)} km`);
@@ -72,6 +72,7 @@ export function Tirage() {
     if (lettre) d.esquisser(lettre, r);
   };
   const [chargement, setChargement] = useState<Chargement | null>(null);
+  const [essai, setEssai] = useState(0);
   const [animation, setAnimation] = useState<{ admissibles: Commune[]; total: number; tri: string; cercleKm: number | null } | null>(null);
   // Après chaque tirage, les boutons restent inertes un court instant : un double appui ne consomme pas deux relances.
   const [occupe, setOccupe] = useState(false);
@@ -100,7 +101,7 @@ export function Tirage() {
     return () => {
       actif = false;
     };
-  }, [lettre]);
+  }, [lettre, essai]);
 
   const depart = d.depart;
   const donnees = chargement?.lettre === lettre ? chargement.donnees ?? null : null;
@@ -264,7 +265,7 @@ export function Tirage() {
             </div>
 
             <p className="note" aria-live="polite">
-              {erreur && 'Impossible de charger les communes. Vérifie ta connexion puis recharge la page.'}
+              {erreur && 'Impossible de charger les communes. Vérifie ta connexion.'}
               {!erreur && !admissibles && 'Chargement des communes…'}
               {admissibles && admissibles.communes.length === 0 && `Aucune commune en ${lettre} avec ces réglages. Baisse la taille minimale ou ajoute un transport.`}
               {admissibles && admissibles.communes.length > 0 && (
@@ -281,9 +282,13 @@ export function Tirage() {
             </p>
 
             <div className="reglages__action">
-              <button type="submit" className="bouton" disabled={occupe || !admissibles || admissibles.communes.length === 0}>
-                Tirer ma commune en {lettre}
-              </button>
+              {erreur ? (
+                <button type="button" className="bouton" onClick={() => { setChargement(null); setEssai((n) => n + 1); }}>Réessayer</button>
+              ) : (
+                <button type="submit" className="bouton" disabled={occupe || !admissibles || admissibles.communes.length === 0}>
+                  Tirer ma commune en {lettre}
+                </button>
+              )}
             </div>
           </form>
         )}

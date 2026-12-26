@@ -97,3 +97,11 @@ it('tout effacer retire aussi les fiches gardées sur l’appareil', async () =>
   expect(localStorage.getItem('faz.fiche.44001')).toBeNull();
   expect(localStorage.getItem('faz.theme')).toBe('sombre');
 });
+
+it('les réglages vivent dans le menu : ni départ ni rappel ici', () => {
+  vi.stubEnv('VITE_APPLI', 'oui');
+  afficher();
+  expect(screen.queryByRole('link', { name: /point de départ/ })).toBeNull();
+  expect(screen.queryByRole('switch')).toBeNull();
+  vi.unstubAllEnvs();
+});

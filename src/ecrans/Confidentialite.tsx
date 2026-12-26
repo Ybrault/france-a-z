@@ -23,7 +23,7 @@ export function Confidentialite() {
         <h2 id="c-autorisations">Les autorisations</h2>
         <ul>
           <li>Position : demandée seulement si tu appuies sur « Utiliser ma position ». Elle fixe ton point de départ et ne quitte pas ton appareil. Tu peux saisir une ville à la place.</li>
-          <li>Notifications, dans l’application : seulement si tu actives le rappel du jeudi. Il est programmé sur ton appareil, sans passer par un serveur.</li>
+          <li>Notifications, dans l’application : seulement si tu actives le rappel du jeudi soir, dans le menu. Il est programmé sur ton appareil, sans passer par un serveur.</li>
         </ul>
       </section>
 

@@ -107,3 +107,13 @@ it('premier choix : aucun départ actuel affiché', () => {
   expect(screen.queryByText(/Départ actuel/)).toBeNull();
   expect(screen.queryByRole('link', { name: 'Garder ce départ' })).toBeNull();
 });
+
+it('« Étape 1 » seulement au tout début ; retour à l’accueil toujours possible', () => {
+  const { unmount } = afficher();
+  expect(screen.getByText('Étape 1')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
+  unmount();
+  defi.getState().definirDepart({ libelle: 'Nantes', lat: 47.2184, lon: -1.5536 });
+  afficher();
+  expect(screen.queryByText('Étape 1')).toBeNull();
+});

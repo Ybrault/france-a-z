@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import './appli/pli.css';
-import { SuiviRappel } from './appli/BoutonRappel';
+import { SuiviRappel } from './appli/SuiviRappel';
 import { enAppli } from './appli/natif';
 import { Accueil } from './ecrans/Accueil';
 import { CommentCaMarche } from './ecrans/CommentCaMarche';

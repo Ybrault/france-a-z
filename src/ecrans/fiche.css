@@ -64,3 +64,6 @@
 .fiche__action .bouton { width: 100%; max-width: 26rem; }
 .bouton.fiche__partager { justify-self: start; margin-top: 0.75rem; min-height: 2.75rem; color: inherit; background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .fiche__entete--image .bouton.fiche__partager { background: rgb(0 0 0 / 45%); }
+/* Une lettre cochée par erreur se décoche ici, tant que la suivante n'est pas tirée. */
+.fiche__annuler { margin: 0; padding: 0.5rem 1.25rem 1.5rem; text-align: center; color: var(--encre-douce); }
+.fiche__annuler button { min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--encre); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }

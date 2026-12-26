@@ -23,8 +23,10 @@ export function FicheCommune() {
   const lettres = useDefi((d) => d.lettres);
   const courante = useDefi((d) => d.lettreCourante());
   const marquerFaite = useDefi((d) => d.marquerFaite);
+  const annulerFaite = useDefi((d) => d.annulerFaite);
   const lettre = LETTRES.find((l) => lettres[l]?.commune?.code === code);
   const commune = lettre ? lettres[lettre]!.commune! : null;
+  const annulable = useDefi((d) => lettre !== undefined && d.peutAnnuler(lettre));
   useEcran(commune?.nom ?? 'Fiche indisponible');
 
   const [resultat, setResultat] = useState<{ code: string; fiche: Fiche } | null>(null);
@@ -102,6 +104,13 @@ export function FicheCommune() {
           </div>
         )}
       </div>
+
+      {annulable && (
+        <p className="fiche__annuler">
+          Lettre {lettre} cochée.{' '}
+          <button type="button" onClick={() => annulerFaite(lettre)}>Je ne l’ai pas encore faite</button>
+        </p>
+      )}
 
       {aFaire && (
         <div className="fiche__action">

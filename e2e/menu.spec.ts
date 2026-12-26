@@ -79,7 +79,8 @@ test('le menu se referme quand le clavier en sort', async ({ page, browserName }
   await page.keyboard.press('Tab');
   await expect(panneau.getByRole('link', { name: 'Choisir' })).toBeFocused();
   await expect(panneau).toBeVisible();
-  await page.keyboard.press('Tab');
+  await panneau.getByRole('link', { name: 'Comment ça marche' }).focus();
+  await expect(panneau).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(panneau).toBeHidden();
 });

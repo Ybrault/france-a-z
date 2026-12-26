@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { defi } from '../domaine/defi';
 import type { Commune } from '../domaine/types';
+import { chargerCommunes } from '../donnees/charger';
 import { Tirage } from './Tirage';
 
 const nantes = { lat: 47.2184, lon: -1.5536, libelle: 'Nantes' };
@@ -51,7 +52,7 @@ it('affiche la lettre courante et les réglages proposés', async () => {
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A');
   expect(screen.getByLabelText('Rayon')).toBeInTheDocument();
   expect(screen.getByText('150 km')).toBeInTheDocument();
-  expect(screen.getByRole('radio', { name: 'Weekend' })).toBeChecked();
+  expect(screen.getByRole('radio', { name: 'Week-end' })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Voiture' })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Train' })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Moto' })).not.toBeChecked();
@@ -281,4 +282,12 @@ describe('changer de point de départ', () => {
     await screen.findByRole('status');
     expect(screen.getByRole('link', { name: 'Départ Nantes Changer' })).toHaveAttribute('href', '/depart');
   });
+});
+
+it('communes injoignables : « Réessayer » relance le chargement sans quitter l’écran', async () => {
+  vi.mocked(chargerCommunes).mockRejectedValueOnce(new Error('hors ligne'));
+  afficher();
+  await userEvent.click(await screen.findByRole('button', { name: 'Réessayer' }));
+  expect(await screen.findByText(/4 communes en A/)).toBeInTheDocument();
+  expect(await tirer()).toBeEnabled();
 });

@@ -141,7 +141,7 @@ export function RubriquesFiche({ fiche, commune, acces, offices = [], partenaire
 
       {partenaires && (
         <Rubrique titre="Bons plans partenaires">
-        <p className="note">Bientôt ici : les bons plans des commerçants de {commune.nom}.</p>
+        <p className="note">Bientôt ici : les bons plans des commerçants du coin.</p>
         </Rubrique>
       )}
 

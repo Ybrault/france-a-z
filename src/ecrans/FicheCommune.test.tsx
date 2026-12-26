@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { defi } from '../domaine/defi';
@@ -167,4 +167,21 @@ it('en bref : gentilé, superficie, altitude, site officiel et jumelages quand i
   expect(bref).toHaveTextContent('de 2 à 41 m');
   expect(bref).toHaveTextContent('Namur (Belgique)');
   expect(within(bref).getByRole('link', { name: 'Site officiel' })).toHaveAttribute('href', 'https://www.angles.fr/');
+});
+
+it('lettre cochée par erreur : se décoche, sauf si la suivante est déjà tirée', async () => {
+  defi.getState().marquerFaite('A');
+  afficher();
+  await userEvent.click(await screen.findByRole('button', { name: 'Je ne l’ai pas encore faite' }));
+  expect(defi.getState().lettres.A?.faite).toBe(false);
+  expect(defi.getState().lettres.A?.commune?.nom).toBe('Angles');
+  expect(defi.getState().lettreCourante()).toBe('A');
+  expect(screen.getByRole('button', { name: 'J’ai fait la lettre A' })).toBeInTheDocument();
+  act(() => {
+    defi.getState().marquerFaite('A');
+    defi.getState().enregistrerTirage('B', { ...angles, code: 'b1', nom: 'Bville' }, reglages, 150);
+  });
+  expect(screen.queryByRole('button', { name: 'Je ne l’ai pas encore faite' })).toBeNull();
+  defi.getState().annulerFaite('A');
+  expect(defi.getState().lettres.A?.faite).toBe(true);
 });

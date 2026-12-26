@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { useDefi } from '../domaine/defi';
 import { QUESTIONS } from '../donnees/questions';
+import { BoutonAlphabet } from '../ui/BoutonAlphabet';
 import { useEcran } from '../ui/ecran';
 import './mentions.css';
 
 export function CommentCaMarche() {
   useEcran('Comment ça marche');
-  const depart = useDefi((d) => d.depart);
   return (
     <main className="mentions">
       <Link viewTransition to="/" className="mentions__retour">Accueil</Link>
@@ -19,7 +18,7 @@ export function CommentCaMarche() {
           <p>{r}</p>
         </section>
       ))}
-      <Link viewTransition className="bouton" to={depart ? '/tirage' : '/depart'}>Commencer mon alphabet</Link>
+      <BoutonAlphabet />
     </main>
   );
 }

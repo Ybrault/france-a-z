@@ -11,6 +11,7 @@ export function Depart() {
   useEcran('Point de départ', false);
   const definirDepart = useDefi((d) => d.definirDepart);
   const actuel = useDefi((d) => d.depart);
+  const commence = useDefi((d) => Object.keys(d.lettres).length > 0);
   const aller = useNavigate();
   const id = useId();
   const [saisie, setSaisie] = useState('');
@@ -71,7 +72,8 @@ export function Depart() {
 
   return (
     <main className="page depart cascade">
-      <p className="surtitre">Étape 1</p>
+      <Link viewTransition to="/" className="depart__retour">Accueil</Link>
+      <p className="surtitre">{commence || actuel ? 'Point de départ' : 'Étape 1'}</p>
       <h1>D’où pars-tu ?</h1>
       <p className="depart__intro">Les distances sont calculées à vol d’oiseau depuis ce point. Il est gardé d’une lettre à l’autre, et se change dans le menu.</p>
 

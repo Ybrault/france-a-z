@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useDefi } from '../domaine/defi';
 import { sansArticle } from '../domaine/lettre';
 import { LETTRES } from '../domaine/types';
 import vitrine from '../donnees/vitrine.json';
+import { BoutonAlphabet } from '../ui/BoutonAlphabet';
 import { animationsReduites } from '../ui/mouvement';
 import './accueil.css';
 import { useEcran } from '../ui/ecran';
@@ -27,10 +26,6 @@ function Initiale({ nom }: { nom: string }) {
 
 export function Accueil() {
   useEcran('La France de A à Z');
-  const depart = useDefi((d) => d.depart);
-  const courante = useDefi((d) => d.lettreCourante());
-  const commence = useDefi((d) => Object.keys(d.lettres).length > 0);
-
   const [rang, setRang] = useState(0);
   useEffect(() => {
     if (animationsReduites()) return;
@@ -52,13 +47,7 @@ export function Accueil() {
           Et si tu découvrais la France autrement ? Une lettre, une commune tirée au sort, une nouvelle escapade. Du&nbsp;A au Z, laisse le hasard
           choisir ta destination et retrouve le plaisir de&nbsp;l’inattendu.
         </p>
-        {commence && courante ? (
-          <Link viewTransition className="bouton" to="/tirage">Reprendre à la lettre {courante}</Link>
-        ) : commence ? (
-          <Link viewTransition className="bouton" to="/alphabet">Voir mon alphabet</Link>
-        ) : (
-          <Link viewTransition className="bouton" to={depart ? '/tirage' : '/depart'}>Commencer mon alphabet</Link>
-        )}
+        <BoutonAlphabet />
       </div>
 
       {/* Démonstration du principe : une lettre, des communes qui commencent par elle. Décorative pour les lecteurs d'écran. */}

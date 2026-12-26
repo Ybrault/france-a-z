@@ -23,6 +23,13 @@ export function rappelActif(): boolean {
   }
 }
 
+/** Le téléphone laisse-t-il encore passer les notifications ? Ne pose jamais la question au joueur. */
+export async function rappelAutorise(): Promise<boolean> {
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  const { display } = await LocalNotifications.checkPermissions().catch(() => ({ display: 'denied' }));
+  return display === 'granted';
+}
+
 function memoriser(actif: boolean) {
   try {
     localStorage.setItem(CLE, actif ? 'oui' : 'non');

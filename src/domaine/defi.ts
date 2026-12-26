@@ -30,6 +30,9 @@ export type Defi = Donnees & {
   enregistrerTirage(l: Lettre, c: Commune, r: Reglages, rayonEffectifKm: number | null): void;
   relancer(l: Lettre, c: Commune, rayonEffectifKm: number | null): void;
   marquerFaite(l: Lettre): void;
+  /** Appui par erreur : possible tant que la lettre suivante n'est pas tirée. */
+  peutAnnuler(l: Lettre): boolean;
+  annulerFaite(l: Lettre): void;
   reinitialiser(): void;
 };
 
@@ -133,6 +136,14 @@ export function creerDefi(): StoreApi<Defi> {
           const e = get().lettres[l];
           if (get().lettreCourante() !== l || !e?.commune) return;
           set({ lettres: { ...get().lettres, [l]: { ...e, faite: true, faiteLe: new Date().toISOString() } } });
+        },
+        peutAnnuler: (l) => {
+          const suivante = LETTRES[LETTRES.indexOf(l) + 1];
+          return get().lettres[l]?.faite === true && !(suivante && get().lettres[suivante]?.commune);
+        },
+        annulerFaite: (l) => {
+          if (!get().peutAnnuler(l)) return;
+          set({ lettres: { ...get().lettres, [l]: { ...get().lettres[l]!, faite: false, faiteLe: undefined } } });
         },
         reinitialiser: () => set({ ...VIERGE, brouillon: null }),
       }),

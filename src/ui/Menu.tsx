@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { LigneRappel } from '../appli/LigneRappel';
+import { enAppli } from '../appli/natif';
 import { useDefi } from '../domaine/defi';
 import './menu.css';
 
@@ -23,11 +25,12 @@ function useTheme(): [Theme, () => void] {
   return [theme, basculer];
 }
 
-/** Menu de tous les écrans : point de départ et mode sombre. */
+/** Menu de tous les écrans : réglages (départ, rappel, mode sombre) puis accès aux écrans. */
 export function Menu() {
   const [ouvert, setOuvert] = useState(false);
   const [theme, basculer] = useTheme();
   const depart = useDefi((d) => d.depart);
+  const commence = useDefi((d) => Object.keys(d.lettres).length > 0);
   const oublierDepart = useDefi((d) => d.oublierDepart);
   const aller = useNavigate();
   const id = useId();
@@ -76,13 +79,18 @@ export function Menu() {
             )}
           </div>
         </div>
-        <button type="button" role="switch" aria-checked={theme === 'sombre'} className="menu__mode" onClick={basculer}>
+        {enAppli() && <LigneRappel ouvert={ouvert} />}
+        <button type="button" role="switch" aria-checked={theme === 'sombre'} className="menu__ligne" onClick={basculer}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
           </svg>
           <span>Mode sombre</span>
           <span className="menu__interrupteur" aria-hidden="true" />
         </button>
+        <nav className="menu__liens" aria-label="Menu">
+          {commence && <Link viewTransition to="/alphabet" className="menu__ligne" onClick={() => setOuvert(false)}>Mon alphabet</Link>}
+          <Link viewTransition to="/comment-ca-marche" className="menu__ligne" onClick={() => setOuvert(false)}>Comment ça marche</Link>
+        </nav>
       </div>
     </div>
   );
