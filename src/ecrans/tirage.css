@@ -11,7 +11,7 @@
   text-shadow: 0 2px 0 var(--creme); animation: lettre-pose 800ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards; transform-origin: left top;
 }
 @keyframes lettre-pose { from { opacity: 0; transform: translateY(20px) scale(0.7) rotate(-10deg); } to { opacity: 1; transform: none; } }
-.tirage__panneau { animation: apparait 700ms 120ms cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.tirage__panneau { animation: apparait 450ms 60ms var(--sortie-vive) backwards; }
 .reglages__valeur { transition: transform 200ms cubic-bezier(0.2, 1.6, 0.4, 1); }
 .reglages__champ:active .reglages__valeur { transform: scale(1.12); transform-origin: right center; }
 .pastille span { transition: background 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.2, 1.6, 0.4, 1); }
@@ -20,9 +20,9 @@
 @keyframes coche { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .tirage .carte__points path { animation: scintille-doux 1.8s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 250ms); }
 @keyframes scintille-doux { from { opacity: 0.3; } to { opacity: 0.75; } }
-.resultat__actions > * { animation: apparait 600ms cubic-bezier(0.2, 1, 0.3, 1) backwards; animation-delay: 700ms; }
-.resultat__actions > *:nth-child(2) { animation-delay: 820ms; }
-.resultat__infos { animation: apparait 600ms 450ms cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.resultat__actions > * { animation: apparait 400ms var(--sortie-vive) backwards; animation-delay: 260ms; }
+.resultat__actions > *:nth-child(2) { animation-delay: 320ms; }
+.resultat__infos { animation: apparait 400ms 180ms var(--sortie-vive) backwards; font-variant-numeric: tabular-nums; }
 
 .tirage__panneau { background: var(--papier); border-radius: 22px; padding: 1.25rem; box-shadow: var(--ombre); }
 
@@ -30,7 +30,7 @@
 /* La colonne de la valeur ne dépend jamais de son texte : iOS garde l'ancienne largeur quand il change, et « Toute la France » sortait de l'écran. */
 .reglages__champ { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0.35rem 1rem; }
 .reglages__champ label, .reglages__groupe legend { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--encre-douce); padding: 0; }
-.reglages__valeur { font-family: var(--police-titre); font-size: 1.5rem; font-weight: 600; white-space: nowrap; text-align: right; }
+.reglages__valeur { font-family: var(--police-titre); font-size: 1.5rem; font-weight: 600; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .reglages__champ input[type='range'] { grid-column: 1 / -1; width: 100%; height: 2.75rem; margin: 0; accent-color: var(--punaise); }
 .reglages__groupe { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .reglages__groupe legend { margin-bottom: 0.5rem; }
@@ -51,7 +51,7 @@
 .pastille input:focus-visible + span { outline: 3px solid var(--or); outline-offset: 3px; }
 
 .note { margin: 0; font-size: 0.95rem; color: var(--encre-douce); min-height: 1.5em; }
-.note strong { color: var(--encre); }
+.note strong { color: var(--encre); font-variant-numeric: tabular-nums; }
 
 .resultat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; animation: arrivee 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes arrivee { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -97,5 +97,8 @@
 .ligne-depart__lieu { display: block; font-weight: 600; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ligne-depart__lieu::first-letter { text-transform: uppercase; }
 .ligne-depart__changer { padding: 0.45rem 0.9rem; border-radius: 999px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--encre) 32%, transparent); font-size: 0.9rem; font-weight: 600; }
-.ligne-depart:hover .ligne-depart__changer { background: var(--creme-fonce); }
+.ligne-depart__changer { transition: transform 140ms var(--sortie-vive); }
+.ligne-depart:active { opacity: 1; }
+.ligne-depart:active .ligne-depart__changer { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) { .ligne-depart:hover .ligne-depart__changer { background: var(--creme-fonce); } }
 .resultat .ligne-depart { margin-top: 0.25rem; }

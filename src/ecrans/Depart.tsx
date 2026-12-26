@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { enAppli, position } from '../appli/natif';
 import { CarteFrance } from '../carte/CarteFrance';
 import { useDefi } from '../domaine/defi';
@@ -12,8 +12,6 @@ export function Depart() {
   const definirDepart = useDefi((d) => d.definirDepart);
   const actuel = useDefi((d) => d.depart);
   const aller = useNavigate();
-  // Réglages en cours sur l'écran de tirage : rendus tels quels au retour.
-  const { state: enCours } = useLocation();
   const id = useId();
   const [saisie, setSaisie] = useState('');
   const [resultats, setResultats] = useState<{ pour: string; lieux: Lieu[] } | null>(null);
@@ -45,7 +43,7 @@ export function Depart() {
 
   function choisir(lieu: Lieu) {
     definirDepart(lieu);
-    aller('/tirage', { viewTransition: true, state: enCours });
+    aller('/tirage', { viewTransition: true });
   }
 
   function localiser() {
@@ -75,12 +73,12 @@ export function Depart() {
     <main className="page depart cascade">
       <p className="surtitre">Étape 1</p>
       <h1>D’où pars-tu ?</h1>
-      <p className="depart__intro">Les distances sont calculées à vol d’oiseau depuis ce point. Tu pourras le changer plus tard.</p>
+      <p className="depart__intro">Les distances sont calculées à vol d’oiseau depuis ce point. Il est gardé d’une lettre à l’autre, et se change dans le menu.</p>
 
       {actuel && (
         <div className="depart__actuel">
-          <p>Départ actuel : <strong>{actuel.libelle}</strong></p>
-          <Link viewTransition to="/tirage" state={enCours}>Garder ce départ</Link>
+          <p>Départ actuel <strong>{actuel.libelle}</strong></p>
+          <Link viewTransition to="/tirage" className="bouton">Garder ce départ</Link>
         </div>
       )}
 

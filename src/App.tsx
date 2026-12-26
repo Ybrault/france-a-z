@@ -10,7 +10,7 @@ import { Introuvable, Mentions } from './ecrans/Mentions';
 import { LimiteErreur } from './ui/LimiteErreur';
 import { PiedDePage } from './ui/PiedDePage';
 import { Audience } from './ui/stats';
-import { BasculeTheme } from './ui/BasculeTheme';
+import { Menu } from './ui/Menu';
 import { RetourEnHaut } from './ui/RetourEnHaut';
 
 // Seul l'accueil est dans le chargement initial : chaque autre écran arrive à la demande.
@@ -22,7 +22,7 @@ const Tirage = lazy(() => import('./ecrans/Tirage').then((m) => ({ default: m.Ti
 export function Routes_() {
   return (
     <>
-      <BasculeTheme />
+      <Menu />
       <RetourEnHaut />
       <Audience />
       {enAppli() && <SuiviRappel />}

@@ -9,7 +9,7 @@ test.use({ reducedMotion: 'reduce' });
 
 for (const [nom, width, height] of FORMATS) {
   for (const cote of ['droit', 'gauche'] as const) {
-    test(`iPhone Duo ${nom}, bande à ${cote} : rien n'est caché, le bouton clair ou sombre ne recouvre rien`, async ({ page }) => {
+    test(`iPhone Duo ${nom}, bande à ${cote} : rien n'est caché, le menu ne recouvre rien`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await simulerReseau(page);
       await page.addInitScript(({ cote, BANDE }) => {
@@ -37,7 +37,7 @@ for (const [nom, width, height] of FORMATS) {
             const r = e.getBoundingClientRect();
             if (r.left < min - 1 || r.right > max + 1) liste.push(`sous la bande : ${e.tagName} ${e.textContent?.slice(0, 30)}`);
           }
-          const bascule = document.querySelector('.bascule-theme')!;
+          const bascule = document.querySelector('.menu__bouton')!;
           const b = bascule.getBoundingClientRect();
           for (const e of visibles.filter((x) => x.matches('a, button, input, .surtitre, h1') && x !== bascule)) {
             const zone = document.createRange();

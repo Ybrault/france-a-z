@@ -42,12 +42,12 @@ for (const [nom, largeur, hauteur, haut, bas] of TELEPHONES) {
       const boite = async (s: string) => (await page.locator(s).first().boundingBox())!;
       const [marque, titre, carte, vignette, bouton, theme] = [
         await boite('.marque'), await boite('.accueil h1'), await boite('.accueil__carte .carte__fond'), await boite('.accueil__vitrine'),
-        await boite('.accueil .bouton'), await boite('.bascule-theme'),
+        await boite('.accueil .bouton'), await boite('.menu__bouton'),
       ];
       const basDe = (b: { y: number; height: number }) => b.y + b.height;
       expect(marque.y, 'marque sous l’encoche').toBeGreaterThanOrEqual(haut);
-      // La marque et le bouton clair ou sombre forment une seule barre.
-      expect(Math.abs(marque.y + marque.height / 2 - (theme.y + theme.height / 2)), 'marque et bouton de thème alignés').toBeLessThanOrEqual(3);
+      // La marque et le menu forment une seule barre.
+      expect(Math.abs(marque.y + marque.height / 2 - (theme.y + theme.height / 2)), 'marque et menu alignés').toBeLessThanOrEqual(3);
       expect(carte.y, 'carte sous le titre').toBeGreaterThanOrEqual(basDe(titre));
       expect(carte.height, 'carte assez grande').toBeGreaterThan(hauteur * 0.24);
       await expect(page.locator('.accueil__vitrine'), 'vignette visible sans animation').toHaveCSS('opacity', '1');

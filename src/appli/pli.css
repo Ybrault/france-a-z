@@ -3,7 +3,7 @@
 .sommaire { display: none; }
 html.appli { --gouttiere: 0px; --page-1: 44vw; }
 html.appli[data-pli='livre'] { --page-1: var(--pli-debut); --gouttiere: calc(var(--pli-fin) - var(--pli-debut)); }
-html.appli .bascule-theme { position: absolute; }
+html.appli .menu { position: absolute; }
 
 @media (min-width: 900px) {
   /* Fiche : la couverture reste à gauche avec son sommaire, les chapitres défilent à droite. */

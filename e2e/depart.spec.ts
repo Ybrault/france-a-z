@@ -36,6 +36,17 @@ test('après « Utiliser ma position », on change de départ depuis l’accueil
   await page.getByRole('link', { name: 'Départ Nantes Changer' }).click();
   await page.getByRole('link', { name: 'Garder ce départ' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Ta commune en A' })).toContainText('km de Nantes');
+
+  // Du menu : effacer le départ ramène à la saisie, sans toucher aux lettres.
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Réinitialiser' }).click();
+  await expect(page).toHaveURL(/\/depart$/);
+  await expect(page.getByText('Départ actuel')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('Départ actuel')).toHaveCount(0);
+  await page.getByRole('combobox').fill('Nantes');
+  await page.getByRole('option', { name: 'Nantes', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Ta commune en A' })).toBeVisible();
 });
 
 for (const largeur of [null, 320, 375]) {

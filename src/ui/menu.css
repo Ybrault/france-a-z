@@ -1,0 +1,58 @@
+/* Même place que l'ancien bouton de thème : en haut à droite de chaque écran. */
+.menu { position: fixed; top: max(0.6rem, env(safe-area-inset-top)); right: calc(0.75rem + var(--bord-droit)); z-index: 6; }
+/* Petit écran : il défile avec la page, sinon il recouvre les réglages. */
+@media (max-width: 899px) { .menu { position: absolute; } }
+
+.menu__bouton {
+  width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--papier); color: var(--encre); box-shadow: var(--ombre); transition: transform 140ms var(--sortie-vive);
+}
+.menu__bouton:active { transform: scale(0.94); }
+.menu__traits { position: relative; width: 1.15rem; height: 0.8rem; }
+.menu__traits i { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; border-radius: 2px; background: currentColor; transition: transform 200ms var(--sortie-vive), opacity 120ms ease; }
+.menu__traits i:nth-child(1) { transform: translateY(-0.34rem); }
+.menu__traits i:nth-child(3) { transform: translateY(0.34rem); }
+.menu__bouton[aria-expanded='true'] i:nth-child(1) { transform: rotate(45deg); }
+.menu__bouton[aria-expanded='true'] i:nth-child(2) { opacity: 0; }
+.menu__bouton[aria-expanded='true'] i:nth-child(3) { transform: rotate(-45deg); }
+
+/* Le panneau sort du bouton. Transition et non image clé : on peut le refermer en plein mouvement. */
+.menu__panneau {
+  position: absolute; top: calc(100% + 0.5rem); right: 0; width: min(18.5rem, calc(100vw - 1.5rem - var(--bord-gauche) - var(--bord-droit)));
+  padding: 0.4rem; border-radius: 22px; background: var(--papier); color: var(--encre);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--encre) 10%, transparent), 0 18px 48px rgb(10 16 40 / 28%);
+  display: none; opacity: 0; transform: scale(0.96) translateY(-4px); transform-origin: calc(100% - 1.375rem) -0.5rem;
+  transition: opacity 120ms ease, transform 120ms var(--sortie-vive), display 120ms allow-discrete;
+}
+.menu__panneau[data-ouvert] { display: block; opacity: 1; transform: none; transition-duration: 200ms; }
+@starting-style { .menu__panneau[data-ouvert] { opacity: 0; transform: scale(0.96) translateY(-4px); } }
+
+.menu__depart { padding: 0.85rem 0.85rem 0.9rem; }
+.menu p { margin: 0; }
+.menu__etiquette { font-size: 0.85rem; color: var(--encre-douce); }
+.menu__lieu { font-family: var(--police-titre); font-size: 1.25rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.menu__lieu::first-letter { text-transform: uppercase; }
+.menu__actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.menu__action {
+  flex: 1 1 0; min-height: 2.75rem; padding: 0 0.6rem; border: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--encre) 8%, transparent); color: var(--encre); font-size: 0.95rem; font-weight: 600; text-decoration: none;
+  transition: transform 140ms var(--sortie-vive), background 150ms ease;
+}
+.menu__action:active { transform: scale(0.97); }
+
+.menu__mode {
+  width: 100%; min-height: 3.25rem; padding: 0 0.85rem; border: 0; border-radius: 0 0 18px 18px; display: flex; align-items: center; gap: 0.7rem;
+  background: none; color: inherit; font-weight: 600; text-align: left; border-top: 1px solid color-mix(in srgb, var(--encre) 12%, transparent);
+}
+.menu__mode svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.menu__interrupteur { margin-left: auto; flex: none; position: relative; width: 3rem; height: 1.8rem; border-radius: 99px; background: color-mix(in srgb, var(--encre) 45%, var(--papier)); transition: background 200ms ease; }
+.menu__interrupteur::after {
+  content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  transition: transform 200ms var(--sortie-vive);
+}
+.menu__mode[aria-checked='true'] .menu__interrupteur { background: var(--or); }
+.menu__mode[aria-checked='true'] .menu__interrupteur::after { transform: translateX(1.2rem); }
+.menu__mode:active .menu__interrupteur::after { scale: 0.92; }
+@media (hover: hover) and (pointer: fine) {
+  .menu__action:hover { background: color-mix(in srgb, var(--encre) 14%, transparent); }
+}

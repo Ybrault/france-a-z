@@ -21,6 +21,11 @@ export type Donnees = { depart: Depart | null; lettres: Partial<Record<Lettre, E
 export type Defi = Donnees & {
   lettreCourante(): Lettre | null;
   definirDepart(d: Depart): void;
+  /** Oublie le point de départ ; les lettres déjà tirées restent. */
+  oublierDepart(): void;
+  /** Réglages en cours, pas encore tirés : gardés le temps de la visite, pour changer de départ sans les refaire. */
+  brouillon: { lettre: Lettre; reglages: Reglages } | null;
+  esquisser(lettre: Lettre, reglages: Reglages): void;
   reglagesProposes(): Reglages;
   enregistrerTirage(l: Lettre, c: Commune, r: Reglages, rayonEffectifKm: number | null): void;
   relancer(l: Lettre, c: Commune, rayonEffectifKm: number | null): void;
@@ -98,7 +103,10 @@ export function creerDefi(): StoreApi<Defi> {
       (set, get) => ({
         ...VIERGE,
         lettreCourante: () => LETTRES.find((l) => !get().lettres[l]?.faite) ?? null,
+        brouillon: null,
         definirDepart: (depart) => set({ depart }),
+        oublierDepart: () => set({ depart: null }),
+        esquisser: (lettre, reglages) => set({ brouillon: { lettre, reglages } }),
         reglagesProposes: () => {
           const tirees = LETTRES.filter((l) => get().lettres[l]?.commune);
           const derniere = tirees.at(-1);
@@ -126,7 +134,7 @@ export function creerDefi(): StoreApi<Defi> {
           if (get().lettreCourante() !== l || !e?.commune) return;
           set({ lettres: { ...get().lettres, [l]: { ...e, faite: true, faiteLe: new Date().toISOString() } } });
         },
-        reinitialiser: () => set({ ...VIERGE }),
+        reinitialiser: () => set({ ...VIERGE, brouillon: null }),
       }),
       {
         name: CLE_STOCKAGE,
