@@ -92,8 +92,8 @@ it('accès aux écrans : « Mon alphabet » une fois commencé, l’aide toujour
   expect(screen.getByRole('link', { name: 'Comment ça marche' })).toHaveAttribute('href', '/comment-ca-marche');
   act(() => defi.getState().enregistrerTirage('A', { code: '44001', nom: 'Abbaretz', lat: 47.55, lon: -1.53, pop: 2000, dep: '44' }, defi.getState().reglagesProposes(), 150));
   act(() => defi.getState().marquerFaite('A'));
-  // Du plus au moins utilisé : où aller, puis le départ, puis l'aide.
-  expect(screen.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Mon alphabet 1 sur 26', 'Accueil', 'Choisir', 'Comment ça marche']);
+  // Accueil toujours en tête, puis l'alphabet, le départ et l'aide.
+  expect(screen.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Accueil', 'Mon alphabet 1 sur 26', 'Choisir', 'Comment ça marche']);
   expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
   await userEvent.click(screen.getByRole('link', { name: 'Mon alphabet 1 sur 26' }));
   expect(bouton()).toHaveAttribute('aria-expanded', 'false');

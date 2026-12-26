@@ -37,7 +37,7 @@ function Lien({ vers, trace, fermer, children }: { vers: string; trace: string; 
   );
 }
 
-/** Menu de tous les écrans, du plus au moins utilisé : où aller, réglages (départ, rappel, mode sombre), aide. */
+/** Menu de tous les écrans : où aller (accueil en tête, comme partout), réglages (départ, rappel, mode sombre), aide. */
 export function Menu() {
   const [ouvert, setOuvert] = useState(false);
   const [theme, basculer] = useTheme();
@@ -83,12 +83,12 @@ export function Menu() {
       </button>
       <div id={id} className="menu__panneau" data-ouvert={ouvert || undefined}>
         <nav className="menu__groupe" aria-label="Écrans">
+          <Lien vers="/" trace="M4 11 12 4l8 7v9h-5.5v-5h-5v5H4z" fermer={fermer}>Accueil</Lien>
           {commence && (
             <Lien vers="/alphabet" trace="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z" fermer={fermer}>
               Mon alphabet <span className="menu__avancee">{faites} sur 26</span>
             </Lien>
           )}
-          <Lien vers="/" trace="M4 11 12 4l8 7v9h-5.5v-5h-5v5H4z" fermer={fermer}>Accueil</Lien>
         </nav>
         <div className="menu__groupe">
           <div className="menu__depart">
